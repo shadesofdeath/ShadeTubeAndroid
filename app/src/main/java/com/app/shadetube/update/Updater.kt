@@ -117,8 +117,8 @@ class Updater(
     /** The running version ("0.6.0"). */
     val currentVersion: String get() = Versions.normalize(currentVersionProvider())
 
-    /** "ShadeTube/<ver> (+https://github.com/shadesofdeath/ShadeTubeAndroid)". */
-    val userAgent: String get() = "ShadeTube/$currentVersion (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    /** "Blank/<ver> (+https://github.com/RealSujal/ShadeTubeAndroid)". */
+    val userAgent: String get() = "Blank/$currentVersion (+https://github.com/RealSujal/ShadeTubeAndroid)"
 
     // ---- startup ------------------------------------------------------------------------------------------------------
 
@@ -154,8 +154,8 @@ class Updater(
             if (v.isEmpty() || Versions.compare(v, current) <= 0) pending.delete()
         }
         dir().listFiles()?.forEach { f ->
-            val v = f.name.removePrefix("ShadeTube-").substringBefore(".apk")
-            if (f.name.startsWith("ShadeTube-") && Versions.compare(v, current) <= 0) f.delete()
+            val v = f.name.removePrefix("Blank-").substringBefore(".apk")
+            if (f.name.startsWith("Blank-") && Versions.compare(v, current) <= 0) f.delete()
         }
     }
 
@@ -282,7 +282,7 @@ class Updater(
 
     private suspend fun fetchAndVerify(release: Release, asset: Asset): File {
         val d = dir().apply { mkdirs() }
-        val base = "ShadeTube-${release.version}"
+        val base = "Blank-${release.version}"
         val apk = File(d, "$base.apk")
         val part = File(d, "$base.apk.part")
         val meta = File(d, "$base.apk.json")
@@ -365,7 +365,7 @@ class Updater(
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
             apk.inputStream().use { input ->
-                session.openWrite("ShadeTube.apk", 0, apk.length()).use { out ->
+                session.openWrite("Blank.apk", 0, apk.length()).use { out ->
                     input.copyTo(out, 256 * 1024)
                     session.fsync(out)
                 }

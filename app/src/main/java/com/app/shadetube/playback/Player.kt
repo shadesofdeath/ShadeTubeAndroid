@@ -194,6 +194,7 @@ class Player(
     /** The current item plays through [liveStreams] (internet radio) / [directStreams] (podcast episode). */
     private var live = false
     private var direct = false
+    private var playingAddon = false
     private var liveTitleValue = ""
 
     // Live reconnect bookkeeping.
@@ -857,11 +858,14 @@ class Player(
         if (autoplay) serviceLink?.ensureStarted()
         // Gapless handoff already prepared for exactly this slot?
         val p = prepared
-        if (p != null && p.orderIndex == q.pos && startMs == 0L) {
+        if (p != null && p.orderIndex == q.pos && startMs == 0L &&
+            (p.resolved == null || settings().audioAddonSecret.isBlank())
+        ) {
             currentTag = p.tag
             currentLocal = p.resolved == null
             live = false
             direct = false
+            playingAddon = false
             match = p.resolved?.match
             stream = p.resolved?.stream
             engine.open(p.source, 0, autoplay)
@@ -900,6 +904,7 @@ class Player(
         engine.stop() // release the previous track's buffers right away
 
         val track = q.trackAt(orderIndex)
+        playingAddon = false
 
         // Internet radio: an endless stream straight from the station (no match, no duration; a start position only
         // matters to tracks, so a restored station resumes live).
@@ -972,6 +977,30 @@ class Player(
         val webm = allowWebm && quality == AudioQuality.High
         val low = quality == AudioQuality.Normal
         resolveJob = scope.launch {
+            val addonSecret = settings().audioAddonSecret
+            if (!bypassStreamCache && !low && addonSecret.isNotBlank()) {
+                val addon = AudioAddon.resolve(addonSecret, track)
+                if (tag != currentTag) return@launch
+                if (addon != null && settings().audioAddonSecret == addonSecret) {
+                    playingAddon = true
+                    stream = null
+                    setStatus(Status.Buffering)
+                    engine.open(
+                        EngineSource(
+                            tag = tag, kind = EngineSource.Kind.Direct, url = addon.url, isAddon = true,
+                            durationMsHint = track.durationMs.toLong(), speed = speedFor(track), track = track,
+                        ),
+                        startMs, resolveAutoplay,
+                    )
+                    notifyChanged()
+                    // A server can send headers but never provide enough audio to start.
+                    delay(5000)
+                    if (currentTag == tag && playingAddon && statusValue == Status.Buffering &&
+                        resolveAutoplay && engine.positionMs() <= startMs
+                    ) startResolve(q.pos, startMs, true, bypassStreamCache = true)
+                    return@launch
+                }
+            }
             val r: Result<Resolved> = if (bypassStreamCache) {
                 val cached = resolver.cachedMatch(track.id)
                 if (cached != null) resolver.stream(cached.videoId, webm, low, true).map { Resolved(cached, it) }
@@ -1052,10 +1081,11 @@ class Player(
             engine.preload(src)
             return
         }
+        val quality = qualityProvider.quality()
+        if (quality == AudioQuality.High && s.audioAddonSecret.isNotBlank()) return
         val tag = ++tagCounter
         prefetchTag = tag
         prefetchJob?.cancel()
-        val quality = qualityProvider.quality()
         val webm = allowWebm && quality == AudioQuality.High
         val low = quality == AudioQuality.Normal
         // Tied to the track it was issued for: any track change or slot move meanwhile rejects the result.
@@ -1186,6 +1216,10 @@ class Player(
             return
         }
         val at = engine.positionMs()
+        if (playingAddon) {
+            startResolve(q.pos, at, resolveAutoplay, bypassStreamCache = true)
+            return
+        }
         if (direct) {
             // A podcast episode: a dropped / expired media URL is resolved again (it may have moved) and continues where
             // it was; anything else, or a third failure, moves on.

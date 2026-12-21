@@ -28,7 +28,7 @@
     <string name="stats_imported_count">%1$d imported plays</string>
     <string name="stats_remove_imported">Remove imported history</string>
     <string name="stats_remove_imported_title">Remove imported plays?</string>
-    <string name="stats_remove_imported_body">The %1$d plays imported from Spotify are deleted. What you played in ShadeTube stays.</string>
+    <string name="stats_remove_imported_body">The %1$d plays imported from Spotify are deleted. What you played in Blank stays.</string>
     <string name="stats_clear">Clear listening history</string>
     <string name="stats_clear_title">Clear the whole history?</string>
     <string name="stats_clear_body">Every play, from this device and imported, is deleted. This can\'t be undone.</string>

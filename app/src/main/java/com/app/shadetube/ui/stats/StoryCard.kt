@@ -80,10 +80,8 @@ object StoryCard {
         crescent.op(Path().apply { addCircle(ox + 24 * k, oy + 38 * k, 5 * k, Path.Direction.CW) }, Path.Op.DIFFERENCE)
         c.drawPath(crescent, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent })
         val shade = paint(brico, 64f, TEXT1, 800, "'opsz' 64")
-        val tube = paint(brico, 64f, TEXT2, 400, "'opsz' 64")
         val wordY = oy + 48 * k + 22f
-        c.drawText("Shade", left + 120f, wordY, shade)
-        c.drawText("Tube", left + 120f + shade.measureText("Shade"), wordY, tube)
+        c.drawText("Blank", left + 120f, wordY, shade)
 
         // Overline + year.
         var y = 470f

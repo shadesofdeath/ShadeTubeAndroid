@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.app.shadetube", appContext.packageName)
+        assertEquals("com.realsujal.blank.debug", appContext.packageName)
     }
 }

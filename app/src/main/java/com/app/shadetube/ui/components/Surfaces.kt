@@ -351,15 +351,14 @@ fun ShadeTopBar(
 
 // ------------------------------------------------------------------ brand
 
-/** "ShadeTube" wordmark in Bricolage: "Shade" 800 text1 + "Tube" 400 text2, tracking −2/60 em (logo-wordmark.svg). */
+/** Blank wordmark in Bricolage. */
 @Composable
 fun ShadeWordmark(modifier: Modifier = Modifier, fontSize: TextUnit = 28.sp) {
     val x = ShadeTheme.extras
     val family = bricolage(fontSize.value)
     Text(
         buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = x.text1)) { append("Shade") }
-            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = x.text2)) { append("Tube") }
+            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = x.text1)) { append("Blank") }
         },
         modifier,
         style = MaterialTheme.typography.headlineLarge.copy(

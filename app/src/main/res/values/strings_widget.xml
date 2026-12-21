@@ -8,6 +8,6 @@
     <string name="widget_empty_title">Bir şey çal</string>
     <string name="widget_empty_subtitle">Dinlemeye başlamak için dokun</string>
     <string name="widget_preview_title">Gece Sürüşü</string>
-    <string name="widget_preview_artist">ShadeTube</string>
+    <string name="widget_preview_artist">Blank</string>
     <string name="voice_search_nothing_found">Aramana uyan bir şey bulunamadı</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="settings_spotify_connecting">Bağlanıyor…</string>
     <string name="settings_spotify_not_connected">Spotify olmadan keşfediyorsun</string>
     <string name="settings_spotify_username">Kullanıcı adı</string>
-    <string name="settings_spotify_note">Giriş Spotify\'ın kendi sayfasında yapılır; ShadeTube şifreni görmez ve oturum çerezi cihazda şifreli saklanır.</string>
+    <string name="settings_spotify_note">Giriş Spotify\'ın kendi sayfasında yapılır; Blank şifreni görmez ve oturum çerezi cihazda şifreli saklanır.</string>
     <string name="settings_logout_confirm_title">Spotify\'dan çıkış yapılsın mı?</string>
     <string name="settings_logout_confirm_body">Kitaplığın ve listelerin bu cihazdan kalkar; indirilen şarkılar ve yerel dosyalar kalır.</string>
     <string name="settings_scrobbling">Scrobble</string>
@@ -146,7 +146,7 @@
     <string name="settings_update_checking">Denetleniyor…</string>
     <string name="settings_update_up_to_date">Güncelsin (%1$s)</string>
     <string name="settings_update_no_releases">Henüz yayımlanmış bir sürüm yok.</string>
-    <string name="settings_update_available">ShadeTube %1$s yayımlandı</string>
+    <string name="settings_update_available">Blank %1$s yayımlandı</string>
     <string name="settings_update_install">İndir ve kur</string>
     <string name="settings_update_skip">Bu sürümü atla</string>
     <string name="settings_update_open_release">GitHub\'da aç</string>
@@ -169,7 +169,7 @@
     <string name="settings_update_err_digest">İndirilen dosyanın SHA-256 özeti tutmuyor; dosya silindi.</string>
     <string name="settings_update_err_apk">İndirilen dosya bu uygulamanın beklenen sürümü değil.</string>
     <string name="settings_update_err_signature">Paket farklı bir imzayla imzalanmış; kurulmadı.</string>
-    <string name="settings_update_err_permission">ShadeTube\'un uygulama kurmasına izin vermen gerekiyor.</string>
+    <string name="settings_update_err_permission">Blank\'in uygulama kurmasına izin vermen gerekiyor.</string>
     <string name="settings_update_err_install">Kurulum başarısız: %1$s</string>
     <string name="settings_update_auto">Otomatik denetle</string>
     <string name="settings_update_auto_sub">Günde en fazla bir kez, açılıştan kısa süre sonra</string>

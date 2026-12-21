@@ -2,7 +2,7 @@
 <!-- Turkish is the default language (values/ = tr); English is values-en/. Keys: screen_item; %1$s / %1$d placeholders.
      Source: design/faz1/handoff/strings/strings.xml (keep keys in sync). -->
 <resources>
-    <string name="app_name">ShadeTube</string>
+    <string name="app_name">Blank</string>
 
     <!-- Navigasyon -->
     <string name="nav_home">Ana sayfa</string>
@@ -17,7 +17,7 @@
     <string name="welcome_subtitle">Reklam yok, Premium gerekmez, sunucu yok.</string>
     <string name="welcome_connect_spotify">Spotify\'a bağlan</string>
     <string name="welcome_explore_without">Spotify olmadan keşfet</string>
-    <string name="welcome_spotify_note">Giriş Spotify\'ın kendi sayfasında yapılır; ShadeTube şifreni görmez.</string>
+    <string name="welcome_spotify_note">Giriş Spotify\'ın kendi sayfasında yapılır; Blank şifreni görmez.</string>
     <string name="perm_notifications_title">Bildirimlere izin ver</string>
     <string name="perm_notifications_body">Çalan şarkıyı kilit ekranında ve bildirimde göstermek için.</string>
     <string name="perm_audio_title">Müzik dosyalarına erişim</string>
@@ -422,4 +422,15 @@
     <string name="radio_genre_soundtrack">Film müziği</string>
     <string name="radio_genre_rap">Rap</string>
     <string name="radio_genre_punk">Punk</string>
+    <string name="settings_addons">Ses eklentileri</string>
+    <string name="addon_source">Eklenti URL’si</string>
+    <string name="addon_source_empty">Ses eklentisi yapılandırılmadı</string>
+    <string name="addon_source_help">Güvendiğiniz bir HTTP ses eklentisinin herkese açık HTTPS adresini girin. Blank parça adını ve sanatçıyı bu kaynağa gönderir.</string>
+    <string name="addon_test">Bağlantıyı test et</string>
+    <string name="addon_testing">Eklenti bildirimi kontrol ediliyor…</string>
+    <string name="addon_connected">%1$s için eklenti bildirimi bulundu</string>
+    <string name="addon_unreachable">Eklenti bildirimi okunamadı.</string>
+    <string name="addon_invalid_url">Herkese açık bir HTTPS eklenti adresi girin.</string>
+    <string name="addon_remove">Eklentiyi kaldır</string>
+    <string name="addon_playback_policy">Blank, Yüksek kalitede eklentiyi dener. Parça çalınamazsa YouTube kullanılır.</string>
 </resources>

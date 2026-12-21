@@ -27,7 +27,7 @@
     <string name="transfer_format_m3u">Opens in most music players</string>
     <string name="transfer_format_csv">Spreadsheet; works with Exportify / TuneMyMusic</string>
     <string name="transfer_format_xspf">Open XML format (VLC, Strawberry)</string>
-    <string name="transfer_format_json">ShadeTube backup; keeps everything</string>
+    <string name="transfer_format_json">Blank backup; keeps everything</string>
     <string name="transfer_export_nothing">Nothing to export</string>
     <string name="transfer_export_failed">Couldn\'t export</string>
 </resources>

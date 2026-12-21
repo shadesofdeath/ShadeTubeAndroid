@@ -157,7 +157,7 @@ data class Release(
 )
 
 object Releases {
-    const val LATEST_URL = "https://api.github.com/repos/shadesofdeath/ShadeTubeAndroid/releases/latest"
+    const val LATEST_URL = "https://api.github.com/repos/RealSujal/ShadeTubeAndroid/releases/latest"
 
     private fun isHex(c: Char) = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 
@@ -213,11 +213,11 @@ object Releases {
     }
 
     /**
-     * The Android package of a release: `ShadeTube-<ver>-android.apk`, else any .apk whose name mentions "android",
+     * The Android package of a release: `Blank-<ver>-android.apk`, else any .apk whose name mentions "android",
      * else any .apk. Null when there is none (a Windows-only release).
      */
     fun pickAsset(r: Release): Asset? {
-        val exact = "shadetube-" + r.version.lowercase(Locale.ROOT) + "-android.apk"
+        val exact = "blank-" + r.version.lowercase(Locale.ROOT) + "-android.apk"
         var android: Asset? = null
         var any: Asset? = null
         for (a in r.assets) {

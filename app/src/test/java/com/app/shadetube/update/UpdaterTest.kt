@@ -75,8 +75,8 @@ class UpdaterTest {
 
     /** tests/updater/fixtures/release_latest.json with the Android package added. */
     private val releaseJson = """{
-  "url": "https://api.github.com/repos/shadesofdeath/ShadeTubeAndroid/releases/250000001",
-  "html_url": "https://github.com/shadesofdeath/ShadeTubeAndroid/releases/tag/v0.4.0",
+  "url": "https://api.github.com/repos/RealSujal/ShadeTubeAndroid/releases/250000001",
+  "html_url": "https://github.com/RealSujal/ShadeTubeAndroid/releases/tag/v0.4.0",
   "id": 250000001,
   "tag_name": "v0.4.0",
   "name": "ShadeTube 0.4.0",
@@ -84,14 +84,14 @@ class UpdaterTest {
   "prerelease": false,
   "published_at": "2026-10-05T09:20:01Z",
   "assets": [
-    { "name": "ShadeTube-0.4.0-android.apk.sha256", "size": 101,
+    { "name": "Blank-0.4.0-android.apk.sha256", "size": 101,
       "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-      "browser_download_url": "https://github.com/shadesofdeath/ShadeTubeAndroid/releases/download/v0.4.0/ShadeTube-0.4.0-android.apk.sha256" },
-    { "name": "ShadeTube-0.4.0-win64.zip", "size": 2031874, "digest": null,
-      "browser_download_url": "https://github.com/shadesofdeath/ShadeTubeAndroid/releases/download/v0.4.0/ShadeTube-0.4.0-win64.zip" },
-    { "name": "ShadeTube-0.4.0-android.apk", "label": "", "content_type": "application/vnd.android.package-archive", "size": 7340032,
+      "browser_download_url": "https://github.com/RealSujal/ShadeTubeAndroid/releases/download/v0.4.0/Blank-0.4.0-android.apk.sha256" },
+    { "name": "Blank-0.4.0-win64.zip", "size": 2031874, "digest": null,
+      "browser_download_url": "https://github.com/RealSujal/ShadeTubeAndroid/releases/download/v0.4.0/Blank-0.4.0-win64.zip" },
+    { "name": "Blank-0.4.0-android.apk", "label": "", "content_type": "application/vnd.android.package-archive", "size": 7340032,
       "digest": "sha256:9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08",
-      "browser_download_url": "https://github.com/shadesofdeath/ShadeTubeAndroid/releases/download/v0.4.0/ShadeTube-0.4.0-android.apk" },
+      "browser_download_url": "https://github.com/RealSujal/ShadeTubeAndroid/releases/download/v0.4.0/Blank-0.4.0-android.apk" },
     { "id": 300000004, "name": "broken-asset-without-url", "size": 1 }
   ],
   "body": "## Yenilikler\r\n- Uygulama içinden güncelleme ve kurulum.\r\n\r\nsha256: 3A7BD3E2360A3D29EEA436FCFB7E44C735D117C42D1C1835420B6B9942DD4F1B\r\nSHA256 (eski paket): kısa-değil\r\nBaşka bir satır: 0000000000000000000000000000000000000000000000000000000000000000\r\n"
@@ -103,33 +103,33 @@ class UpdaterTest {
         assertEquals("v0.4.0", r.tag)
         assertEquals("0.4.0", r.version)
         assertEquals("ShadeTube 0.4.0", r.name)
-        assertEquals("https://github.com/shadesofdeath/ShadeTubeAndroid/releases/tag/v0.4.0", r.htmlUrl)
+        assertEquals("https://github.com/RealSujal/ShadeTubeAndroid/releases/tag/v0.4.0", r.htmlUrl)
         assertEquals("2026-10-05T09:20:01Z", r.publishedAt)
         assertEquals(3, r.assets.size) // the asset without a download URL is dropped
         val a = Releases.pickAsset(r)!!
-        assertEquals("ShadeTube-0.4.0-android.apk", a.name)
+        assertEquals("Blank-0.4.0-android.apk", a.name)
         assertEquals(7340032L, a.size)
         assertEquals("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", a.sha256)
-        assertEquals("https://github.com/shadesofdeath/ShadeTubeAndroid/releases/download/v0.4.0/ShadeTube-0.4.0-android.apk", a.url)
+        assertEquals("https://github.com/RealSujal/ShadeTubeAndroid/releases/download/v0.4.0/Blank-0.4.0-android.apk", a.url)
         assertEquals(listOf("3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b"), r.notesSha256)
         assertTrue(r.body.contains("Yenilikler"))
         assertEquals("", r.assets[1].sha256) // "digest": null
 
         // Asset choice without the exact name: an .apk naming android, else any .apk; never zips / checksum files.
-        var other = Release("v0.5.0", "0.5.0", assets = listOf(Asset("ShadeTube-win64.zip", "u1", 1), Asset("ShadeTube.apk", "u2", 1), Asset("checksums.txt", "u3", 1)))
-        assertEquals("ShadeTube.apk", Releases.pickAsset(other)!!.name)
-        other = other.copy(assets = other.assets + Asset("ShadeTube-android-universal.apk", "u4", 1) + Asset("ShadeTube-android-2.apk", "u5", 1))
-        assertEquals("ShadeTube-android-universal.apk", Releases.pickAsset(other)!!.name)
-        other = other.copy(assets = other.assets + Asset("ShadeTube-0.5.0-Android.APK", "u6", 1))
-        assertEquals("ShadeTube-0.5.0-Android.APK", Releases.pickAsset(other)!!.name)
-        assertNull(Releases.pickAsset(other.copy(assets = listOf(Asset("notes.txt", "u", 1), Asset("ShadeTube-0.5.0-win64.zip", "u", 1)))))
+        var other = Release("v0.5.0", "0.5.0", assets = listOf(Asset("Blank-win64.zip", "u1", 1), Asset("Blank.apk", "u2", 1), Asset("checksums.txt", "u3", 1)))
+        assertEquals("Blank.apk", Releases.pickAsset(other)!!.name)
+        other = other.copy(assets = other.assets + Asset("Blank-android-universal.apk", "u4", 1) + Asset("Blank-android-2.apk", "u5", 1))
+        assertEquals("Blank-android-universal.apk", Releases.pickAsset(other)!!.name)
+        other = other.copy(assets = other.assets + Asset("Blank-0.5.0-Android.APK", "u6", 1))
+        assertEquals("Blank-0.5.0-Android.APK", Releases.pickAsset(other)!!.name)
+        assertNull(Releases.pickAsset(other.copy(assets = listOf(Asset("notes.txt", "u", 1), Asset("Blank-0.5.0-win64.zip", "u", 1)))))
 
         assertEquals(listOf("a".repeat(64)), Releases.findSha256("SHA256: " + "A".repeat(64) + "\nfoo " + "b".repeat(64)))
-        assertEquals(listOf("c".repeat(64)), Releases.findSha256("sha256 (ShadeTube-0.4.0-android.apk) = " + "c".repeat(64) + " " + "d".repeat(65)))
+        assertEquals(listOf("c".repeat(64)), Releases.findSha256("sha256 (Blank-0.4.0-android.apk) = " + "c".repeat(64) + " " + "d".repeat(65)))
         throwsUpdate(UpdateError.BadRelease, "parse") { Releases.parse("{not json") }
         throwsUpdate(UpdateError.BadRelease, "tag_name") { Releases.parse("""{"name":"x"}""") }
         throwsUpdate(UpdateError.BadRelease, "tag_name") { Releases.parse("[1,2]") }
-        assertEquals("https://api.github.com/repos/shadesofdeath/ShadeTubeAndroid/releases/latest", Releases.LATEST_URL)
+        assertEquals("https://api.github.com/repos/RealSujal/ShadeTubeAndroid/releases/latest", Releases.LATEST_URL)
     }
 
     @Test
@@ -177,7 +177,7 @@ class UpdaterTest {
                 val range = request.getHeader("Range").orEmpty()
                 requests.add(range)
                 assertEquals("identity", request.getHeader("Accept-Encoding"))
-                assertTrue(request.getHeader("User-Agent")!!.startsWith("ShadeTube/"))
+                assertTrue(request.getHeader("User-Agent")!!.startsWith("Blank/"))
                 if (mode == "whole") return MockResponse().setBody(Buffer().write(apk))
                 val first = range.removePrefix("bytes=").substringBefore('-').toLong()
                 val last = minOf(range.substringAfter('-').toLong(), apk.size - 1L)
@@ -200,19 +200,19 @@ class UpdaterTest {
         try {
             val out = File(dir, "a.apk.part")
             var last = 0L to 0L
-            RangedDownload.download(client, s.url("/a.apk").toString(), out, 0, "ShadeTube/0.1.0") { d, t -> last = d to t }
+            RangedDownload.download(client, s.url("/a.apk").toString(), out, 0, "Blank/0.1.0") { d, t -> last = d to t }
             assertArrayEquals(apk, out.readBytes())
             assertEquals(listOf("bytes=0-1048575", "bytes=1048576-2097151", "bytes=2097152-3145727"), requests)
             assertEquals(apk.size.toLong() to apk.size.toLong(), last)
             // Resume from a partial file.
             requests.clear()
             out.writeBytes(apk.copyOf(2_000_000))
-            RangedDownload.download(client, s.url("/a.apk").toString(), out, 2_000_000, "ShadeTube/0.1.0") { _, _ -> }
+            RangedDownload.download(client, s.url("/a.apk").toString(), out, 2_000_000, "Blank/0.1.0") { _, _ -> }
             assertArrayEquals(apk, out.readBytes())
             assertEquals(listOf("bytes=2000000-3048575"), requests)
             // An already complete file: the server answers 416.
             requests.clear()
-            RangedDownload.download(client, s.url("/a.apk").toString(), out, apk.size.toLong(), "ShadeTube/0.1.0") { _, _ -> }
+            RangedDownload.download(client, s.url("/a.apk").toString(), out, apk.size.toLong(), "Blank/0.1.0") { _, _ -> }
             assertArrayEquals(apk, out.readBytes())
         } finally {
             s.shutdown()
@@ -222,7 +222,7 @@ class UpdaterTest {
         try {
             val out = File(dir, "b.apk.part")
             out.writeBytes(ByteArray(10))
-            RangedDownload.download(client, s.url("/b.apk").toString(), out, 10, "ShadeTube/0.1.0") { _, _ -> }
+            RangedDownload.download(client, s.url("/b.apk").toString(), out, 10, "Blank/0.1.0") { _, _ -> }
             assertArrayEquals(apk, out.readBytes())
         } finally {
             s.shutdown()
@@ -231,7 +231,7 @@ class UpdaterTest {
         s = server("wrong", requests)
         try {
             throwsUpdate(UpdateError.Download, "unexpected range") {
-                runBlocking { RangedDownload.download(client, s.url("/c.apk").toString(), File(dir, "c.part"), 0, "ShadeTube/0.1.0") { _, _ -> } }
+                runBlocking { RangedDownload.download(client, s.url("/c.apk").toString(), File(dir, "c.part"), 0, "Blank/0.1.0") { _, _ -> } }
             }
         } finally {
             s.shutdown()

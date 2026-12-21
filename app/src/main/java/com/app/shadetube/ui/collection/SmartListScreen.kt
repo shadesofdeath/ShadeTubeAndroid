@@ -132,7 +132,7 @@ fun SmartListContent(
                             cover = { SmartCover(tint) },
                             title = smartListTitle(list),
                             overline = smartListOverline(list),
-                            owner = { OwnerLine("ShadeTube", stringResource(R.string.collection_smart_badge)) },
+                            owner = { OwnerLine("Blank", stringResource(R.string.collection_smart_badge)) },
                             meta = meta,
                             description = why,
                         )

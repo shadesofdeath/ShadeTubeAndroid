@@ -11,7 +11,7 @@
     <string name="localfiles_remove">Remove</string>
     <string name="localfiles_permission_sub">To scan the device\'s music library. Folders picked with \"Add folder\" need no permission.</string>
     <string name="localfiles_empty_title">No folders yet</string>
-    <string name="localfiles_empty_body">Add your music folder; ShadeTube scans the MP3, FLAC, M4A and other audio files in it.</string>
+    <string name="localfiles_empty_body">Add your music folder; Blank scans the MP3, FLAC, M4A and other audio files in it.</string>
     <string name="localfiles_no_songs_title">No songs found</string>
     <string name="localfiles_no_songs_body">The added folders contain no playable audio files.</string>
     <string name="localfiles_capped">The library reached its file limit; some songs aren\'t listed.</string>

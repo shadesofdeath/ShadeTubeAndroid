@@ -21,7 +21,7 @@
     <string name="settings_spotify_connecting">Connecting…</string>
     <string name="settings_spotify_not_connected">Exploring without Spotify</string>
     <string name="settings_spotify_username">Username</string>
-    <string name="settings_spotify_note">You sign in on Spotify\'s own page; ShadeTube never sees your password and the session cookie is stored encrypted on the device.</string>
+    <string name="settings_spotify_note">You sign in on Spotify\'s own page; Blank never sees your password and the session cookie is stored encrypted on the device.</string>
     <string name="settings_logout_confirm_title">Sign out of Spotify?</string>
     <string name="settings_logout_confirm_body">Your library and playlists leave this device; downloads and local files stay.</string>
     <string name="settings_scrobbling">Scrobbling</string>
@@ -146,7 +146,7 @@
     <string name="settings_update_checking">Checking…</string>
     <string name="settings_update_up_to_date">You\'re up to date (%1$s)</string>
     <string name="settings_update_no_releases">No release has been published yet.</string>
-    <string name="settings_update_available">ShadeTube %1$s is out</string>
+    <string name="settings_update_available">Blank %1$s is out</string>
     <string name="settings_update_install">Download and install</string>
     <string name="settings_update_skip">Skip this version</string>
     <string name="settings_update_open_release">Open on GitHub</string>
@@ -169,7 +169,7 @@
     <string name="settings_update_err_digest">The downloaded file\'s SHA-256 doesn\'t match; it was deleted.</string>
     <string name="settings_update_err_apk">The downloaded file isn\'t the expected version of this app.</string>
     <string name="settings_update_err_signature">The package is signed with a different key; not installed.</string>
-    <string name="settings_update_err_permission">You need to allow ShadeTube to install apps.</string>
+    <string name="settings_update_err_permission">You need to allow Blank to install apps.</string>
     <string name="settings_update_err_install">Install failed: %1$s</string>
     <string name="settings_update_auto">Check automatically</string>
     <string name="settings_update_auto_sub">At most once a day, shortly after launch</string>

@@ -28,7 +28,7 @@
     <string name="stats_imported_count">%1$d içe aktarılmış dinleme</string>
     <string name="stats_remove_imported">İçe aktarılanları kaldır</string>
     <string name="stats_remove_imported_title">İçe aktarılanlar kaldırılsın mı?</string>
-    <string name="stats_remove_imported_body">Spotify\'dan içe aktarılan %1$d dinleme silinir. ShadeTube\'da dinlediklerin kalır.</string>
+    <string name="stats_remove_imported_body">Spotify\'dan içe aktarılan %1$d dinleme silinir. Blank\'te dinlediklerin kalır.</string>
     <string name="stats_clear">Dinleme geçmişini sil</string>
     <string name="stats_clear_title">Tüm geçmiş silinsin mi?</string>
     <string name="stats_clear_body">Bu cihazdaki ve içe aktarılan tüm dinlemeler silinir. Bu geri alınamaz.</string>

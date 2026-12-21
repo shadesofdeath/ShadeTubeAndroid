@@ -190,9 +190,16 @@ class ExoEngine(
             }
             EngineSource.Kind.Local -> ProgressiveMediaSource.Factory(DefaultDataSource.Factory(app), extractors).createMediaSource(item)
             EngineSource.Kind.Direct -> {
-                val ds = OkHttpDataSource.Factory(if (s.allowLocalNetwork) directClientAny else directClientPublic)
+                val client = when {
+                    s.isAddon -> com.app.shadetube.playback.AudioAddon.client
+                    s.allowLocalNetwork -> directClientAny
+                    else -> directClientPublic
+                }
+                val ds = OkHttpDataSource.Factory(client)
                     .setDefaultRequestProperties(s.requestHeaders)
-                ProgressiveMediaSource.Factory(ds, extractors).createMediaSource(item)
+                ProgressiveMediaSource.Factory(ds, extractors).apply {
+                    if (s.isAddon) setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(0))
+                }.createMediaSource(item)
             }
             EngineSource.Kind.Live -> {
                 // No retries here: the player's reconnect policy (backoff, failure count) handles a dropped stream.
@@ -651,8 +658,9 @@ class ExoEngine(
             val tag = tagOfError(deck, error)
             val local = (if (tag == preloaded?.tag) preloaded else curSource)?.kind == EngineSource.Kind.Local
             val kind = classify(error, local)
-            val message = describe(error)
-            Log.w("audio", "deck ${deck.name}: ${error.errorCodeName} (${error.cause?.javaClass?.simpleName}: ${error.cause?.message})")
+            val addon = curSource?.isAddon == true
+            val message = if (addon) error.errorCodeName else describe(error)
+            if (!addon) Log.w("audio", "deck ${deck.name}: ${error.errorCodeName} (${error.cause?.javaClass?.simpleName}: ${error.cause?.message})")
             if (deck === fading) {
                 retireFading()
                 applyVolumes()

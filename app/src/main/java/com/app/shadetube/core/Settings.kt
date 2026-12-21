@@ -81,6 +81,7 @@ data class Settings(
     /** Backup audio source when YouTube fails: "off" | "piped" | "invidious". */
     val altSource: String = "off",
     val altSourceInstance: String = "",
+    val audioAddonSecret: String = "",
     /** Local music folders (Android: SAF tree URIs or absolute paths). */
     val localFolders: List<String> = emptyList(),
     val expandedFolders: List<String> = emptyList(),
@@ -130,6 +131,7 @@ data class Settings(
         "enhancedCollections" to enhancedCollections,
         "altSource" to altSource,
         "altSourceInstance" to altSourceInstance,
+        "audioAddonSecret" to audioAddonSecret,
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
         "updateCheck" to updateCheck,
@@ -194,6 +196,7 @@ data class Settings(
                 enhancedCollections = j.strings("enhancedCollections"),
                 altSource = j.str("altSource", d.altSource),
                 altSourceInstance = j.str("altSourceInstance", d.altSourceInstance),
+                audioAddonSecret = j.str("audioAddonSecret", d.audioAddonSecret),
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),
                 updateCheck = j.bool("updateCheck", d.updateCheck),

@@ -2,7 +2,7 @@
 <!-- Turkish is the default language (values/ = tr); English is values-en/. Keys: screen_item; %1$s / %1$d placeholders.
      Source: design/faz1/handoff/strings/strings.xml (keep keys in sync). -->
 <resources>
-    <string name="app_name">ShadeTube</string>
+    <string name="app_name">Blank</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -17,7 +17,7 @@
     <string name="welcome_subtitle">No ads, no Premium needed, no servers.</string>
     <string name="welcome_connect_spotify">Connect to Spotify</string>
     <string name="welcome_explore_without">Explore without Spotify</string>
-    <string name="welcome_spotify_note">Sign-in happens on Spotify\'s own page; ShadeTube never sees your password.</string>
+    <string name="welcome_spotify_note">Sign-in happens on Spotify\'s own page; Blank never sees your password.</string>
     <string name="perm_notifications_title">Allow notifications</string>
     <string name="perm_notifications_body">To show the current song on the lock screen and in the notification.</string>
     <string name="perm_audio_title">Access to music files</string>
@@ -422,4 +422,15 @@
     <string name="radio_genre_soundtrack">Soundtrack</string>
     <string name="radio_genre_rap">Rap</string>
     <string name="radio_genre_punk">Punk</string>
+    <string name="settings_addons">Audio add-ons</string>
+    <string name="addon_source">Add-on URL</string>
+    <string name="addon_source_empty">No audio add-on configured</string>
+    <string name="addon_source_help">Enter the public HTTPS URL of a trusted HTTP audio add-on. Blank sends the track title and artist to this source.</string>
+    <string name="addon_test">Test connection</string>
+    <string name="addon_testing">Checking the add-on manifest…</string>
+    <string name="addon_connected">Manifest found for %1$s</string>
+    <string name="addon_unreachable">Could not read the add-on manifest.</string>
+    <string name="addon_invalid_url">Enter a public HTTPS add-on URL.</string>
+    <string name="addon_remove">Remove add-on</string>
+    <string name="addon_playback_policy">Blank tries the add-on at High quality and uses YouTube if it cannot play the track.</string>
 </resources>

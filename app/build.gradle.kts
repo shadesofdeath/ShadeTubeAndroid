@@ -19,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.app.shadetube"
+        applicationId = "com.realsujal.blank"
         minSdk = 28
         targetSdk = 37
         // versionName must equal the GitHub release tag the APK is attached to (update/Updater verifies it).
@@ -45,6 +45,9 @@ android {
     } else null
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             optimization {
                 enable = true

@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  * radio-browser.info client (port of radio::Client), following the etiquette their API docs ask for:
  * - servers: the list at all.api.radio-browser.info (json/servers, else a reverse DNS lookup of that name, else a
  *   built-in list), shuffled once; a failing server is skipped for a few minutes and the request goes to the next;
- * - a descriptive User-Agent ("ShadeTube/<version> (+repository)", see [userAgent]);
+ * - a descriptive User-Agent ("Blank/<version> (+repository)", see [userAgent]);
  * - json/url/<stationuuid> once when a station starts playing (their click counter, [countClick]).
  *
  * Requests are `suspend`, main-safe and cancellable, with per-request deadlines (8 s, 20 s per request with failover),
@@ -67,9 +67,9 @@ class RadioBrowserClient {
      */
     private class Unreachable(message: String) : RadioError(message)
 
-    /** "ShadeTube/<version> (+https://github.com/shadesofdeath/ShadeTubeAndroid)"; set once at startup. */
+    /** "Blank/<version> (+https://github.com/RealSujal/ShadeTubeAndroid)"; set once at startup. */
     @Volatile
-    var userAgent: String = "ShadeTube (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    var userAgent: String = "Blank (+https://github.com/RealSujal/ShadeTubeAndroid)"
 
     private val lock = Any()
     private val discovery = Mutex() // serializes server discovery

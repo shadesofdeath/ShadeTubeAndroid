@@ -125,8 +125,8 @@ object Podcasts {
     /** Notices for the UI (toasts / snackbars) and the refresh worker. */
     val events: SharedFlow<PodcastEvent> = _events.asSharedFlow()
 
-    /** "ShadeTube/<version> (+https://github.com/shadesofdeath/ShadeTubeAndroid)". */
-    val userAgent: String get() = "ShadeTube/${BuildConfig.VERSION_NAME} (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    /** "Blank/<version> (+https://github.com/RealSujal/ShadeTubeAndroid)". */
+    val userAgent: String get() = "Blank/${BuildConfig.VERSION_NAME} (+https://github.com/RealSujal/ShadeTubeAndroid)"
 
     /**
      * Loads podcasts.json (blocking: one small file) and starts the in-process housekeeping (periodic saves, the

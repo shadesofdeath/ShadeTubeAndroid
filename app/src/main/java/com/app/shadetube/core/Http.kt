@@ -212,6 +212,7 @@ object Http {
         timeoutMs: Long,
         accept: ((contentType: String) -> Boolean)? = null,
         headers: List<Pair<String, String>> = emptyList(),
+        client: OkHttpClient = this.client,
     ): HttpResponse {
         val limited = client.newBuilder().callTimeout(timeoutMs, TimeUnit.MILLISECONDS).build()
         limited.newCall(buildRequest(HttpRequest(url, headers = headers))).execute().use { resp ->

@@ -30,7 +30,7 @@ class MbApiError(val status: Int, message: String) : IOException(message)
  *
  * Etiquette:
  *  - MusicBrainz: max 1 request / second per client (one global slot shared by every coroutine), a meaningful
- *    User-Agent "ShadeTube/<ver> ( <contact> )", 5xx / 429 -> back off (1 s, 2 s, 4 s, shared) and retry.
+ *    User-Agent "Blank/<ver> ( <contact> )", 5xx / 429 -> back off (1 s, 2 s, 4 s, shared) and retry.
  *  - ListenBrainz: honours X-RateLimit-Remaining / X-RateLimit-Reset-In.
  *  - Responses are cached on disk (`cache/mb/<fnv1a hex>.json`, "<key>\n<body>", mtime = stored time) with TTLs
  *    (lookups 7 days, searches 1 day, ListenBrainz stats 12 hours, Wikidata 30 days) so the app feels instant and
@@ -65,7 +65,7 @@ internal object MbNet {
 
     data class Stats(val networkRequests: Int, val memoryHits: Int, val diskHits: Int)
 
-    const val USER_AGENT = "ShadeTube/0.1 ( https://github.com/shadesofdeath/ShadeTubeAndroid )"
+    const val USER_AGENT = "Blank/0.1 ( https://github.com/RealSujal/ShadeTubeAndroid )"
     private const val LRU_MAX_ENTRIES = 200
     /** Approximated in UTF-16 chars (the C++ counts bytes). */
     private const val LRU_MAX_BYTES = 24L * 1024 * 1024

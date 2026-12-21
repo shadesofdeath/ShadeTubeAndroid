@@ -54,7 +54,7 @@ enum class BroadcastTab { Radio, Podcasts }
 enum class RadioListKind { Top, Tag, Country, Favorites, Recent, Search }
 
 enum class SettingsSection {
-    Root, Account, Connections, Playback, Sound, Appearance, Downloads, LocalMusic, Storage, About, Licenses,
+    Root, Account, Connections, Playback, Sound, Appearance, Downloads, LocalMusic, Storage, About, Licenses, Addons,
 }
 
 /** Which Now Playing panel to open with it. */

@@ -76,6 +76,7 @@ fun SettingsScreen(contentPadding: PaddingValues, section: SettingsSection) {
         SettingsSection.Storage -> StorageSection(vm, contentPadding)
         SettingsSection.About -> AboutSection(vm, contentPadding)
         SettingsSection.Licenses -> LicensesSection(contentPadding)
+        SettingsSection.Addons -> AddonsSection(vm, contentPadding)
     }
 }
 
@@ -133,6 +134,12 @@ private fun SettingsRoot(vm: SettingsViewModel, contentPadding: PaddingValues) {
         }
         item(key = "sound") {
             SettingsRow(stringResource(R.string.settings_sound), icon = R.drawable.ic_volume_high, chevron = true, onClick = { open(SettingsSection.Sound) })
+        }
+        item(key = "addons") {
+            SettingsRow(
+                stringResource(R.string.settings_addons), icon = R.drawable.ic_link,
+                chevron = true, onClick = { open(SettingsSection.Addons) },
+            )
         }
         item(key = "eq") {
             SettingsRow(

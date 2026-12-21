@@ -58,7 +58,7 @@ fun DebugScreen(onSpotifyLogin: () -> Unit, modifier: Modifier = Modifier) {
                 .safeDrawingPadding()
                 .padding(horizontal = 16.dp),
         ) {
-            Text("ShadeTube debug", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
+            Text("Blank debug", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
             SessionSection(onSpotifyLogin)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             TransportSection()

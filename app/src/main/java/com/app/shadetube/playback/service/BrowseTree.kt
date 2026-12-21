@@ -78,7 +78,7 @@ class BrowseTree(val source: BrowseSource?, var labels: BrowseLabels = BrowseLab
     private val lists = HashMap<String, List<Track>>()
     private val playlistNames = HashMap<String, String>()
 
-    fun root(): MediaItem = MediaItems.folder(ROOT, "ShadeTube")
+    fun root(): MediaItem = MediaItems.folder(ROOT, "Blank")
 
     suspend fun children(parentId: String): List<MediaItem> {
         val src = source ?: return emptyList()
