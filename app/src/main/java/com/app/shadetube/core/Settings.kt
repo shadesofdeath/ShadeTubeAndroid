@@ -12,7 +12,17 @@ import kotlinx.serialization.json.JsonElement
 enum class RepeatMode { Off, All, One }
 
 /** High = best bitrate (opus / aac), Normal = <= 128 kbps AAC (saves mobile data). */
-enum class AudioQuality { High, Normal }
+enum class AudioQuality { High, Normal, Lossless }
+
+data class AudioSource(
+    val secret: String,
+    val name: String = "Addon",
+    val version: String = "",
+    val enabled: Boolean = true,
+    val tier: String = "auto",
+) {
+    fun json() = jsonOf("secret" to secret, "name" to name, "version" to version, "enabled" to enabled, "tier" to tier)
+}
 
 /** Accent: from the album art, a fixed color, or Material You (Android 12+ wallpaper colors). */
 enum class AccentMode { Dynamic, Fixed, System }
@@ -31,7 +41,7 @@ data class Settings(
     val volume: Float = 1f,
     val shuffle: Boolean = false,
     val repeat: RepeatMode = RepeatMode.Off,
-    val quality: AudioQuality = AudioQuality.High,
+    val quality: AudioQuality = AudioQuality.Lossless,
     /** Android: quality used on a metered (mobile) connection. */
     val meteredQuality: AudioQuality = AudioQuality.Normal,
     val normalizeVolume: Boolean = true,
@@ -81,7 +91,7 @@ data class Settings(
     /** Backup audio source when YouTube fails: "off" | "piped" | "invidious". */
     val altSource: String = "off",
     val altSourceInstance: String = "",
-    val audioAddonSecret: String = "",
+    val audioSources: List<AudioSource> = emptyList(),
     /** Local music folders (Android: SAF tree URIs or absolute paths). */
     val localFolders: List<String> = emptyList(),
     val expandedFolders: List<String> = emptyList(),
@@ -131,7 +141,7 @@ data class Settings(
         "enhancedCollections" to enhancedCollections,
         "altSource" to altSource,
         "altSourceInstance" to altSourceInstance,
-        "audioAddonSecret" to audioAddonSecret,
+        "audioSources" to audioSources.map { it.json() },
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
         "updateCheck" to updateCheck,
@@ -196,7 +206,11 @@ data class Settings(
                 enhancedCollections = j.strings("enhancedCollections"),
                 altSource = j.str("altSource", d.altSource),
                 altSourceInstance = j.str("altSourceInstance", d.altSourceInstance),
-                audioAddonSecret = j.str("audioAddonSecret", d.audioAddonSecret),
+                audioSources = j["audioSources"].arr.map {
+                    AudioSource(it.str("secret"), it.str("name"), it.str("version"), it.bool("enabled", true), it.str("tier", "auto"))
+                }.filter { it.secret.isNotBlank() }.ifEmpty {
+                    listOfNotNull(j.str("audioAddonSecret").takeIf { it.isNotBlank() }?.let { AudioSource(it) })
+                },
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),
                 updateCheck = j.bool("updateCheck", d.updateCheck),

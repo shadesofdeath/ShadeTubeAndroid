@@ -29,7 +29,8 @@ class AddonPlaybackTest {
         val input = File(context.cacheDir, "source-probe")
         assumeTrue(context.packageName == "com.realsujal.blank.debug" && input.isFile)
         val url = try { input.readText().trim() } finally { input.delete() }
-        val secret = try { AudioAddon.validateAndSeal(url) } catch (_: Exception) { error("manifest failed") }
+        val provider = try { AudioAddon.add(url) } catch (_: Exception) { error("manifest failed") }
+        val secret = provider.secret
         check(AddonSecret.open(secret) == AudioAddon.manifestUrl(url).toString())
         val original = SettingsStore.current
         val track = Track(id = "probe-blank", name = "Blinding Lights",
@@ -37,7 +38,7 @@ class AddonPlaybackTest {
         val player = withContext(Dispatchers.Main) { AppGraph.player }
         try {
             SettingsStore.update { it.copy(quality = AudioQuality.High, meteredQuality = AudioQuality.High,
-                audioAddonSecret = secret) }
+                audioSources = listOf(provider), preloadNext = true) }
             check(!SettingsStore.current.toJson().toString().contains(url))
             check(AudioAddon.resolve(secret, track) != null) { "search or stream failed" }
             check(AudioAddon.resolve(secret, track.copy(durationMs = 12000)) == null)
@@ -45,12 +46,13 @@ class AddonPlaybackTest {
                 var matchedVideo = ""
                 for (label in listOf("addon", "invalid", "mismatch")) {
                     val fallback = label != "addon"
-                    SettingsStore.update { it.copy(audioAddonSecret = if (label == "invalid") "invalid" else secret) }
+                    SettingsStore.update { it.copy(audioSources = if (label == "invalid") listOf(provider.copy(secret = "invalid")) else listOf(provider.copy(secret = "invalid"), provider)) }
                     val request = if (label == "mismatch") {
                         check(matchedVideo.isNotBlank())
                         track.copy(id = "probe-mismatch", durationMs = 12000, videoId = matchedVideo)
                     } else track.copy(id = "probe-$label")
-                    player.playContext(listOf(request), 0, PlayContext.QUEUE)
+                    player.playContext(if (!fallback) listOf(request, Track(id = "next", name = "Saza-E-Maut", durationMs = 180000,
+                        artists = listOf(ArtistRef(name = "KR\$NA"), ArtistRef(name = "Raftaar")))) else listOf(request), 0, PlayContext.QUEUE)
                     var passed = false
                     for (i in 1..120) {
                         delay(250)
@@ -64,6 +66,20 @@ class AddonPlaybackTest {
                         }
                     }
                     check(passed) { "$label playback failed: ${player.statusNow}, resolvedYouTube=${player.currentStream != null}" }
+                    if (!fallback) {
+                        check(player.source.value.addonName == provider.name)
+                        val at = player.positionMs()
+                        player.switchSource(AudioQuality.Lossless, secret)
+                        withTimeout(15000) {
+                            while (player.statusNow != Status.Playing || player.positionMs() < at + 1000) delay(150)
+                        }
+                        check(player.source.value.requestedTier == "lossless")
+                        player.seek(182000)
+                        withTimeout(14000) { while (player.preloadedAddonId != "next") delay(200) }
+                        player.next()
+                        withTimeout(12000) { while (player.statusNow != Status.Playing) delay(200) }
+                        check(player.currentTrack?.id == "next" && player.source.value.addonName == provider.name)
+                    }
                     player.stopAndClear()
                 }
             }

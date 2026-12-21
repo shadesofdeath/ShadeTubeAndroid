@@ -119,6 +119,8 @@ data class PositionState(
 
 /** The resolved YouTube source of the current item (null for local files, episodes and stations). */
 data class CurrentSource(
+    val addonName: String = "",
+    val requestedTier: String = "",
     val match: Match? = null,
     val codec: String = "",
     val mimeType: String = "",

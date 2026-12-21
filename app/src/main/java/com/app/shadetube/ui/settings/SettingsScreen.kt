@@ -128,18 +128,18 @@ private fun SettingsRoot(vm: SettingsViewModel, contentPadding: PaddingValues) {
                 value = connectionsSummary(scrobble), chevron = true, onClick = { open(SettingsSection.Connections) },
             )
         }
+        item(key = "audio_sources") {
+            SettingsGroupHeader(stringResource(R.string.settings_audio_quality))
+            SettingsRow("Sources", icon = R.drawable.ic_link, subtitle = "Choose audio providers and their priority",
+                chevron = true, onClick = { open(SettingsSection.Addons) })
+            NetworkChoices(s)
+        }
         item(key = "g_listen") { SettingsGroupHeader(stringResource(R.string.settings_group_listening)) }
         item(key = "playback") {
             SettingsRow(stringResource(R.string.settings_playback), icon = R.drawable.ic_play, chevron = true, onClick = { open(SettingsSection.Playback) })
         }
         item(key = "sound") {
             SettingsRow(stringResource(R.string.settings_sound), icon = R.drawable.ic_volume_high, chevron = true, onClick = { open(SettingsSection.Sound) })
-        }
-        item(key = "addons") {
-            SettingsRow(
-                stringResource(R.string.settings_addons), icon = R.drawable.ic_link,
-                chevron = true, onClick = { open(SettingsSection.Addons) },
-            )
         }
         item(key = "eq") {
             SettingsRow(

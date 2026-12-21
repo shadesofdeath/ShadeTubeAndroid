@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun qualityLabel(q: AudioQuality): String =
-    stringResource(if (q == AudioQuality.High) R.string.settings_quality_high else R.string.settings_quality_normal)
+    if (q == AudioQuality.Lossless) "Lossless" else stringResource(if (q == AudioQuality.High) R.string.settings_quality_high else R.string.settings_quality_normal)
 
 private val ALT_SOURCES = listOf("off", "piped", "invidious")
 
@@ -36,7 +36,7 @@ private val ALT_SOURCES = listOf("off", "piped", "invidious")
 internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<String?>(null) }
-    val qualities = listOf(AudioQuality.High, AudioQuality.Normal)
+    val qualities = listOf(AudioQuality.Lossless, AudioQuality.High, AudioQuality.Normal)
     val altLabels = listOf(
         stringResource(R.string.settings_alt_off),
         stringResource(R.string.settings_alt_piped),
@@ -107,7 +107,7 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
                 options = qualities.map { qualityLabel(it) },
                 subtitles = listOf(stringResource(R.string.settings_quality_high_sub), stringResource(R.string.settings_quality_normal_sub)),
                 selectedIndex = qualities.indexOf(if (metered) s.meteredQuality else s.quality),
-                onSelect = { i -> vm.change { if (metered) it.copy(meteredQuality = qualities[i]) else it.copy(quality = qualities[i]) } },
+                onSelect = { i -> vm.change { if (metered) it.copy(meteredQuality = qualities[i]) else it.copy(quality = qualities[i]) }; com.app.shadetube.AppGraph.player.sourcesChanged() },
                 onDismiss = { dialog = null },
             )
         }

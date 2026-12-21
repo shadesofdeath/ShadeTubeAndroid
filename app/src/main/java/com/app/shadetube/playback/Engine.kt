@@ -100,6 +100,8 @@ data class EngineSource(
     /** Stations / podcast feeds reach only the public internet unless this is set. */
     val allowLocalNetwork: Boolean = false,
     val isAddon: Boolean = false,
+    val addonName: String = "",
+    val requestedTier: String = "",
     val durationMsHint: Long = 0,
     /** Loudness normalisation gain (dB); with [replayGain] it is added to the file's ReplayGain track gain. */
     val gainDb: Float = 0f,

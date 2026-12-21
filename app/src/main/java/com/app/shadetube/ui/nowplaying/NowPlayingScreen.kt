@@ -498,7 +498,11 @@ private fun FullPlayer(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (badge != null) SourceBadge(badge)
+            if (canPick) {
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    com.app.shadetube.ui.settings.PlaybackSourceButton(source, badge)
+                }
+            } else if (badge != null) SourceBadge(badge)
             if (canPick) {
                 Spacer(Modifier.width(4.dp))
                 WrongMatchButton { nav.showSourcePicker(t) }
