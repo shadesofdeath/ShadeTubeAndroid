@@ -2,6 +2,8 @@ package com.app.shadetube.ui.shell
 
 import androidx.compose.foundation.layout.add
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.activity.compose.BackHandler
@@ -137,7 +139,20 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
     val rail = layout.useRail
     CompositionLocalProvider(LocalNavigator provides shell, LocalWindowLayout provides layout) {
         SharedTransitionLayout(Modifier.fillMaxSize().background(x.surface0)) {
-            Box(Modifier.fillMaxSize()) {
+            val grain = remember {
+                val random = kotlin.random.Random(47)
+                val tile = android.graphics.Bitmap.createBitmap(IntArray(96 * 96) {
+                    if (random.nextBoolean()) 0x06FFFFFF else 0x09000000
+                }, 96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Paint().apply {
+                    shader = android.graphics.BitmapShader(tile, android.graphics.Shader.TileMode.REPEAT,
+                        android.graphics.Shader.TileMode.REPEAT)
+                }
+            }
+            Box(Modifier.fillMaxSize().drawWithContent {
+                drawContent()
+                if (!reduce) drawContext.canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, grain)
+            }) {
                 val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 val bottom = when {
                     rail -> navInset
@@ -201,7 +216,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                                 // Medium windows: the bar stays; the mini player does not stretch across the whole width.
                                 modifier = Modifier
                                     .widthIn(max = 720.dp)
-                                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                                    .padding(start = 18.dp, end = 18.dp, bottom = 0.dp),
                                 coverModifier = sharedCover(this@SharedTransitionLayout, this, reduce),
                             )
                         }

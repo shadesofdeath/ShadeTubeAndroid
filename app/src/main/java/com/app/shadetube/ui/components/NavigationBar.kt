@@ -117,9 +117,9 @@ fun ShadeNavigationBar(
     modifier: Modifier = Modifier,
     containerColor: Color = ShadeTheme.extras.surface0,
 ) {
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Row(Modifier.fillMaxWidth().height(68.dp).clip(PillShape).background(containerColor)
-            .background(ShadeTheme.extras.surface2.copy(alpha = .94f))
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 9.dp)) {
+        Row(Modifier.fillMaxWidth().height(62.dp).clip(PillShape).background(containerColor.copy(alpha = .87f))
+            .background(ShadeTheme.extras.surface2.copy(alpha = .52f))
             .border(1.dp, ShadeTheme.extras.text1.copy(alpha = .13f), PillShape)
             .padding(horizontal = 8.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { i, item ->
@@ -148,6 +148,8 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
     val badgeDesc = item.badgeDescription
     Column(
         modifier
+            .padding(vertical = 3.dp).clip(PillShape)
+            .background(if (selected) x.text1.copy(alpha = .15f) else Color.Transparent)
             .selectable(
                 selected = selected, onClick = onClick, role = Role.Tab,
                 interactionSource = interaction, indication = null,
@@ -157,12 +159,12 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
         Box(
-            Modifier.size(indicatorWidth, 32.dp).clip(PillShape).background(indicator),
+            Modifier.size(indicatorWidth, 32.dp).clip(PillShape).background(if (pressed) indicator else Color.Transparent),
             contentAlignment = Alignment.Center,
         ) {
             ShadeIcon(
                 if (selected) item.selectedIcon else item.icon, null,
-                tint = if (selected) accent.accent else x.text2,
+                tint = if (selected) x.text1 else x.text2,
             )
             if (item.progress != null) {
                 ProgressRing(item.progress, Modifier.size(30.dp), size = 30.dp, stroke = 2.dp)
@@ -205,7 +207,7 @@ fun ShadeNavigationRail(
     Column(
         modifier
             .fillMaxHeight()
-            .background(containerColor)
+            .background(containerColor.copy(alpha = .87f))
             .windowInsetsPadding(
                 WindowInsets.systemBars.union(WindowInsets.displayCutout)
                     .only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),

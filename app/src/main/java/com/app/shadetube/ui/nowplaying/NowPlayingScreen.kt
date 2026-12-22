@@ -204,7 +204,22 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
         sheet.rangePx = (collapsedTopPx - expandedTopPx).coerceAtLeast(1f)
         val f = sheet.fraction
 
-        val immersive = kind == ItemKind.Song && bigUrl != null && maxWidth < maxHeight && maxHeight >= 620.dp
+        val prefs = LocalContext.current.covers()
+        var version by remember { mutableIntStateOf(0) }
+        DisposableEffect(prefs) {
+            val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> version++ }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+        val mode = remember(version) { prefs.getString("mode", "Expanded") }
+        val clip = prefs.getString("clip:" + t.id, null)
+        var showOutput by remember { mutableStateOf(false) }
+        val route = rememberOutputLabel()
+        if (showOutput) {
+            val context = LocalContext.current
+            OutputPanel(route.first, { showOutput = false }, { OutputSwitcher.open(context) })
+        }
+        val immersive = mode != "Normal" && kind == ItemKind.Song && bigUrl != null && maxWidth < maxHeight && maxHeight >= 620.dp
         if (immersive) {
             val playback by player.status.collectAsStateWithLifecycle()
             val zoom = androidx.compose.animation.core.animateFloatAsState(
@@ -216,6 +231,10 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                     scaleY = zoom.value
                     alpha = f
                 }, shape = RectangleShape)
+                if (mode == "Animated" && clip != null && !ShadeTheme.reduceMotion &&
+                    playback == Status.Playing && f > .98f) androidx.compose.runtime.key(t.id, clip) {
+                    MotionCover(clip, Modifier.fillMaxWidth().fillMaxHeight(.68f))
+                }
                 val base = ShadeTheme.extras.surface0
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                     0f to base.copy(alpha = .65f), .18f to Color.Transparent, .39f to Color.Transparent,
@@ -274,13 +293,13 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             ) {
                 SheetDragHandle()
                 Spacer(Modifier.height(4.dp))
-                if (immersive && f > .96f) {
+                if (kind == ItemKind.Song && f > .96f) {
                     val context = LocalContext.current
                     Row(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         ShadeIconButton(R.drawable.ic_lyrics, stringResource(R.string.player_tab_lyrics),
                             { tab = 1; sheet.expand() }, tint = x.text1, size = 48.dp)
                         ShadeIconButton(R.drawable.ic_speaker, stringResource(R.string.player_output),
-                            { if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed)) },
+                            { showOutput = true },
                             tint = x.text1, size = 48.dp)
                         ShadeIconButton(R.drawable.ic_queue, stringResource(R.string.player_tab_queue),
                             { tab = 0; sheet.expand() }, tint = x.text1, size = 48.dp)
@@ -434,6 +453,7 @@ internal fun NowPlayingBackdrop(url: String?, strong: Boolean = false) {
 }
 
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 private fun FullPlayer(
     t: Track,
     kind: ItemKind,
@@ -457,11 +477,20 @@ private fun FullPlayer(
     val liveTitle by player.liveTitle.collectAsStateWithLifecycle()
     val liked by vm.liked.collectAsStateWithLifecycle()
     val canLike by vm.canLike.collectAsStateWithLifecycle()
-    val shuffle by vm.shuffleMode.collectAsStateWithLifecycle()
+
     val sleep by vm.sleepMinutes.collectAsStateWithLifecycle()
     val downloaded by vm.downloaded.collectAsStateWithLifecycle()
     val isPlaying = status == Status.Playing || status == Status.Buffering || status == Status.Resolving
     val station = kind == ItemKind.Station
+    var pendingId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null && pendingId.isNotEmpty()) runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.covers().edit().putString("clip:" + pendingId, uri.toString()).putString("mode", "Animated").apply()
+        }.onFailure { nav.message("Cannot open artwork") }
+    }
     var toolsOpen by remember { mutableStateOf(false) }
     var speedSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
@@ -511,36 +540,36 @@ private fun FullPlayer(
                     toggle, tint = x.text1, size = 48.dp, iconSize = 24.dp,
                 ) else LikeButton(liked, onToggle = toggle)
             }
-            if (immersive) ShadeIconButton(R.drawable.ic_more_vertical, stringResource(R.string.common_more_cd),
+            if (kind == ItemKind.Song) ShadeIconButton(R.drawable.ic_more_vertical, stringResource(R.string.common_more_cd),
                 { toolsOpen = true }, tint = x.text1, size = 48.dp)
         }
         Spacer(Modifier.height(if (immersive) 4.dp else 12.dp))
         if (station) LiveRow(liveTitle, status) else SeekSection()
         val transport: @Composable () -> Unit = { TransportRow(
             isPlaying = isPlaying,
-            shuffle = shuffle,
-            repeat = queue.repeat,
-            live = station,
-            onShuffle = { AppGraph.smartShuffle.cycleMode() },
+
             onPrev = player::previous,
             onPlayPause = player::togglePause,
             onNext = player::next,
-            onRepeat = { player.cycleRepeat() },
+
         ) }
-        if (!immersive) transport()
+
         Spacer(Modifier.height(4.dp))
         // source badge + "Yanlış eşleşme?"
         val badge = NowPlayingTexts.source(res, source, status, kind, downloaded)
+        val facts by player.facts.collectAsStateWithLifecycle()
         val canPick = kind == ItemKind.Song && !source.local && !source.live && !source.direct
         Row(
             Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val facts by player.facts.collectAsStateWithLifecycle()
+
             if (facts != null || canPick) {
                 AudioInfoButton(facts, source, Modifier.weight(1f))
             }
+        }
+        val choices: @Composable () -> Unit = {
             if (canPick) {
                 androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
                     com.app.shadetube.ui.settings.PlaybackSourceButton(source, badge)
@@ -548,12 +577,13 @@ private fun FullPlayer(
             } else if (badge != null && facts == null) SourceBadge(badge)
             if (canPick && source.addonName.isEmpty()) {
                 Spacer(Modifier.width(4.dp))
-                WrongMatchButton { nav.showSourcePicker(t) }
+                WrongMatchButton { toolsOpen = false; nav.showSourcePicker(t) }
             }
         }
-        if (immersive) transport()
+        transport()
+        if (kind == ItemKind.Song) MediaVolume()
         val tools: @Composable () -> Unit = { Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (immersive) 0.dp else 32.dp),
+            Modifier.fillMaxWidth().padding(horizontal = if (kind == ItemKind.Song) 0.dp else 32.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             if (!station) {
@@ -587,14 +617,29 @@ private fun FullPlayer(
                 }
             }
         } }
-        if (!immersive) tools()
-        else if (toolsOpen) androidx.compose.material3.AlertDialog(
+        if (kind != ItemKind.Song) tools()
+        else if (toolsOpen) androidx.compose.material3.ModalBottomSheet(
             onDismissRequest = { toolsOpen = false },
-            text = { tools() },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { toolsOpen = false }) {
-                Text(stringResource(android.R.string.ok))
-            } }
-        )
+            containerColor = x.surface1
+        ) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp)) {
+                    Text(t.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(16.dp))
+                    tools()
+                    choices()
+                    androidx.compose.material3.TextButton(onClick = {
+                        toolsOpen = false
+                        pendingId = t.id
+                        picker.launch(arrayOf("video/*"))
+                    }) { Text("Choose animated artwork") }
+                    if (context.covers().contains("clip:" + t.id)) {
+                        androidx.compose.material3.TextButton(onClick = {
+                            context.covers().edit().remove("clip:" + t.id).apply()
+                            toolsOpen = false
+                        }) { Text("Remove animated artwork") }
+                    }
+                }
+        }
         Spacer(Modifier.height(8.dp))
     }
     if (landscape) {

@@ -164,7 +164,11 @@ fun ShadeTubeThemeOf(
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val extras = if (darkTheme) ShadeExtras.dark() else ShadeExtras.light()
+    val plain = if (darkTheme) ShadeExtras.dark() else ShadeExtras.light()
+    val extras = if (artworkAccent == null || artworkAccent == Color.Unspecified) plain else plain.copy(
+        surface0 = androidx.compose.ui.graphics.lerp(plain.surface0, artworkAccent, .09f),
+        surface1 = androidx.compose.ui.graphics.lerp(plain.surface1, artworkAccent, .13f),
+        surface2 = androidx.compose.ui.graphics.lerp(plain.surface2, artworkAccent, .16f))
     val fallback = extras.accentFallback
     val dynamic = if (accentMode == AccentMode.System) dynamicAccentOrNull(darkTheme) else null
     val target = when (accentMode) {

@@ -1,5 +1,6 @@
 package com.app.shadetube.ui.settings
 
+import com.app.shadetube.ui.nowplaying.covers
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -65,6 +66,9 @@ private val LANGUAGES = listOf("", "tr", "en")
 
 @Composable
 internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.covers() }
+    val mode = remember { androidx.compose.runtime.mutableStateOf(prefs.getString("mode", "Expanded")) }
     val s by vm.settings.collectAsStateWithLifecycle()
     var languageDialog by remember { mutableStateOf(false) }
     val languageLabels = listOf(
@@ -74,6 +78,21 @@ internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingVal
     )
     val materialYou = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     SettingsScaffold(stringResource(R.string.settings_appearance), contentPadding) {
+        item(key = "covers") {
+            SettingsGroupHeader("Now Playing artwork")
+            listOf("Normal", "Expanded", "Animated").forEach { option ->
+                SettingsSwitchRow(option, mode.value == option, { enabled ->
+                    if (enabled) {
+                        mode.value = option
+                        prefs.edit().putString("mode", option).apply()
+                    }
+                }, icon = R.drawable.ic_music_note, subtitle = when (option) {
+                    "Animated" -> "Use a video chosen in the song menu when available"
+                    "Expanded" -> "Edge-to-edge cover"
+                    else -> "Square cover"
+                })
+            }
+        }
         item(key = "g_theme") { SettingsGroupHeader(stringResource(R.string.settings_theme)) }
         item(key = "theme") {
             SegmentedPill(

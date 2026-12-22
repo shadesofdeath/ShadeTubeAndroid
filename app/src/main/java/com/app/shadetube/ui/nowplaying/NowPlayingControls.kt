@@ -76,14 +76,11 @@ internal fun NowPlayingTopBar(overline: String, name: String, onCollapse: () -> 
 @Composable
 internal fun TransportRow(
     isPlaying: Boolean,
-    shuffle: SmartShuffle.Mode,
-    repeat: RepeatMode,
-    live: Boolean,
-    onShuffle: () -> Unit,
+
     onPrev: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
-    onRepeat: () -> Unit,
+
     modifier: Modifier = Modifier,
 ) {
     val x = ShadeTheme.extras
@@ -91,25 +88,13 @@ internal fun TransportRow(
     val off = stringResource(R.string.np_state_off)
     Row(
         modifier.fillMaxWidth().height(76.dp).padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val shuffleIcon = if (shuffle == SmartShuffle.Mode.Smart) R.drawable.ic_shuffle_smart else R.drawable.ic_shuffle
-        val shuffleCd = stringResource(if (shuffle == SmartShuffle.Mode.Smart) R.string.player_shuffle_smart_cd else R.string.player_shuffle_cd)
-        ToggleIcon(shuffleIcon, shuffleCd, if (shuffle == SmartShuffle.Mode.Off) off else on, shuffle != SmartShuffle.Mode.Off, !live, onShuffle)
-        ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 30.dp)
+        ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 36.dp)
         PlayPauseButton(isPlaying, onPlayPause, size = 70, iconSize = 40, filled = false)
-        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 30.dp)
-        val repeatIcon = if (repeat == RepeatMode.One) R.drawable.ic_repeat_one else R.drawable.ic_repeat
-        val repeatState = when (repeat) {
-            RepeatMode.Off -> off
-            RepeatMode.All -> stringResource(R.string.np_repeat_all)
-            RepeatMode.One -> stringResource(R.string.np_repeat_one)
-        }
-        ToggleIcon(
-            repeatIcon, stringResource(if (repeat == RepeatMode.One) R.string.player_repeat_one_cd else R.string.player_repeat_cd),
-            repeatState, repeat != RepeatMode.Off, !live, onRepeat,
-        )
+        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 36.dp)
+
     }
 }
 
@@ -183,6 +168,29 @@ internal fun WrongMatchButton(onClick: () -> Unit) {
             stringResource(R.string.player_wrong_match),
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
             color = ShadeTheme.accent.accent, maxLines = 1,
+        )
+    }
+}
+
+@Composable
+internal fun QueueModes(shuffle: SmartShuffle.Mode, repeat: RepeatMode, onShuffle: () -> Unit, onRepeat: () -> Unit) {
+    val live = false
+    val on = stringResource(R.string.np_state_on)
+    val off = stringResource(R.string.np_state_off)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(ShadeTheme.extras.text1.copy(alpha = .09f),
+        androidx.compose.foundation.shape.CircleShape), horizontalArrangement = Arrangement.SpaceEvenly) {
+        val shuffleIcon = if (shuffle == SmartShuffle.Mode.Smart) R.drawable.ic_shuffle_smart else R.drawable.ic_shuffle
+        val shuffleCd = stringResource(if (shuffle == SmartShuffle.Mode.Smart) R.string.player_shuffle_smart_cd else R.string.player_shuffle_cd)
+        ToggleIcon(shuffleIcon, shuffleCd, if (shuffle == SmartShuffle.Mode.Off) off else on, shuffle != SmartShuffle.Mode.Off, !live, onShuffle)
+        val repeatIcon = if (repeat == RepeatMode.One) R.drawable.ic_repeat_one else R.drawable.ic_repeat
+        val repeatState = when (repeat) {
+            RepeatMode.Off -> off
+            RepeatMode.All -> stringResource(R.string.np_repeat_all)
+            RepeatMode.One -> stringResource(R.string.np_repeat_one)
+        }
+        ToggleIcon(
+            repeatIcon, stringResource(if (repeat == RepeatMode.One) R.string.player_repeat_one_cd else R.string.player_repeat_cd),
+            repeatState, repeat != RepeatMode.Off, !live, onRepeat,
         )
     }
 }

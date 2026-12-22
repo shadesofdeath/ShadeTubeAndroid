@@ -121,6 +121,7 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
     val smart = AppGraph.smartShuffle
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
+    val config by com.app.shadetube.core.SettingsStore.flow.collectAsStateWithLifecycle()
     val snap by player.queue.collectAsStateWithLifecycle()
     val status by player.status.collectAsStateWithLifecycle()
     val downloads by AppGraph.downloads.state.collectAsStateWithLifecycle()
@@ -178,6 +179,13 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
         state = listState,
         contentPadding = PaddingValues(bottom = bottomPadding),
     ) {
+        item("modes") {
+            QueueModes(when {
+                !snap.shuffle -> com.app.shadetube.playback.features.SmartShuffle.Mode.Off
+                config.smartShuffle -> com.app.shadetube.playback.features.SmartShuffle.Mode.Smart
+                else -> com.app.shadetube.playback.features.SmartShuffle.Mode.Shuffle
+            }, snap.repeat, { smart.cycleMode() }, { player.cycleRepeat() })
+        }
         if (current != null) {
             item("h_now") { SectionLabel(stringResource(R.string.queue_now_playing)) }
             item("now") {

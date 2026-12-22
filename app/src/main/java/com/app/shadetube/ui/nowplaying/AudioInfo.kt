@@ -48,10 +48,10 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
         source.match != null -> "YouTube"
         else -> "Audio"
     }
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f)
     Box(modifier.height(48.dp).clickable(role = Role.Button, onClickLabel = "Audio information") { open = true },
         contentAlignment = Alignment.Center) {
-        Row(Modifier.clip(RoundedCornerShape(6.dp)).background(ink.copy(alpha = .10f))
+        Row(Modifier.clip(RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             WaveMark(ink)
             Spacer(Modifier.width(5.dp))

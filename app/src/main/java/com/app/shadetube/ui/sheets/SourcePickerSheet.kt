@@ -157,7 +157,7 @@ private fun CandidateRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            Artwork(m.thumbnailUrl.ifEmpty { "https://i.ytimg.com/vi/${m.videoId}/mqdefault.jpg" }, Modifier.size(112.dp, 64.dp), kind = ArtworkKind.Track)
+            Artwork(m.thumbnailUrl.ifEmpty { "https://i.ytimg.com/vi/${m.videoId}/mqdefault.jpg" }, Modifier.size(88.dp, 54.dp), kind = ArtworkKind.Track)
             if (m.durationSec > 0) {
                 Text(
                     formatDuration(m.durationSec * 1000L),
@@ -181,11 +181,12 @@ private fun CandidateRow(
                     if (m.manual) stringRes(R.string.sheets_source_manual) else LocalResources.current.getString(R.string.source_match, score),
                     color = if (m.manual) accent.accent else scoreColor,
                 )
-                if (current) {
-                    Spacer(Modifier.width(8.dp))
+            }
+            if (current) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     ShadeIcon(R.drawable.ic_check, null, tint = accent.accent, size = 16.dp)
                     Spacer(Modifier.width(4.dp))
-                    Text(stringRes(R.string.source_current), style = MaterialTheme.typography.labelMedium, color = accent.accent)
+                    Text(stringRes(R.string.source_current), style = MaterialTheme.typography.labelMedium, color = accent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -232,7 +233,7 @@ private fun PreviewPill(title: String, phase: SourcePreview.Phase, onClick: () -
 @Composable
 private fun CandidateSkeleton() {
     Row(Modifier.fillMaxWidth().height(88.dp).padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        SkeletonBox(Modifier.size(112.dp, 64.dp), RoundedCornerShape(6.dp))
+        SkeletonBox(Modifier.size(88.dp, 54.dp), RoundedCornerShape(6.dp))
         Spacer(Modifier.width(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SkeletonLine(180.dp)

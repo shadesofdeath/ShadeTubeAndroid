@@ -110,7 +110,7 @@ fun MiniPlayer(
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(52.dp)
             .then(
                 if (reduce) Modifier
                 else Modifier.shadow(16.dp, shape, clip = false, ambientColor = glowColor, spotColor = glowColor),
@@ -140,7 +140,7 @@ fun MiniPlayer(
         val width = constraints.maxWidth.toFloat()
         val canSwipe = onSkipNext != null || onSkipPrevious != null
         Row(
-            Modifier.fillMaxSize().padding(start = 8.dp, end = 12.dp),
+            Modifier.fillMaxSize().padding(start = 14.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -180,7 +180,7 @@ fun MiniPlayer(
                     .graphicsLayer { alpha = 1f - (abs(offset.value) / width).coerceIn(0f, 1f) * 0.8f },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Artwork(artworkUrl, coverModifier, kind = artworkKind, size = 48.dp, shape = CircleShape)
+                Artwork(artworkUrl, coverModifier, kind = artworkKind, size = 36.dp, shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -199,9 +199,10 @@ fun MiniPlayer(
                 Spacer(Modifier.width(4.dp))
             } else {
                 Spacer(Modifier.width(8.dp))
-                NowPlayingBars(isPlaying && !isBuffering, Modifier.padding(end = 4.dp))
+                if (isBuffering) NowPlayingBars(false, Modifier.padding(end = 4.dp))
             }
             PlayPauseButton(isPlaying, onPlayPause, size = 48, iconSize = 26)
+            if (onSkipNext != null) ShadeIconButton(R.drawable.ic_next, nextCd, onSkipNext, size = 48.dp)
         }
         if (!isLive || isBuffering) {
             LinearProgress(
