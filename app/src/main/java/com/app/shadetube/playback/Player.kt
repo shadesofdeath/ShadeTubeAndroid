@@ -270,6 +270,14 @@ class Player(
     val liveTitle: StateFlow<String> = _liveTitle.asStateFlow()
     val lastError: StateFlow<PlaybackError?> = _lastError.asStateFlow()
     val source: StateFlow<CurrentSource> = _source.asStateFlow()
+    private val _facts = MutableStateFlow<StreamFacts?>(null)
+    val facts: StateFlow<StreamFacts?> = _facts.asStateFlow()
+
+    private fun refreshFormat() {
+        _facts.value = if (currentTag != 0L && currentTag == engine.currentTag &&
+            (statusValue == Status.Playing || statusValue == Status.Paused)
+        ) engine.inputFormat() else null
+    }
     val speed: StateFlow<Float> = _speed.asStateFlow()
     val volume: StateFlow<Float> = _volume.asStateFlow()
     val isLiveFlow: StateFlow<Boolean> = _isLive.asStateFlow()
@@ -345,6 +353,7 @@ class Player(
     }
 
     private fun notifyChanged() {
+        refreshFormat()
         val cur = q.current
         val snap = q.snapshot(context, queueGen)
         if (snap != _queue.value) {
@@ -442,6 +451,7 @@ class Player(
         }
         updatePosition()
         if (everySecond) {
+            refreshFormat()
             q.current?.let { emitProgress(it) }
             maybePrefetch()
         }

@@ -32,10 +32,24 @@ class AddonPlaybackTest {
         val provider = try { AudioAddon.add(url) } catch (_: Exception) { error("manifest failed") }
         val secret = provider.secret
         check(AddonSecret.open(secret) == AudioAddon.manifestUrl(url).toString())
+        val sonora = AudioAddon.add("https://api.sonora.shehriyar.ink/lossless/manifest.json")
+        val access = try { AudioAddon.test(sonora.secret); "search ok" }
+            catch (_: AudioAddon.AccessRequired) { "pass required" }
+            catch (_: java.io.IOException) { "unreachable" }
         val original = SettingsStore.current
         val track = Track(id = "probe-blank", name = "Blinding Lights",
             artists = listOf(ArtistRef(name = "The Weeknd")), durationMs = 202000)
         val player = withContext(Dispatchers.Main) { AppGraph.player }
+        suspend fun report(stage: String): StreamFacts {
+            val facts = withTimeout(6500L) {
+                while (player.facts.value == null) delay(150)
+                checkNotNull(player.facts.value)
+            }
+            InstrumentationRegistry.getInstrumentation().sendStatus(2, android.os.Bundle().apply {
+                putString("AudioCheck", "$stage codec=${facts.codec} depth=${facts.bits} rate=${facts.rate} channels=${facts.channels} badge=${facts.badge} Sonora=$access")
+            })
+            return facts
+        }
         try {
             SettingsStore.update { it.copy(quality = AudioQuality.High, meteredQuality = AudioQuality.High,
                 audioSources = listOf(provider), preloadNext = true) }
@@ -46,7 +60,7 @@ class AddonPlaybackTest {
                 var matchedVideo = ""
                 for (label in listOf("addon", "invalid", "mismatch")) {
                     val fallback = label != "addon"
-                    SettingsStore.update { it.copy(audioSources = if (label == "invalid") listOf(provider.copy(secret = "invalid")) else listOf(provider.copy(secret = "invalid"), provider)) }
+                    SettingsStore.update { it.copy(audioSources = if (label == "invalid") listOf(provider.copy(secret = "invalid")) else listOf(sonora, provider)) }
                     val request = if (label == "mismatch") {
                         check(matchedVideo.isNotBlank())
                         track.copy(id = "probe-mismatch", durationMs = 12000, videoId = matchedVideo)
@@ -68,19 +82,28 @@ class AddonPlaybackTest {
                     check(passed) { "$label playback failed: ${player.statusNow}, resolvedYouTube=${player.currentStream != null}" }
                     if (!fallback) {
                         check(player.source.value.addonName == provider.name)
+                        val high = report("High")
+                        check(high.codec == "AAC" && high.badge == null)
                         val at = player.positionMs()
                         player.switchSource(AudioQuality.Lossless, secret)
                         withTimeout(15000) {
                             while (player.statusNow != Status.Playing || player.positionMs() < at + 1000) delay(150)
                         }
                         check(player.source.value.requestedTier == "lossless")
+                        val lossless = report("Lossless")
+                        check(lossless.codec == "FLAC" && lossless.badge != null)
                         player.seek(182000)
                         withTimeout(14000) { while (player.preloadedAddonId != "next") delay(200) }
                         player.next()
                         withTimeout(12000) { while (player.statusNow != Status.Playing) delay(200) }
                         check(player.currentTrack?.id == "next" && player.source.value.addonName == provider.name)
+                        val next = report("Next")
+                        check(next.codec == "AAC" && next.badge == null)
+                    } else {
+                        check(report(label).badge == null)
                     }
                     player.stopAndClear()
+                    check(player.facts.value == null)
                 }
             }
         } finally {

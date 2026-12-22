@@ -41,6 +41,7 @@ interface Engine {
 
     /** The tag of the item that is audible (0 = none). */
     val currentTag: Long
+    fun inputFormat(): StreamFacts? = null
     fun positionMs(): Long
     fun durationMs(): Long
     fun bufferedFraction(): Float

@@ -58,6 +58,8 @@ internal object AudioAddon {
             .build()
     }
 
+    class AccessRequired : IOException("Access pass required")
+
     suspend fun add(input: String): AudioSource = withContext(Dispatchers.IO) {
         val url = manifestUrl(input) ?: throw IOException()
         val manifest = validate(url)
@@ -163,6 +165,7 @@ internal object AudioAddon {
             override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                 cont.resumeWith(runCatching {
                     response.use {
+                        if (it.code == 401 || it.code == 403) throw AccessRequired()
                         if (!it.isSuccessful) throw IOException()
                         val source = it.body.source()
                         if (source.request(262145L)) throw IOException()

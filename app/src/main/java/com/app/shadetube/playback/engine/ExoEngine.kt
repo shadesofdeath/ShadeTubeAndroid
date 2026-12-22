@@ -32,6 +32,7 @@ import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.Http
 import com.app.shadetube.core.Log
 import com.app.shadetube.core.appScope
+import com.app.shadetube.playback.StreamFacts
 import com.app.shadetube.playback.Crossfade
 import com.app.shadetube.playback.Engine
 import com.app.shadetube.playback.EngineErrorKind
@@ -381,6 +382,33 @@ class ExoEngine(
     override fun setEqualizer(eq: EqSettings) = dsp.setEqualizer(eq)
 
     override val currentTag: Long get() = if (decksCreated && active.tagOfCurrent() == curTag) curTag else 0L
+
+    private var observedFormat: androidx.media3.common.Format? = null
+    private var observedFacts: StreamFacts? = null
+
+    override fun inputFormat(): StreamFacts? {
+        if (currentTag == 0L) return null
+        val exo = active.exo
+        val input = exo.audioFormat ?: return null
+        val mime = input.sampleMimeType ?: return null
+        // Gapless transitions can change the playlist item before the renderer changes formats.
+        for (group in exo.currentTracks.groups) {
+            if (group.type != C.TRACK_TYPE_AUDIO) continue
+            for (index in 0 until group.length) {
+                if (!group.isTrackSelected(index)) continue
+                val selected = group.getTrackFormat(index)
+                if (selected.sampleMimeType != mime || selected.sampleRate != input.sampleRate ||
+                    selected.channelCount != input.channelCount || !selected.initializationDataEquals(input)) continue
+                if (observedFormat !== input) {
+                    observedFormat = input
+                    observedFacts = StreamFacts.inspect(mime, input.sampleRate, input.channelCount,
+                        input.averageBitrate, input.initializationData.firstOrNull())
+                }
+                return observedFacts
+            }
+        }
+        return null
+    }
 
     override fun positionMs(): Long {
         if (!decksCreated || active.tagOfCurrent() != curTag) return 0

@@ -84,7 +84,7 @@ internal fun PlaybackSourceButton(source: CurrentSource, badge: String?) {
     val providers = settings.audioSources.filter { it.enabled }
     val active = source.addonName.ifBlank { if (source.match != null) "YouTube" else "Audio" }
     TextButton(onClick = { menu = true }) {
-        Text("$active · Quality ⌄", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+        Text("Quality ⌄", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
     }
     if (menu) {
         val options = providers.flatMap { p -> listOf("Lossless", "High").map { "${p.name} · $it" } }
@@ -129,6 +129,7 @@ internal fun AddonsSection(vm: SettingsViewModel, contentPadding: PaddingValues)
                 AudioAddon.test(source.secret)
                 health[source.secret] = "Search OK · ${android.os.SystemClock.elapsedRealtime() - start} ms"
             } catch (e: CancellationException) { throw e }
+            catch (_: AudioAddon.AccessRequired) { health[source.secret] = "Access pass required" }
             catch (_: Exception) { health[source.secret] = "Check failed" }
         }
     }
