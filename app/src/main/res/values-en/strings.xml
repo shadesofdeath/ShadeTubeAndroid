@@ -440,4 +440,5 @@
     <string name="order_hint">Other songs are spaced by artist. Only Up next will change.</string>
     <string name="order_done">Up next reordered</string>
     <string name="order_apply">Apply</string>
+    <string name="personal_mix">Your mix</string>
 </resources>

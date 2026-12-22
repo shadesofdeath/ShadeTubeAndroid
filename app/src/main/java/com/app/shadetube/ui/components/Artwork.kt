@@ -63,6 +63,7 @@ fun Artwork(
     shape: Shape = if (kind == ArtworkKind.Artist) CircleShape else ShadeRadius.cover,
     contentDescription: String? = null,
     alpha: Float = 1f,
+    onFailure: (() -> Unit)? = null,
 ) {
     val m = modifier.then(if (size != null) Modifier.size(size) else Modifier).clip(shape).alpha(alpha)
     val placeholder = painterResource(kind.placeholder)
@@ -79,6 +80,7 @@ fun Artwork(
         modifier = m,
         placeholder = placeholder,
         error = placeholder,
+        onError = { onFailure?.invoke() },
         fallback = placeholder,
         contentScale = ContentScale.Crop,
     )
@@ -101,7 +103,14 @@ fun Artwork(
 }
 
 /** URL of the best image for [sizePx] (null if none). */
-fun List<CatalogImage>.urlFor(sizePx: Int): String? = pick(sizePx)?.url
+private val thumbnailSize = Regex("=w[0-9]+-h[0-9]+(?=-)")
+fun List<CatalogImage>.urlFor(sizePx: Int): String? {
+    val url = pick(sizePx)?.url ?: return null
+    if (sizePx <= 128 || !(url.startsWith("https://yt3.googleusercontent.com/") ||
+        url.startsWith("https://lh3.googleusercontent.com/"))) return url
+    val edge = if (sizePx <= 320) 320 else 640
+    return thumbnailSize.replaceFirst(url, "=w$edge-h$edge")
+}
 
 /**
  * Cover glow (README › Kapak glow'u): a radial accent.glow → transparent gradient behind the content, centered 10 %

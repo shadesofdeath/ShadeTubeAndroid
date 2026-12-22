@@ -20,7 +20,7 @@ object ShadeRadius {
     val coverLarge = RoundedCornerShape(2.dp) // Now Playing 348 cover
     val chip = RoundedCornerShape(50)
     val card = RoundedCornerShape(2.dp)
-    val miniPlayer = RoundedCornerShape(6.dp)
+    val miniPlayer = RoundedCornerShape(32.dp)
     val panel = RoundedCornerShape(2.dp)
     val sheet = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
     val dialog = RoundedCornerShape(2.dp)

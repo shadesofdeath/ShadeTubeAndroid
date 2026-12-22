@@ -208,7 +208,7 @@ fun ArtistContent(
                     state = listState,
                     contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
                 ) {
-                    item(key = "hero") { ArtistHero(state.page.artist, state.hero) }
+                    item(key = "hero") { ArtistHero(state.page, state.hero) }
                     item(key = "actions") {
                         val followLabel = stringResource(if (following) R.string.artist_following else R.string.artist_follow)
                         val radioLabel = stringResource(R.string.artist_start_radio)
@@ -331,11 +331,18 @@ private fun releaseTitle(k: ArtistSection.Releases.Kind): String = stringResourc
 
 /** Hero 280 (SCREENS 9): blurred backdrop of the artist picture, 120 circle, name displayMedium, mono label. */
 @Composable
-private fun ArtistHero(artist: Artist, hero: ArtistHeroInfo) {
+private fun ArtistHero(page: ArtistPage, hero: ArtistHeroInfo) {
+    val artist = page.artist
     val x = ShadeTheme.extras
     val accent = ShadeTheme.accent
-    val px = with(LocalDensity.current) { 240.dp.roundToPx() }
-    val url = remember(artist.images, px) { artist.images.urlFor(px) }
+    val px = with(LocalDensity.current) { 420.dp.roundToPx() }
+    val candidates = remember(page, px) {
+        listOfNotNull(artist.images.urlFor(px),
+            page.albums.firstNotNullOfOrNull { it.images.urlFor(px) },
+            page.topTracks.firstNotNullOfOrNull { it.album.images.urlFor(px) }).distinct()
+    }
+    var attempt by remember(candidates) { mutableIntStateOf(0) }
+    val url = candidates.getOrNull(attempt)
     val locale = uiLocale()
     val label = buildList {
         add(stringResource(if (hero.group) R.string.home_artist_kind_group else R.string.label_artist))
@@ -351,9 +358,10 @@ private fun ArtistHero(artist: Artist, hero: ArtistHeroInfo) {
     Box(Modifier.fillMaxWidth()) {
         // Backdrop: the picture blurred (API 31+), else the accent glow (README › Bulanık arka plan).
         Box(Modifier.matchParentSize().clipToBounds()) { // the 1.2× blurred picture must not spill onto the buttons
-            if (url != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !ShadeTheme.reduceMotion) {
-                Artwork(url, Modifier.fillMaxSize().scale(1.2f).blur(60.dp), kind = ArtworkKind.Artist, shape = RectangleShape)
-                Box(Modifier.fillMaxSize().background(x.surface0.copy(alpha = 0.70f)))
+            if (url != null) {
+                Artwork(url, Modifier.fillMaxSize(), kind = ArtworkKind.Artist, shape = RectangleShape,
+                    onFailure = { if (candidates.getOrNull(attempt) == url) attempt++ })
+                Box(Modifier.fillMaxSize().background(x.surface0.copy(alpha = 0.17f)))
             } else {
                 Box(
                     Modifier.fillMaxSize().drawBehind {
@@ -366,13 +374,14 @@ private fun ArtistHero(artist: Artist, hero: ArtistHeroInfo) {
                     },
                 )
             }
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, x.surface0), startY = 300f)))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to x.surface0.copy(alpha = .5f), .35f to Color.Transparent, .8f to x.surface0.copy(alpha = .9f), 1f to x.surface0)))
         }
         Column(
             Modifier.fillMaxWidth().statusBarsPadding().padding(top = 56.dp, bottom = 16.dp, start = 20.dp, end = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Artwork(url, Modifier.clip(CircleShape), kind = ArtworkKind.Artist, size = 120.dp, contentDescription = artist.name)
+            if (url == null) Artwork(url = null, modifier = Modifier.clip(CircleShape), kind = ArtworkKind.Artist, size = 120.dp, contentDescription = artist.name)
+            else Spacer(Modifier.height(184.dp))
             Spacer(Modifier.height(16.dp))
             Text(
                 artist.name, style = MaterialTheme.typography.displayMedium, color = x.text1, maxLines = 2,

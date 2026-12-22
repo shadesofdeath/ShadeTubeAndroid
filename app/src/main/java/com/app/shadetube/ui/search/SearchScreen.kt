@@ -41,6 +41,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -198,6 +200,7 @@ fun SearchContent(
         return
     }
     val focus = LocalFocusManager.current
+    var typing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(x.surface0).statusBarsPadding()) {
         Text(
             stringResource(R.string.nav_search),
@@ -210,13 +213,31 @@ fun SearchContent(
             onQueryChange = a.onText,
             modifier = Modifier
                 .padding(horizontal = 20.dp)
-                .onFocusChanged { if (it.hasFocus && state.text.isEmpty()) a.onFocus() },
+                .onFocusChanged { typing = it.hasFocus; if (it.hasFocus && state.text.isEmpty()) a.onFocus() },
             onSearch = {
                 a.onSubmit()
                 focus.clearFocus()
             },
         )
         Spacer(Modifier.height(12.dp))
+        if (typing && state.text.isNotBlank() && state.input !is SearchInput.LinkFound) {
+            val plays by com.app.shadetube.AppGraph.library.history.collectAsStateWithLifecycle()
+            val suggestions = remember(state.text, plays, recent, state.results) {
+                com.app.shadetube.library.completions(state.text, recent, plays.take(40).map { it.track },
+                    (state.results as? ResultsState.Ready)?.results)
+            }
+            if (suggestions.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(suggestions, key = { it }) { term ->
+                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(x.surface2)
+                        .clickable { focus.clearFocus(); a.onRecent(term) }.padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center) {
+                        Text(term, color = x.text1, style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
         when (val input = state.input) {
             is SearchInput.LinkFound -> LazyColumn(state = rememberTopScrollingList(), contentPadding = PaddingValues(bottom = bottom)) {
                 item { LinkCard(input.hint, state.linkBusy, a.onActivateLink, Modifier.padding(horizontal = 20.dp)) }

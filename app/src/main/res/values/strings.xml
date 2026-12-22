@@ -440,4 +440,5 @@
     <string name="order_hint">Diğer parçalar sanatçıya göre dağıtılır. Yalnızca sıradaki parçalar değişir.</string>
     <string name="order_done">Sıradaki parçalar düzenlendi</string>
     <string name="order_apply">Uygula</string>
+    <string name="personal_mix">Sana özel karışım</string>
 </resources>

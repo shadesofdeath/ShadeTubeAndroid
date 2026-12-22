@@ -98,7 +98,7 @@ internal fun TransportRow(
         val shuffleCd = stringResource(if (shuffle == SmartShuffle.Mode.Smart) R.string.player_shuffle_smart_cd else R.string.player_shuffle_cd)
         ToggleIcon(shuffleIcon, shuffleCd, if (shuffle == SmartShuffle.Mode.Off) off else on, shuffle != SmartShuffle.Mode.Off, !live, onShuffle)
         ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 30.dp)
-        PlayPauseButton(isPlaying, onPlayPause, size = 76, iconSize = 34, filled = true)
+        PlayPauseButton(isPlaying, onPlayPause, size = 70, iconSize = 40, filled = false)
         ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 30.dp)
         val repeatIcon = if (repeat == RepeatMode.One) R.drawable.ic_repeat_one else R.drawable.ic_repeat
         val repeatState = when (repeat) {

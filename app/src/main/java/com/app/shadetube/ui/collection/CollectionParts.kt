@@ -64,6 +64,7 @@ fun AccentWash(modifier: Modifier = Modifier, color: Color = ShadeTheme.accent.a
 fun CollectionHero(
     cover: @Composable () -> Unit,
     title: String,
+    album: Boolean = false,
     modifier: Modifier = Modifier,
     overline: String? = null,
     owner: (@Composable () -> Unit)? = null,
@@ -71,6 +72,20 @@ fun CollectionHero(
     description: String? = null,
 ) {
     val x = ShadeTheme.extras
+    if (album) {
+        Column(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(236.dp).coverShadow(16.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))) { cover() }
+            Spacer(Modifier.height(18.dp))
+            Text(title, style = ShadeTextStyles.heroTitle, color = x.text1, maxLines = 3,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
+            owner?.invoke()
+            val details = listOfNotNull(overline, meta).filter { it.isNotBlank() }.joinToString(" · ")
+            if (details.isNotBlank()) Text(details, Modifier.padding(top = 6.dp), color = x.text2,
+                style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (!description.isNullOrBlank()) Text(description, color = x.text2, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        }
+        return
+    }
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Box(Modifier.size(148.dp).coverGlow(spread = 0.9f).coverShadow(24.dp, ShadeRadius.cover)) { cover() }

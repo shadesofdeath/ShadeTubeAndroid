@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -118,6 +121,28 @@ object HomeFeedHub {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel : ViewModel() {
+    val mix = kotlinx.coroutines.flow.combine(AppGraph.library.history, AppGraph.library.state) { plays, library ->
+        com.app.shadetube.library.listeningMix(plays.take(150).map { it.track }, library.liked)
+    }.distinctUntilChanged().transformLatest { base ->
+        emit(base)
+        if (base.isNotEmpty()) {
+            // Let the first Home frame and artwork requests through before refreshing the radio pool.
+            kotlinx.coroutines.delay(1200)
+            val scope = "home-mix-" + AppGraph.account.profile.value.id.hashCode() + "-" + AppGraph.account.loggedIn
+            val discoveries = try {
+                AppGraph.recommender.recommend(scope, base)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) { emptyList() }
+            if (discoveries.isNotEmpty()) emit(com.app.shadetube.library.withDiscoveries(base, discoveries))
+        }
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun playMix(tracks: List<com.app.shadetube.catalog.Track>, index: Int, title: String) {
+        AppGraph.playerControls.playContext(tracks, index, "mix", title)
+    }
+
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 

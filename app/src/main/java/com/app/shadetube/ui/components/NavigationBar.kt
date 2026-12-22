@@ -35,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
@@ -115,8 +117,11 @@ fun ShadeNavigationBar(
     modifier: Modifier = Modifier,
     containerColor: Color = ShadeTheme.extras.surface0,
 ) {
-    Box(modifier.fillMaxWidth().background(containerColor).navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(80.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().height(68.dp).clip(PillShape).background(containerColor)
+            .background(ShadeTheme.extras.surface2.copy(alpha = .94f))
+            .border(1.dp, ShadeTheme.extras.text1.copy(alpha = .13f), PillShape)
+            .padding(horizontal = 8.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { i, item ->
                 NavItem(item, i == selectedIndex, { onSelect(i) }, Modifier.weight(1f).fillMaxHeight())
             }

@@ -180,7 +180,7 @@ fun MiniPlayer(
                     .graphicsLayer { alpha = 1f - (abs(offset.value) / width).coerceIn(0f, 1f) * 0.8f },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Artwork(artworkUrl, coverModifier, kind = artworkKind, size = 48.dp)
+                Artwork(artworkUrl, coverModifier, kind = artworkKind, size = 48.dp, shape = CircleShape)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -206,7 +206,7 @@ fun MiniPlayer(
         if (!isLive || isBuffering) {
             LinearProgress(
                 progress = if (isBuffering) null else progress,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 32.dp),
                 height = 2.dp,
             )
         }

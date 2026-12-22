@@ -138,7 +138,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
     var karaoke by rememberSaveable { mutableStateOf(false) }
     val live by player.isLiveFlow.collectAsStateWithLifecycle()
     val kind = itemKindOf(t, live)
-    val bigPx = with(LocalDensity.current) { 348.dp.roundToPx() }
+    val bigPx = with(LocalDensity.current) { 460.dp.roundToPx() }
     val bigUrl = remember(t.album.images, bigPx) { t.album.images.urlFor(bigPx) }
     // Tablets / unfolded foldables: two columns with the panel tabs always showing (SCREENS #26).
     val twoPane = LocalWindowLayout.current.twoPaneNowPlaying
@@ -204,11 +204,29 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
         sheet.rangePx = (collapsedTopPx - expandedTopPx).coerceAtLeast(1f)
         val f = sheet.fraction
 
-        NowPlayingBackdrop(bigUrl)
+        val immersive = kind == ItemKind.Song && bigUrl != null && maxWidth < maxHeight && maxHeight >= 620.dp
+        if (immersive) {
+            val playback by player.status.collectAsStateWithLifecycle()
+            val zoom = androidx.compose.animation.core.animateFloatAsState(
+                if (!ShadeTheme.reduceMotion && playback == Status.Playing) 1.075f else 1f,
+                androidx.compose.animation.core.tween(1600), label = "cover")
+            Box(Modifier.fillMaxSize().background(ShadeTheme.extras.surface0)) {
+                Artwork(bigUrl, coverModifier.fillMaxWidth().fillMaxHeight(.68f).graphicsLayer {
+                    scaleX = zoom.value
+                    scaleY = zoom.value
+                    alpha = f
+                }, shape = RectangleShape)
+                val base = ShadeTheme.extras.surface0
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    0f to base.copy(alpha = .65f), .18f to Color.Transparent, .39f to Color.Transparent,
+                    .55f to base.copy(alpha = .89f), .67f to base, 1f to base
+                )))
+            }
+        } else NowPlayingBackdrop(bigUrl)
 
         if (f > 0.02f) {
             FullPlayer(
-                t, kind, vm, bigUrl, coverModifier, landscape = maxWidth > maxHeight,
+                t, kind, vm, bigUrl, coverModifier, landscape = maxWidth > maxHeight, immersive = immersive,
                 modifier =
                 Modifier
                     .fillMaxSize()
@@ -228,7 +246,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
         val (overline, ctxName) = remember(ctx.context, kind) { NowPlayingTexts.context(res, ctx.context, kind) }
         val nav = LocalNavigator.current
         NowPlayingTopBar(
-            overline, ctxName,
+            if (immersive && f > .95f) "" else overline, if (immersive && f > .95f) "" else ctxName,
             onCollapse = { if (sheet.isExpanded) sheet.collapse() else onClose() },
             onMore = { nav.showTrackMenu(listOf(t), TrackMenuContext(queueIndex = ctx.currentOrderIndex)) },
             modifier = Modifier.padding(top = statusTop),
@@ -256,7 +274,18 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             ) {
                 SheetDragHandle()
                 Spacer(Modifier.height(4.dp))
-                SegmentedPill(
+                if (immersive && f > .96f) {
+                    val context = LocalContext.current
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        ShadeIconButton(R.drawable.ic_lyrics, stringResource(R.string.player_tab_lyrics),
+                            { tab = 1; sheet.expand() }, tint = x.text1, size = 48.dp)
+                        ShadeIconButton(R.drawable.ic_speaker, stringResource(R.string.player_output),
+                            { if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed)) },
+                            tint = x.text1, size = 48.dp)
+                        ShadeIconButton(R.drawable.ic_queue, stringResource(R.string.player_tab_queue),
+                            { tab = 0; sheet.expand() }, tint = x.text1, size = 48.dp)
+                    }
+                } else SegmentedPill(
                     options = listOf(
                         stringResource(R.string.player_tab_queue),
                         stringResource(R.string.player_tab_lyrics),
@@ -412,6 +441,7 @@ private fun FullPlayer(
     bigUrl: String?,
     coverModifier: Modifier,
     modifier: Modifier,
+    immersive: Boolean = false,
     landscape: Boolean = false,
     maxCover: Dp = Dp.Unspecified,
 ) {
@@ -432,6 +462,7 @@ private fun FullPlayer(
     val downloaded by vm.downloaded.collectAsStateWithLifecycle()
     val isPlaying = status == Status.Playing || status == Status.Buffering || status == Status.Resolving
     val station = kind == ItemKind.Station
+    var toolsOpen by remember { mutableStateOf(false) }
     var speedSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
     val output = rememberOutputLabel()
@@ -473,12 +504,19 @@ private fun FullPlayer(
                 }
             }
             if (canLike) {
-                LikeButton(liked, onToggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) } })
+                val toggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) }; Unit }
+                if (immersive) ShadeIconButton(
+                    if (liked) R.drawable.ic_favorite_star_filled else R.drawable.ic_favorite_star,
+                    stringResource(if (liked) R.string.player_unlike_cd else R.string.player_like_cd),
+                    toggle, tint = x.text1, size = 48.dp, iconSize = 24.dp,
+                ) else LikeButton(liked, onToggle = toggle)
             }
+            if (immersive) ShadeIconButton(R.drawable.ic_more_vertical, stringResource(R.string.common_more_cd),
+                { toolsOpen = true }, tint = x.text1, size = 48.dp)
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(if (immersive) 4.dp else 12.dp))
         if (station) LiveRow(liveTitle, status) else SeekSection()
-        TransportRow(
+        val transport: @Composable () -> Unit = { TransportRow(
             isPlaying = isPlaying,
             shuffle = shuffle,
             repeat = queue.repeat,
@@ -488,7 +526,8 @@ private fun FullPlayer(
             onPlayPause = player::togglePause,
             onNext = player::next,
             onRepeat = { player.cycleRepeat() },
-        )
+        ) }
+        if (!immersive) transport()
         Spacer(Modifier.height(4.dp))
         // source badge + "Yanlış eşleşme?"
         val badge = NowPlayingTexts.source(res, source, status, kind, downloaded)
@@ -512,9 +551,9 @@ private fun FullPlayer(
                 WrongMatchButton { nav.showSourcePicker(t) }
             }
         }
-        // secondary tools
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+        if (immersive) transport()
+        val tools: @Composable () -> Unit = { Row(
+            Modifier.fillMaxWidth().padding(horizontal = if (immersive) 0.dp else 32.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             if (!station) {
@@ -547,7 +586,15 @@ private fun FullPlayer(
                     if (!TrackLinks.share(context, t, url)) nav.message(res.getString(R.string.np_share_none))
                 }
             }
-        }
+        } }
+        if (!immersive) tools()
+        else if (toolsOpen) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { toolsOpen = false },
+            text = { tools() },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { toolsOpen = false }) {
+                Text(stringResource(android.R.string.ok))
+            } }
+        )
         Spacer(Modifier.height(8.dp))
     }
     if (landscape) {
@@ -562,7 +609,7 @@ private fun FullPlayer(
     } else {
         Column(modifier) {
             Spacer(Modifier.height(12.dp))
-            cover(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp))
+            if (immersive) Spacer(Modifier.weight(1f)) else cover(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp))
             Spacer(Modifier.height(24.dp))
             controls()
         }

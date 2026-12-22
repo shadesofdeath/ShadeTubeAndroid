@@ -114,6 +114,7 @@ private const val SEE_ALL_MIN = 7
 @Immutable
 data class HomeUi(
     val feed: HomeFeed,
+    val mix: List<Track> = emptyList(),
     val profileName: String = "",
     val avatarUrl: String = "",
     val smartLists: List<SmartList> = emptyList(),
@@ -125,6 +126,7 @@ data class HomeUi(
 )
 
 class HomeActions(
+    val onMix: (List<Track>, Int, String) -> Unit = { _, _, _ -> },
     val onOpen: (Card) -> Unit = {},
     val onOpenSmart: (SmartList) -> Unit = {},
     val onSeeAll: (String) -> Unit = {},
@@ -146,9 +148,11 @@ fun HomeScreen(contentPadding: PaddingValues) {
     val smartReady by vm.smartReady.collectAsStateWithLifecycle()
     val now by vm.nowPlaying.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
+    val mix by vm.mix.collectAsStateWithLifecycle()
     val week by vm.week.collectAsStateWithLifecycle()
     val actions = remember(nav, vm) {
         HomeActions(
+            onMix = vm::playMix,
             onOpen = { nav.open(it.destination) },
             onOpenSmart = { nav.navigate(Screen.SmartList(it.id)) },
             onSeeAll = { nav.navigate(Screen.HomeSection(it)) },
@@ -162,6 +166,7 @@ fun HomeScreen(contentPadding: PaddingValues) {
     HomeContent(
         HomeUi(
             feed = feed,
+            mix = mix,
             profileName = if (loggedIn) profile.name else "",
             avatarUrl = if (loggedIn) profile.imageUrl else "",
             smartLists = smart,
@@ -209,6 +214,24 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, contentPadding: PaddingValues)
                 item(key = "header", contentType = "header") {
                     HomeHeader(ui.profileName, ui.avatarUrl, actions.onProfile, showAvatar = !LocalWindowLayout.current.useRail || LocalWindowLayout.current.compactHeight)
                 }
+                if (ui.mix.isNotEmpty()) item(key = "personal-mix") {
+                    val title = stringResource(R.string.personal_mix)
+                    SectionHeader(title, Modifier.padding(top = 16.dp))
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        items(ui.mix.size) { i ->
+                            val t = ui.mix[i]
+                            Column(Modifier.width(140.dp).clip(RoundedCornerShape(10.dp)).clickable {
+                                actions.onMix(ui.mix, i, title)
+                            }) {
+                                com.app.shadetube.ui.components.Artwork(t.album.images, 140.dp, shape = RoundedCornerShape(10.dp))
+                                Text(t.name, Modifier.padding(top = 7.dp), color = x.text1,
+                                    style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(t.artists.joinToString { it.name }, color = x.text2,
+                                    style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
                 when (val feed = ui.feed) {
                     HomeFeed.Loading -> item(key = "skeleton") { HomeSkeleton() }
                     is HomeFeed.Error -> item(key = "error") {
@@ -217,7 +240,7 @@ fun HomeContent(ui: HomeUi, actions: HomeActions, contentPadding: PaddingValues)
                     is HomeFeed.Spotify -> homeSections(feed.sections, ui, actions)
                     is HomeFeed.Open -> {
                         homeSections(feed.sections, ui, actions)
-                        if (feed.sections.none { it !is HomeSection.SmartLists } && ui.smartLists.isEmpty()) {
+                        if (ui.mix.isEmpty() && feed.sections.none { it !is HomeSection.SmartLists } && ui.smartLists.isEmpty()) {
                             item(key = "empty") {
                                 EmptyState(
                                     R.drawable.ic_music_note,
