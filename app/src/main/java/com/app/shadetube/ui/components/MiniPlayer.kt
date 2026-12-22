@@ -96,7 +96,7 @@ fun MiniPlayer(
     val x = ShadeTheme.extras
     val reduce = ShadeTheme.reduceMotion
     val shape = ShadeRadius.miniPlayer
-    val blurred = backdrop && miniPlayerBackdropSupported && !artworkUrl.isNullOrEmpty()
+    val blurred = false // Keep the floating player off the GPU blur path during scrolling.
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     val verticalDrag = remember { mutableFloatStateOf(0f) }
@@ -105,19 +105,19 @@ fun MiniPlayer(
     val openCd = stringResource(R.string.player_open_cd)
     val nextCd = stringResource(R.string.player_next_cd)
     val prevCd = stringResource(R.string.player_prev_cd)
-    val glowColor = accent.accent.copy(alpha = 0.45f)
+    val glowColor = x.scrim.copy(alpha = .22f)
 
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(54.dp)
             .then(
                 if (reduce) Modifier
                 else Modifier.shadow(16.dp, shape, clip = false, ambientColor = glowColor, spotColor = glowColor),
             )
             .clip(shape)
             .then(if (blurred) Modifier else Modifier.background(x.miniPlayerSurface))
-            .border(1.dp, accent.accent.copy(alpha = 0.25f), shape)
+            .border(1.dp, x.text1.copy(alpha = .16f), shape)
             .semantics {
                 customActions = buildList {
                     onSkipNext?.let { add(CustomAccessibilityAction(nextCd) { it(); true }) }
@@ -264,7 +264,7 @@ fun RailMiniPlayer(
     val reduce = ShadeTheme.reduceMotion
     val shape = ShadeRadius.miniPlayer
     val blurred = miniPlayerBackdropSupported && !artworkUrl.isNullOrEmpty()
-    val glowColor = accent.accent.copy(alpha = 0.45f)
+    val glowColor = x.scrim.copy(alpha = .22f)
     val openCd = stringResource(R.string.player_open_cd)
     val coverSize = if (compact) 44.dp else 56.dp
     Box(
@@ -273,7 +273,7 @@ fun RailMiniPlayer(
             .then(if (reduce) Modifier else Modifier.shadow(12.dp, shape, clip = false, ambientColor = glowColor, spotColor = glowColor))
             .clip(shape)
             .then(if (blurred) Modifier else Modifier.background(x.miniPlayerSurface))
-            .border(1.dp, accent.accent.copy(alpha = 0.25f), shape)
+            .border(1.dp, x.text1.copy(alpha = .16f), shape)
             .semantics(mergeDescendants = false) { contentDescription = "$title, $artist" },
     ) {
         if (blurred) Box(Modifier.matchParentSize()) { MiniPlayerBackdrop(artworkUrl) }

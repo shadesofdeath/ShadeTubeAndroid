@@ -149,10 +149,12 @@ fun OwnerLine(name: String, badge: String?, onClick: (() -> Unit)? = null) {
 @Composable
 fun PlayShuffleRow(playing: Boolean, enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        PrimaryButton(
-            stringResource(if (playing) R.string.player_pause_cd else R.string.action_play), onPlay, Modifier.weight(1f),
-            enabled = enabled, icon = if (playing) R.drawable.ic_pause else R.drawable.ic_play,
-        )
+        androidx.compose.material3.Button(onPlay, Modifier.weight(1f).height(48.dp), enabled = enabled,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF20D760), contentColor = Color.Black)) {
+            com.app.shadetube.ui.components.ShadeIcon(if (playing) R.drawable.ic_pause else R.drawable.ic_play, null, tint = Color.Black)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (playing) R.string.player_pause_cd else R.string.action_play))
+        }
         SecondaryButton(
             stringResource(R.string.action_shuffle), onShuffle, Modifier.weight(1f), enabled = enabled,
             icon = R.drawable.ic_shuffle,
@@ -166,14 +168,12 @@ data class ChipSpec(val label: String, val icon: Int?, val selected: Boolean, va
 /** Chip row 36 (spacing 8, scrolls horizontally). */
 @Composable
 fun ChipRow(chips: List<ChipSpec>, modifier: Modifier = Modifier) {
-    LazyRow(
-        modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(chips.size) { i ->
-            val c = chips[i]
-            ShadeFilterChip(c.label, c.selected, c.onClick, leadingIcon = c.icon)
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceAround) {
+        chips.forEach { c ->
+            c.icon?.let { icon ->
+                com.app.shadetube.ui.components.ShadeIconButton(icon, c.label, c.onClick,
+                    tint = if (c.selected) ShadeTheme.accent.accent else ShadeTheme.extras.text2, size = 48.dp)
+            }
         }
     }
 }

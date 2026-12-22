@@ -117,8 +117,8 @@ fun ShadeNavigationBar(
     modifier: Modifier = Modifier,
     containerColor: Color = ShadeTheme.extras.surface0,
 ) {
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 9.dp)) {
-        Row(Modifier.fillMaxWidth().height(62.dp).clip(PillShape).background(containerColor.copy(alpha = .87f))
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().height(64.dp).clip(PillShape).background(containerColor.copy(alpha = .87f))
             .background(ShadeTheme.extras.surface2.copy(alpha = .52f))
             .border(1.dp, ShadeTheme.extras.text1.copy(alpha = .13f), PillShape)
             .padding(horizontal = 8.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
@@ -149,7 +149,7 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
     Column(
         modifier
             .padding(vertical = 3.dp).clip(PillShape)
-            .background(if (selected) x.text1.copy(alpha = .15f) else Color.Transparent)
+            .background(if (selected) x.text1.copy(alpha = .19f) else Color.Transparent)
             .selectable(
                 selected = selected, onClick = onClick, role = Role.Tab,
                 interactionSource = interaction, indication = null,

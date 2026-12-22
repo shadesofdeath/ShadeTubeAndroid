@@ -36,7 +36,7 @@ import com.app.shadetube.ui.theme.ShadeTheme
 
 /**
  * Seek bar (COMPONENTS: İlerleme çubuğu, README): custom Canvas instead of Slider. 4dp bar: track text1 @12 % →
- * buffered accent.progressTrack → played accent; thumb 12dp, 16dp while dragging (heartPop spring). Times below
+ * buffered translucent foreground → played foreground; thumb 12dp, 16dp while dragging (heartPop spring). Times below
  * (8dp gap) in mono 12 text2. Tap or drag to seek; [onSeek] fires once on release (the bar shows the dragged
  * position meanwhile; [onScrub] reports it live, e.g. for a lyrics preview). Accessible via progress semantics with
  * a setProgress action.
@@ -52,7 +52,7 @@ fun SeekBar(
     showTimes: Boolean = true,
     onScrub: ((Long?) -> Unit)? = null,
 ) {
-    val accent = ShadeTheme.accent
+    val foreground = ShadeTheme.extras.text1
     val x = ShadeTheme.extras
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val dur = durationMs.coerceAtLeast(0)
@@ -113,11 +113,11 @@ fun SeekBar(
             val y = (size.height - h) / 2
             val r = CornerRadius(h / 2, h / 2)
             drawRoundRect(x.text1.copy(alpha = 0.12f), Offset(0f, y), Size(size.width, h), r)
-            if (buffered > 0f) drawRoundRect(accent.progressTrack, Offset(0f, y), Size(size.width * buffered, h), r)
-            if (played > 0f) drawRoundRect(accent.accent, Offset(0f, y), Size(size.width * played, h), r)
+            if (buffered > 0f) drawRoundRect(foreground.copy(alpha = .15f), Offset(0f, y), Size(size.width * buffered, h), r)
+            if (played > 0f) drawRoundRect(foreground, Offset(0f, y), Size(size.width * played, h), r)
             if (enabled) {
                 val t = thumb.toPx()
-                drawCircle(accent.accent, t / 2, Offset((size.width * played).coerceIn(t / 2, size.width - t / 2), size.height / 2))
+                drawCircle(foreground, t / 2, Offset((size.width * played).coerceIn(t / 2, size.width - t / 2), size.height / 2))
             }
         }
         if (showTimes) {

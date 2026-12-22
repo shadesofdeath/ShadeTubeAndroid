@@ -80,6 +80,14 @@ class SpotifyApi {
         this.spDc = spDc
     }
 
+    suspend fun uploadCover(uri: String, encoded: ByteArray): Int = withContext(AppDispatchers.io) {
+        val id = uri.removePrefix("spotify:playlist:")
+        require(Regex("[A-Za-z0-9]{22}").matches(id) && encoded.size in 1..256000)
+        val token = credentials().first
+        Http.await(HttpRequest("https://api.spotify.com/v1/playlists/$id/images", "PUT",
+            listOf("Authorization" to "Bearer $token"), encoded, "image/jpeg")).status
+    }
+
     fun hasCredentials(): Boolean = synchronized(lock) { accessToken.isNotEmpty() }
 
     fun username(): String = synchronized(lock) { username }

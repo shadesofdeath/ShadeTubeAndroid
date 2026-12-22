@@ -112,10 +112,9 @@ fun TrackRow(
     }
     Row(
         modifier
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .then(if (scale == 1f) Modifier else Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
             .then(if (elevation > 0.dp && !reduce) Modifier.shadow(elevation, rowShape) else Modifier)
-            .clip(rowShape)
-            .background(if (dragging) x.surface3 else Color.Transparent)
+            .then(if (dragging) Modifier.clip(rowShape).background(x.surface3) else Modifier)
             .combinedClickable(enabled = enabled, onLongClick = onLongClick, onClick = onClick)
             .semantics { if (actions.isNotEmpty()) customActions = actions }
             .fillMaxWidth()

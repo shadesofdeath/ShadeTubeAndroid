@@ -493,7 +493,9 @@ private fun Hero(ui: CollectionUi, header: CollectionHeader, a: CollectionAction
         album = albumLabel != null,
         cover = {
             if (ui.kind == CollectionKind.Liked) LikedCover(148.dp)
-            else Artwork(header.images, if (albumLabel != null) 236.dp else 148.dp, kind = if (albumLabel != null) com.app.shadetube.ui.components.ArtworkKind.Album else com.app.shadetube.ui.components.ArtworkKind.Playlist)
+            else if (s.owned && header.label == HeaderLabel.SpotifyPlaylist && playlistKey(ui.id) != null) {
+                SpotifyCover(ui.id) { Artwork(header.images, 148.dp, kind = com.app.shadetube.ui.components.ArtworkKind.Playlist) }
+            } else Artwork(header.images, if (albumLabel != null) 236.dp else 148.dp, kind = if (albumLabel != null) com.app.shadetube.ui.components.ArtworkKind.Album else com.app.shadetube.ui.components.ArtworkKind.Playlist)
         },
         title = header.title,
         overline = albumLabel?.let { l ->

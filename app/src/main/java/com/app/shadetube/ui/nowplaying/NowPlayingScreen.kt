@@ -238,7 +238,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                 val base = ShadeTheme.extras.surface0
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                     0f to base.copy(alpha = .65f), .18f to Color.Transparent, .39f to Color.Transparent,
-                    .55f to base.copy(alpha = .89f), .67f to base, 1f to base
+                    .54f to base.copy(alpha = .75f), .68f to base, 1f to base
                 )))
             }
         } else NowPlayingBackdrop(bigUrl)
@@ -471,7 +471,6 @@ private fun FullPlayer(
     val res = context.resources
     val x = ShadeTheme.extras
     val status by player.status.collectAsStateWithLifecycle()
-    val queue by player.queue.collectAsStateWithLifecycle()
     val source by player.source.collectAsStateWithLifecycle()
     val speed by player.speed.collectAsStateWithLifecycle()
     val liveTitle by player.liveTitle.collectAsStateWithLifecycle()
@@ -519,6 +518,7 @@ private fun FullPlayer(
             }
         }
     }
+    val actionDisc = Modifier.padding(4.dp).background(x.text1.copy(alpha = .14f), androidx.compose.foundation.shape.CircleShape)
     val controls: @Composable ColumnScope.() -> Unit = {
         // title / artist · album / like
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -527,7 +527,7 @@ private fun FullPlayer(
                 val sub = if (station && liveTitle.isNotEmpty()) liveTitle else NowPlayingTexts.artistAlbum(t)
                 if (sub.isNotEmpty()) {
                     Text(
-                        sub, style = MaterialTheme.typography.bodyMedium, color = x.text2,
+                        sub, style = if (immersive && sub.length > 26) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = x.text2,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -537,11 +537,11 @@ private fun FullPlayer(
                 if (immersive) ShadeIconButton(
                     if (liked) R.drawable.ic_favorite_star_filled else R.drawable.ic_favorite_star,
                     stringResource(if (liked) R.string.player_unlike_cd else R.string.player_like_cd),
-                    toggle, tint = x.text1, size = 48.dp, iconSize = 24.dp,
+                    toggle, modifier = actionDisc, tint = x.text1, size = 34.dp, iconSize = 24.dp,
                 ) else LikeButton(liked, onToggle = toggle)
             }
             if (kind == ItemKind.Song) ShadeIconButton(R.drawable.ic_more_vertical, stringResource(R.string.common_more_cd),
-                { toolsOpen = true }, tint = x.text1, size = 48.dp)
+                { toolsOpen = true }, modifier = actionDisc, tint = x.text1, size = 34.dp)
         }
         Spacer(Modifier.height(if (immersive) 4.dp else 12.dp))
         if (station) LiveRow(liveTitle, status) else SeekSection()

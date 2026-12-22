@@ -14,6 +14,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import com.app.shadetube.ui.components.ShadeIcon
+import com.app.shadetube.R
 
 internal fun Context.covers() = getSharedPreferences("player-art", Context.MODE_PRIVATE)
 
@@ -82,13 +88,27 @@ internal fun MediaVolume() {
         resolver.registerContentObserver(android.provider.Settings.System.CONTENT_URI, true, observer)
         onDispose { resolver.unregisterContentObserver(observer) }
     }
-    Slider(level, { value ->
+    val ink = MaterialTheme.colorScheme.onSurface
+    Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        ShadeIcon(R.drawable.ic_volume_low, null, tint = ink.copy(alpha = .55f), size = 18.dp)
+        Slider(level, { value ->
         runCatching { manager.setStreamVolume(stream, value.toInt(), 0) }
         level = value
-    }, Modifier.fillMaxWidth().padding(horizontal = 32.dp), enabled = !manager.isVolumeFixed,
+    }, Modifier.weight(1f).padding(horizontal = 8.dp).drawBehind {
+        val r = 5.dp.toPx()
+        val end = Offset(size.width - r, center.y)
+        val start = Offset(r, center.y)
+        val point = Offset(r + (size.width - 2*r) * level / max, center.y)
+        drawLine(ink.copy(alpha = .2f), start, end, 4.dp.toPx(), StrokeCap.Round)
+        drawLine(ink.copy(alpha = .62f), start, point, 4.dp.toPx(), StrokeCap.Round)
+        drawCircle(ink.copy(alpha = .9f), r, point)
+    }, enabled = !manager.isVolumeFixed,
         valueRange = 0f..max.toFloat(),
-        colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.onSurface,
-            activeTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f)))
+        colors = SliderDefaults.colors(thumbColor = Color.Transparent, activeTrackColor = Color.Transparent,
+            inactiveTrackColor = Color.Transparent))
+        ShadeIcon(R.drawable.ic_volume_high, null, tint = ink.copy(alpha = .55f), size = 18.dp)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

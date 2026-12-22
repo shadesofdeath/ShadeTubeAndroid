@@ -92,7 +92,9 @@ internal fun TransportRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 36.dp)
-        PlayPauseButton(isPlaying, onPlayPause, size = 70, iconSize = 40, filled = false)
+        PlayPauseButton(isPlaying, onPlayPause, Modifier.background(
+            androidx.compose.ui.graphics.Brush.linearGradient(listOf(x.text1.copy(alpha = .30f), x.text1.copy(alpha = .09f))),
+            CircleShape), size = 64, iconSize = 36, filled = false)
         ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 36.dp)
 
     }

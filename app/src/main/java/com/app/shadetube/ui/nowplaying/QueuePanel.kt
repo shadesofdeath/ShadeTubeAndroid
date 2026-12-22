@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -231,10 +232,10 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
                 )
             }
         }
-        items(shown, key = { KEY_UPCOMING + it }) { itemIndex ->
+        itemsIndexed(shown, key = { _, slot -> KEY_UPCOMING + slot }) { index, itemIndex ->
             val key = KEY_UPCOMING + itemIndex
-            val t = snap.items.getOrNull(itemIndex) ?: return@items
-            val orderPos = first + shown.indexOf(itemIndex)
+            val t = snap.items.getOrNull(itemIndex) ?: return@itemsIndexed
+            val orderPos = first + index
             val dragging = reorder.draggingKey == key
             val blocked = remember(t.id, blockRev) { AppGraph.blacklist.isBlocked(t) }
             Box(

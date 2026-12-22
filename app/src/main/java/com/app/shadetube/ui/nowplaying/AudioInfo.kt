@@ -51,12 +51,24 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f)
     Box(modifier.height(48.dp).clickable(role = Role.Button, onClickLabel = "Audio information") { open = true },
         contentAlignment = Alignment.Center) {
-        Row(Modifier.clip(RoundedCornerShape(6.dp))
+        val label = when (facts?.codec) {
+            "Opus", "AAC" -> "High"
+            else -> facts?.badge ?: facts?.codec ?: "Info"
+        }
+        val chip = Modifier.clip(RoundedCornerShape(7.dp)).background(ink.copy(alpha = .13f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(chip
             .padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             WaveMark(ink)
             Spacer(Modifier.width(5.dp))
-            Text(facts?.badge ?: facts?.codec ?: "Info", color = ink, fontWeight = FontWeight.SemiBold,
+            Text(label, color = ink, fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (facts != null && label != facts.codec) {
+            Spacer(Modifier.width(6.dp))
+            Text(facts.codec, chip.padding(horizontal = 8.dp, vertical = 5.dp), color = ink,
+                fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1)
+        }
         }
     }
     if (!open) return
