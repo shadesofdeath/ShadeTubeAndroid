@@ -4,6 +4,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.collectAsState
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,7 @@ internal fun TransportRow(
     onPrev: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    timer: (() -> Unit)? = null,
 
     modifier: Modifier = Modifier,
 ) {
@@ -88,14 +90,22 @@ internal fun TransportRow(
     val off = stringResource(R.string.np_state_off)
     Row(
         modifier.fillMaxWidth().height(76.dp).padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (timer != null) {
+            val player = com.app.shadetube.AppGraph.player
+            val queue = player.queue.collectAsState().value
+            ShadeIconButton(R.drawable.ic_shuffle, "Shuffle", { player.setShuffle(!queue.shuffle) },
+                tint = if (queue.shuffle) androidx.compose.ui.graphics.Color(0xff1ed760) else x.text1, size = 44.dp)
+        }
         ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 36.dp)
-        PlayPauseButton(isPlaying, onPlayPause, Modifier.background(
-            androidx.compose.ui.graphics.Brush.linearGradient(listOf(x.text1.copy(alpha = .30f), x.text1.copy(alpha = .09f))),
-            CircleShape), size = 64, iconSize = 36, filled = false)
-        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 36.dp)
+        ShadeIconButton(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play,
+            if (isPlaying) "Pause" else "Play", onPlayPause,
+            modifier = Modifier.background(androidx.compose.ui.graphics.Color.White, CircleShape),
+            tint = androidx.compose.ui.graphics.Color.Black, size = 60.dp, iconSize = 34.dp)
+        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 48.dp, iconSize = 30.dp)
+        if (timer != null) ShadeIconButton(R.drawable.ic_sleep_timer, "Sleep timer", timer, tint = x.text1, size = 44.dp)
 
     }
 }

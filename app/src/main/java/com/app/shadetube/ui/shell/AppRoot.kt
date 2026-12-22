@@ -223,7 +223,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                         },
                     )
                 } else {
-                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { translationY = 68.dp.toPx() * slide.value }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { translationY = 62.dp.toPx() * slide.value }, horizontalAlignment = Alignment.CenterHorizontally) {
                         AnimatedVisibility(
                             visible = hasTrack && !shell.nowPlayingOpen,
                             enter = fadeIn(tween(ShadeMotion.STANDARD)) + expandVertically(expandFrom = Alignment.Top),
@@ -234,11 +234,11 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                                 // Medium windows: the bar stays; the mini player does not stretch across the whole width.
                                 modifier = Modifier
                                     .widthIn(max = 720.dp)
-                                    .padding(start = 18.dp, end = 18.dp, bottom = 0.dp),
+                                    .padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
                                 coverModifier = sharedCover(this@SharedTransitionLayout, this, reduce),
                             )
                         }
-                        Box(Modifier.graphicsLayer { alpha = 1f - slide.value }) { NavBar(shell) }
+                        NavBar(shell)
                     }
                 }
 
@@ -247,7 +247,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                     enter = if (reduce) fadeIn(tween(ShadeMotion.SHORT))
                     else slideInVertically(ShadeMotion.emphasizedTween()) { it / 3 } + fadeIn(tween(ShadeMotion.STANDARD)),
                     exit = if (reduce) fadeOut(tween(ShadeMotion.SHORT))
-                    else slideOutVertically(ShadeMotion.standardTween()) { it / 3 } + fadeOut(tween(ShadeMotion.STANDARD)),
+                    else slideOutVertically(tween(300)) { it },
                 ) {
                     NowPlayingScreen(
                         panel = shell.nowPlayingPanel,

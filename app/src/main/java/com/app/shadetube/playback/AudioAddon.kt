@@ -90,28 +90,39 @@ internal object AudioAddon {
                       preferred: String? = null,
                       lookup: suspend (String, Track, String) -> DirectStream? = ::resolve): Hit? {
         if (quality == AudioQuality.Normal) return null
-        val active = sources.filter { it.enabled && (preferred == null || preferred == it.secret) }
+        val active = sources.filter { it.enabled && it.secret.isNotBlank() && (preferred == null || preferred == it.secret) }.distinctBy { it.secret }
         if (active.isEmpty()) return null
         return withTimeoutOrNull(3600L) {
             for (source in active) {
                 val tier = if (preferred != null || source.tier == "auto") {
                     if (quality == AudioQuality.Lossless) "lossless" else "high"
                 } else source.tier
-                val stream = withTimeoutOrNull(if (active.size > 1) 1700L else 3400L) {
-                    lookup(source.secret, track, tier)
-                }
+                val budget = if (preferred != null || active.size == 1) 3400L else
+                    (3400L / active.size).coerceAtLeast(900L)
+                val stream = try {
+                    withTimeoutOrNull(budget) { lookup(source.secret, track, tier) }
+                } catch (e: CancellationException) { throw e }
+                catch (_: IOException) { null }
                 if (stream != null) return@withTimeoutOrNull Hit(stream, source, tier)
             }
             null
         }
     }
 
-    suspend fun resolve(secret: String, track: Track, tier: String = "lossless"): DirectStream? {
+    suspend fun resolve(secret: String, track: Track, tier: String = "lossless"): DirectStream? =
+        resolveWithReason(secret, track, tier) {}
+
+    suspend fun resolveWithReason(secret: String, track: Track, tier: String, report: (String) -> Unit): DirectStream? {
         try {
             return withContext(Dispatchers.IO) { search(AddonSecret.open(secret), track, tier) }
+                .also { if (it == null) report("No confident playable match") }
+        } catch (_: AccessRequired) {
+            report("Source denied access")
+            return null
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
+            report("Source unavailable")
             return null
         }
     }
@@ -142,7 +153,12 @@ internal object AudioAddon {
         if (track.name.isBlank() || track.artistLine.isBlank() || track.durationMs <= 0) return null
         val query = endpoint(manifest, "search")
             .addQueryParameter("q", "${track.name} ${track.artistLine}").build()
-        val id = bestId(read(query)["tracks"].arr, track) ?: return null
+        val id = bestId(read(query)["tracks"].arr, track) ?: run {
+            val first = track.artists.firstOrNull()?.name ?: return null
+            if (first == track.artistLine) return null
+            val simpler = endpoint(manifest, "search").addQueryParameter("q", "${track.name} $first").build()
+            bestId(read(simpler)["tracks"].arr, track) ?: return null
+        }
         val stream = endpoint(manifest, "stream").addPathSegment(id)
             .addQueryParameter("quality", tier).build()
         val result = read(stream)
@@ -154,7 +170,16 @@ internal object AudioAddon {
     private fun endpoint(manifest: HttpUrl, path: String) = manifest.newBuilder()
         .encodedPath(manifest.encodedPath.substringBeforeLast('/') + "/" + path)
 
-    private suspend fun read(url: HttpUrl): JsonElement = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+    private class Retryable : IOException()
+
+    private suspend fun read(url: HttpUrl): JsonElement = try {
+        request(url)
+    } catch (_: Retryable) {
+        kotlinx.coroutines.delay(120)
+        request(url)
+    }
+
+    private suspend fun request(url: HttpUrl): JsonElement = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
         val call = client.newCall(okhttp3.Request.Builder().url(url).build())
         call.timeout().timeout(2500, TimeUnit.MILLISECONDS)
         cont.invokeOnCancellation { call.cancel() }
@@ -166,6 +191,7 @@ internal object AudioAddon {
                 cont.resumeWith(runCatching {
                     response.use {
                         if (it.code == 401 || it.code == 403) throw AccessRequired()
+                        if (it.code in 502..504 && it.header("Retry-After") == null) throw Retryable()
                         if (!it.isSuccessful) throw IOException()
                         val source = it.body.source()
                         if (source.request(262145L)) throw IOException()

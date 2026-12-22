@@ -50,9 +50,11 @@ fun SeekBar(
     bufferedMs: Long = 0,
     enabled: Boolean = true,
     showTimes: Boolean = true,
+    compact: Boolean = false,
     onScrub: ((Long?) -> Unit)? = null,
 ) {
-    val foreground = ShadeTheme.extras.text1
+    val foreground = if (compact) androidx.compose.ui.graphics.lerp(
+        ShadeTheme.accent.accent, androidx.compose.ui.graphics.Color.White, .5f) else ShadeTheme.extras.text1
     val x = ShadeTheme.extras
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val dur = durationMs.coerceAtLeast(0)
@@ -109,13 +111,13 @@ fun SeekBar(
                         },
                 ),
         ) {
-            val h = 4.dp.toPx()
+            val h = (if (compact) { if (dragFraction == null) 6.dp else 9.dp } else 4.dp).toPx()
             val y = (size.height - h) / 2
             val r = CornerRadius(h / 2, h / 2)
-            drawRoundRect(x.text1.copy(alpha = 0.12f), Offset(0f, y), Size(size.width, h), r)
-            if (buffered > 0f) drawRoundRect(foreground.copy(alpha = .15f), Offset(0f, y), Size(size.width * buffered, h), r)
+            drawRoundRect(if (compact) foreground.copy(alpha = .28f) else x.text1.copy(alpha = 0.12f), Offset(0f, y), Size(size.width, h), r)
+            if (!compact && buffered > 0f) drawRoundRect(foreground.copy(alpha = .15f), Offset(0f, y), Size(size.width * buffered, h), r)
             if (played > 0f) drawRoundRect(foreground, Offset(0f, y), Size(size.width * played, h), r)
-            if (enabled) {
+            if (enabled && !compact) {
                 val t = thumb.toPx()
                 drawCircle(foreground, t / 2, Offset((size.width * played).coerceIn(t / 2, size.width - t / 2), size.height / 2))
             }
@@ -126,7 +128,7 @@ fun SeekBar(
                 val style = ShadeMono.medium.copy(fontSize = 12.sp)
                 Text(formatDuration(shownPos), style = style, color = x.text2)
                 Spacer(Modifier.weight(1f))
-                Text(formatDuration(dur), style = style, color = x.text2)
+                Text(if (compact) "-" + formatDuration(dur - shownPos) else formatDuration(dur), style = style, color = x.text2)
             }
         }
     }

@@ -264,6 +264,7 @@ class PlayerTest {
         engine.fail(EngineErrorKind.Network)
         run()
         assertEquals(2, resolver.bypassCalls)
+        assertFalse(resolver.lastAllowWebm)
         engine.fail(EngineErrorKind.Network)
         run()
         assertEquals(Status.Error, player.statusNow)

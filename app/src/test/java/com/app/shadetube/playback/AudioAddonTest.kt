@@ -58,4 +58,16 @@ class AudioAddonTest {
         assertNull(AudioAddon.first(list, track, AudioQuality.High) { _, _, _ -> delay(6000); null })
         assertTrue(testScheduler.currentTime <= 3600)
     }
+    @Test fun failedProviderDoesNotBlockNextOrRepeatSecrets() = runTest {
+        val tried = mutableListOf<String>()
+        val sources = listOf("a", "a", "b", "c").map { AudioSource(it) }
+        val hit = AudioAddon.first(sources, track, AudioQuality.High) { id, _, _ ->
+            tried.add(id)
+            if (id == "a") throw java.io.IOException()
+            if (id == "b") delay(5000)
+            DirectStream(id)
+        }
+        assertEquals(listOf("a", "b", "c"), tried)
+        assertEquals("c", hit?.audio?.url)
+    }
 }

@@ -68,7 +68,7 @@ private val LANGUAGES = listOf("", "tr", "en")
 internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.covers() }
-    val mode = remember { androidx.compose.runtime.mutableStateOf(prefs.getString("mode", "Expanded")) }
+    val mode = remember { androidx.compose.runtime.mutableStateOf(prefs.getString("mode", "Normal")) }
     val s by vm.settings.collectAsStateWithLifecycle()
     var languageDialog by remember { mutableStateOf(false) }
     val languageLabels = listOf(

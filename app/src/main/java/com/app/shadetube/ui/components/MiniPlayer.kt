@@ -95,7 +95,9 @@ fun MiniPlayer(
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
     val reduce = ShadeTheme.reduceMotion
-    val shape = ShadeRadius.miniPlayer
+    val output = com.app.shadetube.ui.nowplaying.rememberOutputLabel()
+    val green = androidx.compose.ui.graphics.Color(0xff1ed760)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     val blurred = false // Keep the floating player off the GPU blur path during scrolling.
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
@@ -111,10 +113,7 @@ fun MiniPlayer(
         modifier
             .fillMaxWidth()
             .height(54.dp)
-            .then(
-                if (reduce) Modifier
-                else Modifier.shadow(16.dp, shape, clip = false, ambientColor = glowColor, spotColor = glowColor),
-            )
+
             .clip(shape)
             .then(if (blurred) Modifier else Modifier.background(x.miniPlayerSurface))
             .border(1.dp, x.text1.copy(alpha = .16f), shape)
@@ -184,11 +183,11 @@ fun MiniPlayer(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        title, style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = x.text1,
+                        if (output.second) "$title · $artist" else title, style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = x.text1,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        artist, style = MaterialTheme.typography.bodySmall, color = x.text2,
+                        if (output.second) output.first else artist, style = MaterialTheme.typography.bodySmall, color = if (output.second) green else x.text2,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -201,6 +200,7 @@ fun MiniPlayer(
                 Spacer(Modifier.width(8.dp))
                 if (isBuffering) NowPlayingBars(false, Modifier.padding(end = 4.dp))
             }
+            if (output.second) ShadeIcon(R.drawable.ic_headphones, output.first, tint = green, size = 24.dp)
             PlayPauseButton(isPlaying, onPlayPause, size = 48, iconSize = 26)
             if (onSkipNext != null) ShadeIconButton(R.drawable.ic_next, nextCd, onSkipNext, size = 48.dp)
         }

@@ -88,7 +88,7 @@ fun CollectionHero(
     }
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Box(Modifier.size(148.dp).coverGlow(spread = 0.9f).coverShadow(24.dp, ShadeRadius.cover)) { cover() }
+            Box(Modifier.size(148.dp)) { cover() }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 if (!overline.isNullOrEmpty()) {

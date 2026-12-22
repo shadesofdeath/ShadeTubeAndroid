@@ -26,14 +26,17 @@ import com.app.shadetube.playback.StreamFacts
 
 @Composable
 private fun WaveMark(ink: Color) {
-    Canvas(Modifier.size(20.dp, 15.dp)) {
-        val bars = floatArrayOf(.16f, .44f, .8f, .34f, .62f, .94f, .5f, .22f)
-        bars.forEachIndexed { i, fraction ->
-            val x = (i + .5f) * size.width / bars.size
-            val half = fraction * (size.height - 2.dp.toPx()) / 2
-            drawLine(ink, Offset(x, center.y - half), Offset(x, center.y + half),
-                strokeWidth = 1.45.dp.toPx(), cap = StrokeCap.Round)
+    Canvas(Modifier.size(16.dp, 11.dp)) {
+        val w = size.width / 6f
+        val h = size.height
+        val wave = androidx.compose.ui.graphics.Path()
+        repeat(3) { index ->
+            val start = index * w
+            wave.moveTo(start, h * .52f)
+            wave.cubicTo(start + w, -h * .75f, start + w * 3, h * 1.75f, start + w * 4, h * .48f)
         }
+        drawPath(wave, ink, style = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = 1.15.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
@@ -48,27 +51,23 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
         source.match != null -> "YouTube"
         else -> "Audio"
     }
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f)
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = .68f)
     Box(modifier.height(48.dp).clickable(role = Role.Button, onClickLabel = "Audio information") { open = true },
         contentAlignment = Alignment.Center) {
         val label = when (facts?.codec) {
             "Opus", "AAC" -> "High"
             else -> facts?.badge ?: facts?.codec ?: "Info"
         }
-        val chip = Modifier.clip(RoundedCornerShape(7.dp)).background(ink.copy(alpha = .13f))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val chip = Modifier
+        androidx.compose.animation.AnimatedContent(targetState = label, label = "stream quality") { quality ->
         Row(chip
-            .padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            .padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             WaveMark(ink)
             Spacer(Modifier.width(5.dp))
-            Text(label, color = ink, fontWeight = FontWeight.SemiBold,
+            Text(quality, color = ink, fontWeight = FontWeight.Medium,
                 fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (facts != null && label != facts.codec) {
-            Spacer(Modifier.width(6.dp))
-            Text(facts.codec, chip.padding(horizontal = 8.dp, vertical = 5.dp), color = ink,
-                fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1)
-        }
+
         }
     }
     if (!open) return
@@ -83,6 +82,7 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
                 }
                 HorizontalDivider()
                 InfoLine("Source", provider)
+                if (provider == "YouTube" && source.fallback.isNotEmpty()) InfoLine("Fallback", source.fallback)
                 if (source.requestedTier.isNotBlank()) InfoLine("Requested", source.requestedTier.replaceFirstChar { it.uppercase() })
                 InfoLine("Codec", facts?.codec ?: "Unknown")
                 InfoLine("Bit depth", facts?.bits?.let { "$it-bit" }

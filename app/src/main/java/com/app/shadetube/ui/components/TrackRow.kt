@@ -97,10 +97,8 @@ fun TrackRow(
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
     val reduce = ShadeTheme.reduceMotion
-    val scale by animateFloatAsState(
-        if (dragging) 1.02f else 1f, ShadeMotion.orReduced(ShadeMotion.dragRelease()), label = "dragScale",
-    )
-    val elevation by animateDpAsState(if (dragging) 6.dp else 0.dp, tween(ShadeMotion.STANDARD), label = "dragElev")
+    val scale = if (dragging) 1.02f else 1f
+    val elevation = if (dragging) 6.dp else 0.dp
     val rowShape = RoundedCornerShape(if (dragging) 20.dp else 0.dp)
     val moreCd = stringResource(R.string.common_more_cd)
     val addCd = stringResource(R.string.playlist_suggested_add_cd)

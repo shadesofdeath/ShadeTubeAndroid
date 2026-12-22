@@ -86,7 +86,7 @@ import com.app.shadetube.ui.nav.TrackMenuContext
 import com.app.shadetube.ui.theme.ShadeTheme
 import com.app.shadetube.ui.theme.ShadeTubeThemeOf
 
-private enum class CollectionSheet { None, Menu, Sort }
+private enum class CollectionSheet { None, Menu, Sort, Edit, Smart }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -173,6 +173,8 @@ fun CollectionScreen(contentPadding: PaddingValues, kind: CollectionKind, id: St
 
     when (sheet) {
         CollectionSheet.None -> Unit
+        CollectionSheet.Edit, CollectionSheet.Smart -> PlaylistEditor(vm, state, sheet == CollectionSheet.Smart,
+            dismiss = { sheet = CollectionSheet.None })
         CollectionSheet.Sort -> ShadeBottomSheet(onDismissRequest = { sheet = CollectionSheet.None }) {
             SheetHeader(stringResource(R.string.library_sort))
             TrackListView.sortOptions(kind).forEach { o ->
@@ -193,6 +195,10 @@ fun CollectionScreen(contentPadding: PaddingValues, kind: CollectionKind, id: St
             val title = state.header?.title.orEmpty()
             ShadeBottomSheet(onDismissRequest = { sheet = CollectionSheet.None }) {
                 SheetHeader(title)
+                if (kind == CollectionKind.Playlist && state.editable) {
+                    SheetMenuRow(R.drawable.ic_edit, "Edit playlist", { sheet = CollectionSheet.Edit })
+                    SheetMenuRow(R.drawable.ic_sparkle, "Smart reorder", { sheet = CollectionSheet.Smart })
+                }
                 CollectionMenuRows(
                     menu,
                     close = { sheet = CollectionSheet.None },
@@ -406,7 +412,7 @@ private fun CollectionList(ui: CollectionUi, a: CollectionActions, listState: La
                     ),
                 )
                 add(ChipSpec(stringResource(R.string.library_sort), R.drawable.ic_sort, s.sort != TrackSort.Custom, a.onSort))
-                add(ChipSpec(stringResource(R.string.action_more), R.drawable.ic_more_vertical, false, a.onMore))
+
             }
             ChipRow(chips, Modifier.padding(top = 12.dp))
         }
@@ -454,6 +460,9 @@ private fun CollectionList(ui: CollectionUi, a: CollectionActions, listState: La
         }
         if (s.loadingRows > 0 && s.filter.isEmpty()) {
             items(s.loadingRows) { TrackRowSkeleton() }
+        }
+        if (ui.kind == CollectionKind.Playlist && s.filter.isEmpty() && s.loadingRows == 0 && s.rows.isNotEmpty()) {
+            item(key = "recommendations") { SongSuggestions(ui.id, s, a) }
         }
         if (album && s.displayed.isNotEmpty()) {
             val label = header.label as? HeaderLabel.Album

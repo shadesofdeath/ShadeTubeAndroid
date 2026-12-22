@@ -196,6 +196,7 @@ class Player(
     private var live = false
     private var direct = false
     private var activeAddon: EngineSource? = null
+    private var fallbackReason = ""
 
     private fun addonSource(hit: AudioAddon.Hit, tag: Long, track: Track) = EngineSource(
         tag = tag, kind = EngineSource.Kind.Direct, url = hit.audio.url, isAddon = true,
@@ -375,6 +376,7 @@ class Player(
             source = stream?.source.orEmpty(),
             addonName = activeAddon?.addonName.orEmpty(),
             requestedTier = activeAddon?.requestedTier.orEmpty(),
+            fallback = fallbackReason,
             local = currentLocal,
             live = live,
             direct = direct,
@@ -915,6 +917,7 @@ class Player(
             currentTag = p.tag
             currentLocal = p.source.kind == EngineSource.Kind.Local
             activeAddon = p.source.takeIf { it.isAddon }
+            fallbackReason = ""
             live = false
             direct = false
             if (p.source.isAddon) watchAddon(p.tag, 0L)
@@ -957,6 +960,7 @@ class Player(
         engine.stop() // release the previous track's buffers right away
 
         val track = q.trackAt(orderIndex)
+        fallbackReason = if (bypassStreamCache && activeAddon != null) "Stream failed or stalled" else ""
         activeAddon = null
         stream = null
 
@@ -1028,13 +1032,18 @@ class Player(
         }
 
         val quality = requested ?: qualityProvider.quality()
-        val webm = allowWebm && quality != AudioQuality.Normal
+        // When a fresh WebM URL also failed, try the AAC representation for this song only.
+        val webm = allowWebm && quality != AudioQuality.Normal && !(bypassStreamCache && retries > 0)
         val low = quality == AudioQuality.Normal
         resolveJob = scope.launch {
             val sources = settings().audioSources
             if (!bypassStreamCache && !low && sources.isNotEmpty()) {
-                val hit = AudioAddon.first(sources, track, quality, preferred)
+                var reason = "Source timed out"
+                val hit = AudioAddon.first(sources, track, quality, preferred) { secret, song, tier ->
+                    AudioAddon.resolveWithReason(secret, song, tier) { reason = it }
+                }
                 if (tag != currentTag) return@launch
+                if (hit == null && sources.any { it.enabled }) fallbackReason = reason
                 if (hit != null && settings().audioSources == sources) {
                     val src = addonSource(hit, tag, track)
                     activeAddon = src
@@ -1224,6 +1233,7 @@ class Player(
             currentTag = next
             currentLocal = p.source.kind == EngineSource.Kind.Local
             activeAddon = p.source.takeIf { it.isAddon }
+            fallbackReason = ""
             match = p.resolved?.match
             stream = p.resolved?.stream
             prepared = null
@@ -1410,6 +1420,7 @@ class Player(
         q.pos = -1
         currentTag = 0
         activeAddon = null
+        fallbackReason = ""
         live = false
         direct = false
         match = null

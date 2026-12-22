@@ -388,6 +388,18 @@ class UserLibrary(
 
     fun removeFromPlaylist(id: String, trackId: String) = removeFromPlaylist(id, listOf(trackId))
 
+    fun saveOrder(id: String, original: List<Track>, order: List<Int>) {
+        require(order.distinct().size == order.size)
+        synchronized(lock) {
+            val s = _state.value
+            check(s.playlistTracks[id] == original)
+            val out = order.map { original[it] }
+            _state.value = s.copy(playlistTracks = s.playlistTracks + (id to out),
+                playlists = s.playlists.map { if (it.id == id) withMeta(it, out) else it })
+        }
+        touch()
+    }
+
     /** Removes every row of these songs (one change notification). */
     fun removeFromPlaylist(id: String, trackIds: Collection<String>) {
         val gone = trackIds.toHashSet()

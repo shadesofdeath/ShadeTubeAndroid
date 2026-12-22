@@ -44,7 +44,7 @@ private fun jpeg(data: ByteArray): ByteArray {
 }
 
 @Composable
-internal fun SpotifyCover(uri: String, original: @Composable () -> Unit) {
+internal fun SpotifyCover(uri: String, draft: ((ByteArray) -> Unit)? = null, original: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var preview by remember(uri) { mutableStateOf<ByteArray?>(null) }
@@ -74,13 +74,16 @@ internal fun SpotifyCover(uri: String, original: @Composable () -> Unit) {
             finally { busy = false }
         }
     }
-    Box(Modifier.size(148.dp).clickable(enabled = !busy, onClickLabel = "Change Spotify cover") {
+    Box(Modifier.size(if (draft == null) 148.dp else 104.dp).clickable(enabled = !busy, onClickLabel = "Change Spotify cover") {
         pick.launch("image/*")
     }) {
         val bytes = accepted
         if (bytes == null) original() else Image(remember(bytes) {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size).asImageBitmap()
         }, null, Modifier.fillMaxSize())
+        if (draft != null) com.app.shadetube.ui.components.ShadeIcon(com.app.shadetube.R.drawable.ic_edit,
+            "Change cover", modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(8.dp),
+            tint = androidx.compose.ui.graphics.Color.White, size = 24.dp)
     }
     val bytes = preview ?: return
     AlertDialog(onDismissRequest = { if (!busy) preview = null },
@@ -91,6 +94,11 @@ internal fun SpotifyCover(uri: String, original: @Composable () -> Unit) {
             Text("This replaces the playlist image for everyone on Spotify.")
         } },
         confirmButton = { TextButton(enabled = !busy, onClick = {
+            if (draft != null) {
+                draft(bytes)
+                accepted = bytes
+                preview = null
+            } else {
             busy = true
             scope.launch {
                 try {
@@ -103,6 +111,7 @@ internal fun SpotifyCover(uri: String, original: @Composable () -> Unit) {
                 catch (_: Exception) { message("Could not confirm upload. Check Spotify before retrying.") }
                 finally { busy = false }
             }
-        }) { Text(if (busy) "Uploading…" else "Upload") } },
+            }
+        }) { Text(if (draft != null) "Use cover" else if (busy) "Uploading…" else "Upload") } },
         dismissButton = { TextButton(enabled = !busy, onClick = { preview = null }) { Text("Cancel") } })
 }

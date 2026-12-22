@@ -121,6 +121,7 @@ data class PositionState(
 data class CurrentSource(
     val addonName: String = "",
     val requestedTier: String = "",
+    val fallback: String = "",
     val match: Match? = null,
     val codec: String = "",
     val mimeType: String = "",

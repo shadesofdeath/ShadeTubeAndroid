@@ -68,10 +68,10 @@ enum class ShadeTab(
     @param:DrawableRes val icon: Int,
     @param:DrawableRes val selectedIcon: Int,
 ) {
-    Home(R.string.nav_home, R.drawable.ic_home, R.drawable.ic_home_filled),
-    Search(R.string.nav_search, R.drawable.ic_search, R.drawable.ic_search_filled),
-    Library(R.string.nav_library, R.drawable.ic_library, R.drawable.ic_library_filled),
-    Broadcast(R.string.nav_broadcast, R.drawable.ic_radio, R.drawable.ic_radio_filled),
+    Home(R.string.nav_home, R.drawable.ic_blank_home, R.drawable.ic_blank_home),
+    Search(R.string.nav_search, R.drawable.ic_blank_search, R.drawable.ic_blank_search),
+    Library(R.string.nav_library, R.drawable.ic_blank_library, R.drawable.ic_blank_library),
+    Broadcast(R.string.nav_broadcast, R.drawable.ic_blank_radio, R.drawable.ic_blank_radio),
 }
 
 /**
@@ -117,11 +117,8 @@ fun ShadeNavigationBar(
     modifier: Modifier = Modifier,
     containerColor: Color = ShadeTheme.extras.surface0,
 ) {
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().height(64.dp).clip(PillShape).background(containerColor.copy(alpha = .87f))
-            .background(ShadeTheme.extras.surface2.copy(alpha = .52f))
-            .border(1.dp, ShadeTheme.extras.text1.copy(alpha = .13f), PillShape)
-            .padding(horizontal = 8.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+    Box(modifier.fillMaxWidth().background(Color.Black.copy(alpha = .86f)).navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().height(62.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { i, item ->
                 NavItem(item, i == selectedIndex, { onSelect(i) }, Modifier.weight(1f).fillMaxHeight())
             }
@@ -149,7 +146,7 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
     Column(
         modifier
             .padding(vertical = 3.dp).clip(PillShape)
-            .background(if (selected) x.text1.copy(alpha = .19f) else Color.Transparent)
+
             .selectable(
                 selected = selected, onClick = onClick, role = Role.Tab,
                 interactionSource = interaction, indication = null,
@@ -163,7 +160,7 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
             contentAlignment = Alignment.Center,
         ) {
             ShadeIcon(
-                if (selected) item.selectedIcon else item.icon, null,
+                if (selected) item.selectedIcon else item.icon, item.label, size = 26.dp,
                 tint = if (selected) x.text1 else x.text2,
             )
             if (item.progress != null) {
@@ -173,15 +170,8 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
                 BadgeDot(Modifier.align(Alignment.Center).offset(x = 13.dp, y = (-11).dp))
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            item.label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            ),
-            color = if (selected) x.text1 else x.text2,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
+        androidx.compose.material3.Text(item.label, color = if (selected) x.text1 else x.text2,
+            style = androidx.compose.material3.MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 
