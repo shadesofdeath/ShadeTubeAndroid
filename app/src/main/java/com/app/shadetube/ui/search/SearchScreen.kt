@@ -290,7 +290,7 @@ private fun BrowseContent(state: SearchUiState, recent: List<String>, a: SearchA
                 )
             }
             items(genres.chunked(columns), key = { "g:" + it.first().key.name }) { row ->
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     row.forEach { g -> GenreTile(g, { a.onGenre(g) }, Modifier.width(tileW)) }
                 }
             }
@@ -329,9 +329,9 @@ private fun GenreTile(g: Genre, onClick: () -> Unit, modifier: Modifier) {
     Box(
         modifier
             .height(96.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(2.dp))
             .background(bg)
-            .border(1.dp, x.surface3, RoundedCornerShape(12.dp))
+            .border(1.dp, x.surface3, RoundedCornerShape(2.dp))
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Box(
@@ -340,7 +340,7 @@ private fun GenreTile(g: Genre, onClick: () -> Unit, modifier: Modifier) {
                 .offset(x = 14.dp, y = 10.dp)
                 .rotate(40f)
                 .size(64.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(2.dp))
                 .background(if (x.isDark) x.surface3 else tint.copy(alpha = 0.25f)),
             contentAlignment = Alignment.Center,
         ) { ShadeIcon(R.drawable.ic_music_note, null, tint = x.text3, size = 28.dp) }
@@ -427,7 +427,7 @@ fun LinkCard(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(2.dp))
             .background(x.surface2)
             .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
     ) {
@@ -509,7 +509,17 @@ private fun ResultsContent(state: SearchUiState, now: NowPlayingState, a: Search
                     }
                 }
                 LazyColumn(Modifier.fillMaxSize(), state = rememberTopScrollingList(), contentPadding = PaddingValues(top = 8.dp, bottom = bottom)) {
-                    when (state.tab) {
+                    val waiting = r.loading && when (state.tab) {
+                        SearchResultTab.All -> false
+                        SearchResultTab.Songs -> r.results.tracks.isEmpty()
+                        SearchResultTab.Albums -> r.results.albums.isEmpty()
+                        SearchResultTab.Artists -> r.results.artists.isEmpty()
+                        SearchResultTab.Playlists -> r.results.playlists.isEmpty()
+                        SearchResultTab.Podcasts -> r.podcasts.isEmpty()
+                    }
+                    if (waiting) item {
+                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                    } else when (state.tab) {
                         SearchResultTab.All -> allTab(r, now, a)
                         SearchResultTab.Songs -> songs(r.results.tracks, Int.MAX_VALUE, now, a)
                         SearchResultTab.Albums -> cardRows(albumCards(r.results.albums), a)
@@ -547,6 +557,19 @@ private fun playlistCards(list: List<Playlist>) = list.map { p ->
 private fun LazyListScope.allTab(r: ResultsState.Ready, now: NowPlayingState, a: SearchActions) {
     val res = r.results
     if (res.tracks.isNotEmpty()) {
+        item(key = "top-track") {
+            val first = res.tracks.first()
+            val palette = ShadeTheme.extras
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+                .fillMaxWidth().background(palette.surface2, RoundedCornerShape(2.dp)).padding(vertical = 10.dp)) {
+                Text(androidx.compose.ui.res.stringResource(R.string.search_top_result), Modifier.padding(start = 16.dp, bottom = 6.dp),
+                    style = MaterialTheme.typography.labelSmall, color = ShadeTheme.accent.accent)
+                TrackRow(first, isCurrent = first.id == now.trackId, isPlaying = now.playing,
+                    onClick = { a.onPlayTrack(0) }, onMore = { a.onTrackMore(first) }, onLongClick = { a.onTrackMore(first) })
+            }
+        }
+    }
+    if (res.tracks.size > 1) {
         item(key = "songs-h") {
             SectionHeader(
                 stringResource(R.string.search_tab_songs),
@@ -554,7 +577,7 @@ private fun LazyListScope.allTab(r: ResultsState.Ready, now: NowPlayingState, a:
                 onAction = { a.onTab(SearchResultTab.Songs) },
             )
         }
-        songs(res.tracks, SearchRepository.ALL_TAB_TRACKS, now, a)
+        songs(res.tracks, SearchRepository.ALL_TAB_TRACKS, now, a, start = 1)
     }
     strip("artists", artistCards(res.artists), 96, R.string.search_tab_artists, SearchResultTab.Artists, a)
     strip("albums", albumCards(res.albums), 132, R.string.search_tab_albums, SearchResultTab.Albums, a)
@@ -567,7 +590,7 @@ private fun LazyListScope.allTab(r: ResultsState.Ready, now: NowPlayingState, a:
             )
         }
         item(key = "pods-s") {
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 items(r.podcasts.take(12), key = { it.appleId.ifEmpty { it.feedUrl } }) { p -> PodcastTile(p, { a.onPodcast(p) }) }
             }
         }
@@ -585,12 +608,13 @@ private fun LazyListScope.strip(key: String, cards: List<Card>, size: Int, title
     item(key = "$key-s") { CardStrip(cards, size.dp, { a.onOpen(it.destination) }) }
 }
 
-private fun LazyListScope.songs(tracks: List<Track>, max: Int, now: NowPlayingState, a: SearchActions) {
+private fun LazyListScope.songs(tracks: List<Track>, max: Int, now: NowPlayingState, a: SearchActions, start: Int = 0) {
     if (tracks.isEmpty()) {
         item { EmptyState(R.drawable.ic_music_note, stringResource(R.string.search_tab_empty), null) }
         return
     }
-    itemsIndexed(tracks.take(max), key = { i, t -> "t$i:${t.id}" }) { i, t ->
+    itemsIndexed(tracks.take(max).drop(start), key = { i, t -> "t$i:${t.id}" }) { offset, t ->
+        val i = offset + start
         TrackRow(
             t,
             isCurrent = t.id.isNotEmpty() && t.id == now.trackId,
@@ -641,7 +665,7 @@ private fun LazyListScope.podcasts(list: List<DirectoryEntry>, a: SearchActions)
 @Composable
 private fun PodcastTile(p: DirectoryEntry, onClick: () -> Unit) {
     val x = ShadeTheme.extras
-    Column(Modifier.width(116.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onClick)) {
+    Column(Modifier.width(116.dp).clip(RoundedCornerShape(2.dp)).clickable(role = Role.Button, onClick = onClick)) {
         Artwork(p.image.ifEmpty { null }, kind = ArtworkKind.Podcast, size = 116.dp)
         Spacer(Modifier.height(8.dp))
         Text(p.title, style = com.app.shadetube.ui.theme.ShadeTextStyles.tileTitle, color = x.text1, maxLines = 1, overflow = TextOverflow.Ellipsis)

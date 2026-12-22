@@ -8,6 +8,9 @@ import com.app.shadetube.R
 import com.app.shadetube.catalog.SearchResults
 import com.app.shadetube.library.CollectionKind
 import com.app.shadetube.library.Genre
+import com.app.shadetube.library.GuestSongs
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.delay
 import com.app.shadetube.library.LinkHint
 import com.app.shadetube.library.SearchInput
 import com.app.shadetube.library.SearchRepository
@@ -23,7 +26,6 @@ import com.app.shadetube.youtube.Match
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +45,7 @@ sealed interface ResultsState {
     data object Idle : ResultsState
     data class Loading(val query: String) : ResultsState
     data class Error(val query: String, val message: String) : ResultsState
-    data class Ready(val query: String, val results: SearchResults, val podcasts: List<DirectoryEntry>) : ResultsState {
+    data class Ready(val query: String, val results: SearchResults, val podcasts: List<DirectoryEntry>, val loading: Boolean = false) : ResultsState {
         val isEmpty: Boolean
             get() = results.tracks.isEmpty() && results.albums.isEmpty() && results.artists.isEmpty() &&
                 results.playlists.isEmpty() && podcasts.isEmpty()
@@ -93,6 +95,14 @@ class SearchViewModel : ViewModel() {
     /** The query to search after the debounce ("" = none). */
     private val pending = MutableStateFlow("")
     private var searchJob: Job? = null
+    private data class Memo(val time: Long, val result: ResultsState.Ready, val complete: Boolean)
+    private val cache = object : LinkedHashMap<String, Memo>(24, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Memo>) = size > 24
+    }
+    private fun key(query: String) = AppGraph.account.profile.value.id + ":" + AppGraph.account.loggedIn + ":" + query.lowercase()
+    private fun cached(query: String) = cache[key(query)]?.takeIf {
+        android.os.SystemClock.elapsedRealtime() - it.time < 300000L
+    }
     private var genreJob: Job? = null
     private var linkJob: Job? = null
 
@@ -116,8 +126,20 @@ class SearchViewModel : ViewModel() {
                 searchJob?.cancel()
                 _state.value = _state.value.copy(results = ResultsState.Idle, tab = SearchResultTab.All)
             }
-            SearchInput.TooShort -> Unit
-            is SearchInput.Query -> pending.value = input.query.trim()
+            SearchInput.TooShort -> {
+                pending.value = ""
+                searchJob?.cancel()
+                _state.value = _state.value.copy(results = ResultsState.Idle)
+            }
+            is SearchInput.Query -> {
+                val q = input.query.trim()
+                if (q != pending.value) {
+                    searchJob?.cancel()
+                    val hit = cached(q)?.result?.copy(query = q)
+                    _state.value = _state.value.copy(results = hit ?: ResultsState.Loading(q))
+                    pending.value = q
+                }
+            }
             is SearchInput.LinkFound -> {
                 pending.value = ""
                 searchJob?.cancel()
@@ -134,7 +156,7 @@ class SearchViewModel : ViewModel() {
                 SearchSubmit.Nothing -> Unit
                 is SearchSubmit.OpenLink -> openLink(s.link)
                 is SearchSubmit.Connect -> _events.send(SearchEvent.Login)
-                is SearchSubmit.Search -> runSearch(s.query, force = true)
+                is SearchSubmit.Search -> if (text == state.value.text.trim()) runSearch(s.query, force = false)
             }
         }
     }
@@ -172,40 +194,61 @@ class SearchViewModel : ViewModel() {
     }
 
     private fun runSearch(query: String, force: Boolean) {
-        val cur = _state.value.results
-        if (!force && (cur is ResultsState.Loading && cur.query == query || cur is ResultsState.Ready && cur.query == query)) return
+        val current = _state.value.results
+        val memo = if (force) null else cached(query)
+        if (!force && (current is ResultsState.Ready && current.query == query && (memo?.complete == true || searchJob?.isActive == true && activeQuery == query) ||
+                current is ResultsState.Loading && current.query == query && searchJob?.isActive == true && activeQuery == query)) return
         searchJob?.cancel()
-        _state.value = _state.value.copy(results = ResultsState.Loading(query))
+        activeQuery = query
+        val scopeKey = key(query)
+        _state.value = _state.value.copy(results = memo?.result?.copy(query = query) ?: ResultsState.Loading(query))
         searchJob = viewModelScope.launch {
-            val podcasts = async {
-                try {
-                    AppGraph.podcasts.search(query)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    emptyList()
+            fun publish(result: ResultsState.Ready, complete: Boolean = false) {
+                coroutineContext.ensureActive()
+                if (query != state.value.text.trim() || scopeKey != key(query)) return
+                _state.value = state.value.copy(results = result)
+                if (!result.isEmpty) cache[scopeKey] = Memo(android.os.SystemClock.elapsedRealtime(), result, complete)
+            }
+            val guest = !AppGraph.account.loggedIn
+            val fast = if (guest) memo?.result?.results?.tracks?.takeIf { it.isNotEmpty() } ?: GuestSongs.fetch(query) else emptyList()
+            var music = memo?.result?.results ?: SearchResults(tracks = fast)
+            var pods = memo?.result?.podcasts.orEmpty()
+            var failed = false
+            fun show(complete: Boolean = false) {
+                val result = ResultsState.Ready(query, music, pods, loading = !complete)
+                if (!result.isEmpty || complete) publish(result, complete)
+            }
+            show()
+            kotlinx.coroutines.coroutineScope {
+                launch {
+                    delay(200)
+                    try { pods = AppGraph.podcasts.search(query); show() }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { /* A podcast outage must not hide music. */ }
+                }
+                if (fast.isNotEmpty()) {
+                    // Avoid spending MusicBrainz's one-request-per-second budget on incomplete queries.
+                    delay(450)
+                    try { music = music.copy(artists = repo.guestArtists(query)); show() }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { failed = true }
+                    try { music = music.copy(albums = repo.guestAlbums(query)); show() }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { failed = true }
+                } else {
+                    try { music = repo.search(query); show() }
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { failed = true }
                 }
             }
-            val r = try {
-                Result.success(repo.search(query))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-            val pods = podcasts.await()
-            _state.value = _state.value.copy(
-                results = r.fold(
-                    { ResultsState.Ready(query, it, pods) },
-                    {
-                        // The catalog failed but podcasts came back: show those.
-                        if (pods.isNotEmpty()) ResultsState.Ready(query, SearchResults(), pods)
-                        else ResultsState.Error(query, it.message ?: it.toString())
-                    },
-                ),
-            )
+            coroutineContext.ensureActive()
+            if (failed && music == SearchResults() && pods.isEmpty()) {
+                if (scopeKey == key(query)) _state.value = state.value.copy(results = ResultsState.Error(query, "Search failed"))
+            } else show(true)
         }
     }
+
+    private var activeQuery = ""
 
     // ---- playback -------------------------------------------------------------------------------------------------
 

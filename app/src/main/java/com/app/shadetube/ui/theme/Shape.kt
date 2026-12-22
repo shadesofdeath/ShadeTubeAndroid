@@ -4,26 +4,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** Covers stay sharp (6), surfaces soften (12 / 20), sheets rise from below (28 top / 0 bottom). tokens.json → radius. */
+/** Desktop artwork and panel corners, pill controls and touch-friendly sheets. */
 val ShadeShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp), // cover
-    small = RoundedCornerShape(10.dp), // chip
-    medium = RoundedCornerShape(12.dp), // card
-    large = RoundedCornerShape(20.dp), // panel
-    extraLarge = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), // bottom sheet
+    extraSmall = RoundedCornerShape(2.dp), // cover
+    small = RoundedCornerShape(50), // chip
+    medium = RoundedCornerShape(2.dp), // card
+    large = RoundedCornerShape(2.dp), // panel
+    extraLarge = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp), // bottom sheet
 )
 
 val PillShape = RoundedCornerShape(50)
 
 object ShadeRadius {
-    val cover = RoundedCornerShape(6.dp)
-    val coverLarge = RoundedCornerShape(8.dp) // Now Playing 348 cover
-    val chip = RoundedCornerShape(10.dp)
-    val card = RoundedCornerShape(12.dp)
-    val miniPlayer = RoundedCornerShape(14.dp)
-    val panel = RoundedCornerShape(20.dp)
-    val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    val dialog = RoundedCornerShape(28.dp)
+    val cover = RoundedCornerShape(2.dp)
+    val coverLarge = RoundedCornerShape(2.dp) // Now Playing 348 cover
+    val chip = RoundedCornerShape(50)
+    val card = RoundedCornerShape(2.dp)
+    val miniPlayer = RoundedCornerShape(6.dp)
+    val panel = RoundedCornerShape(2.dp)
+    val sheet = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+    val dialog = RoundedCornerShape(2.dp)
     val pill = PillShape
 }
 

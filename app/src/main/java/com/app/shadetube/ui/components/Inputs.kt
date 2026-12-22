@@ -46,7 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.app.shadetube.R
-import com.app.shadetube.ui.theme.PillShape
+import com.app.shadetube.ui.theme.ShadeRadius
 import com.app.shadetube.ui.theme.ShadeMotion
 import com.app.shadetube.ui.theme.ShadeTheme
 import kotlinx.coroutines.launch
@@ -84,9 +84,9 @@ fun SearchField(
         modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .clip(PillShape)
+            .clip(ShadeRadius.card)
             .background(x.surface2)
-            .border(1.dp, border, PillShape)
+            .border(1.dp, border, ShadeRadius.card)
             .padding(start = if (onLeadingClick != null) 4.dp else 16.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

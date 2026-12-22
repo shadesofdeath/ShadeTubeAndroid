@@ -26,6 +26,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -238,6 +242,9 @@ class HomeRepository(
      * above it when they land; if the home query fails (hash rotated, 429) the page simply stays library-only.
      * Logged out it loads the open catalog once per collection (collect again to retry after [HomeFeed.Error]).
      */
+    @Volatile private var guestCache: Pair<Long, OpenHomeData>? = null
+    fun invalidateGuest() { guestCache = null }
+
     fun feed(): Flow<HomeFeed> = account.state.map { it == SessionState.LoggedIn }.distinctUntilChanged().flatMapLatest { loggedIn ->
         if (loggedIn) {
             combine(account.library, account.profile, shelfCache.revision) { snap, profile, _ ->
@@ -245,16 +252,26 @@ class HomeRepository(
                 buildSpotify(snap, shelfCache.shelvesFor(profile.id))
             }
         } else {
-            flow {
+            channelFlow {
                 if (account.state.value == SessionState.LoggedOut) shelfCache.reset()
-                emit(HomeFeed.Loading)
-                val d = loadOpenData()
-                if (d.failed) {
-                    emit(HomeFeed.Error(d.firstError))
-                    return@flow
+                val cached = guestCache
+                if (cached != null) send(buildOpen(cached.second)) else {
+                    val local = buildOpen(OpenHomeData())
+                    if (local.sections.any { it !is HomeSection.SmartLists }) send(local) else send(HomeFeed.Loading)
                 }
-                emitAll(library.state.map { buildOpen(d) })
-            }
+                val data = if (cached != null && cached.first != 0L && Time.steadyMs() - cached.first < 300000L) cached.second else {
+                    val loaded = loadOpenData { partial ->
+                        if (cached == null && partial.trendingAlbums.isNotEmpty()) {
+                            guestCache = 0L to partial
+                            send(buildOpen(partial))
+                        }
+                    }
+                    if (loaded.failed && cached != null) cached.second else loaded
+                }
+                if (data.failed) { send(HomeFeed.Error(data.firstError)); return@channelFlow }
+                if (data !== cached?.second && data.failures == 0) guestCache = Time.steadyMs() to data
+                library.state.collect { send(buildOpen(data)) }
+            }.distinctUntilChanged()
         }
     }
 
@@ -307,7 +324,7 @@ class HomeRepository(
      * Logged out: trending albums / artists, fresh releases and "Sana özel" (similar to the two most played
      * MusicBrainz artists). Each request may fail on its own; main-safe.
      */
-    suspend fun loadOpenData(): OpenHomeData = withContext(AppDispatchers.io) {
+    suspend fun loadOpenData(progress: suspend (OpenHomeData) -> Unit = {}): OpenHomeData = withContext(AppDispatchers.io) {
         // Seeds are MusicBrainz artists only: history played while logged in to Spotify carries "spotify:artist:"
         // URIs, which ListenBrainz/MusicBrainz reject (HTTP 400, then a wasted rate-limited tag-overlap fallback).
         val seeds = library.topArtists(4).filter { !CatalogSource.isSpotifyId(it.id) }.take(2)
@@ -328,9 +345,16 @@ class HomeRepository(
         var fresh = emptyList<Album>()
         val forYou = ArrayList<Artist>()
         var forYouSeed = ""
-        attempt { trendingAlbums = open.trendingAlbums("week", 12) }
-        attempt { trendingArtists = open.trendingArtists("week", 12) }
-        attempt { fresh = open.freshReleases(14, 12) }
+        coroutineScope {
+            // Keep independent requests in flight. Only the parent updates failure counters.
+            val artists = async { runCatching { open.trendingArtists("week", 12) } }
+            val releases = async { runCatching { open.freshReleases(14, 12) } }
+            attempt { trendingAlbums = open.trendingAlbums("week", 12) }
+            progress(OpenHomeData(trendingAlbums = trendingAlbums))
+            attempt { trendingArtists = artists.await().getOrThrow() }
+            attempt { fresh = releases.await().getOrThrow() }
+            progress(OpenHomeData(trendingAlbums, trendingArtists, fresh))
+        }
         if (seeds.isNotEmpty()) {
             attempt {
                 val seen = HashSet<String>()

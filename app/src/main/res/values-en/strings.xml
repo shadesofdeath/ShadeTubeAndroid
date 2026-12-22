@@ -433,4 +433,11 @@
     <string name="addon_invalid_url">Enter a public HTTPS add-on URL.</string>
     <string name="addon_remove">Remove add-on</string>
     <string name="addon_playback_policy">Blank tries the add-on at High quality and uses YouTube if it cannot play the track.</string>
+    <string name="search_top_result">TOP RESULT</string>
+    <string name="smart_order_title">Smart order</string>
+    <string name="order_measured">Tracks analysed for tempo, key and energy: %1$d</string>
+    <string name="order_learn">Play songs for 16 seconds to learn tempo and key.</string>
+    <string name="order_hint">Other songs are spaced by artist. Only Up next will change.</string>
+    <string name="order_done">Up next reordered</string>
+    <string name="order_apply">Apply</string>
 </resources>

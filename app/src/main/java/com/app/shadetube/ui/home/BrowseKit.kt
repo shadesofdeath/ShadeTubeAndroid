@@ -257,7 +257,7 @@ fun BrowseTile(
     Column(
         modifier
             .width(size)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(2.dp))
             .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick),
         horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
     ) {
@@ -290,7 +290,7 @@ fun LazyListScope.cardStripSection(
     subtitle: @Composable () -> String? = { null },
     seeAll: (() -> Unit)? = null,
     onLongClick: ((Card) -> Unit)? = null,
-    topSpacing: Dp = 24.dp,
+    topSpacing: Dp = 32.dp,
 ) {
     if (cards.isEmpty()) return
     item(key = "$key-header", contentType = "header") {
@@ -315,7 +315,7 @@ fun CardStrip(
     LazyRow(
         modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         items(cards.size, key = { i -> stripKey(cards[i], i) }) { i ->
             val c = cards[i]
@@ -368,4 +368,3 @@ fun CardListRow(
         trailing?.invoke()
     }
 }
-

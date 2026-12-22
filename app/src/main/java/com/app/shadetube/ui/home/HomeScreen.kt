@@ -302,7 +302,7 @@ private fun HomeHeader(name: String, avatarUrl: String, onProfile: () -> Unit, s
 private fun LazyListScope.homeSections(sections: List<HomeSection>, ui: HomeUi, a: HomeActions) {
     var first = true
     for (s in sections) {
-        val top = if (first) 18.dp else 24.dp
+        val top = if (first) 18.dp else 32.dp
         val shown = when (s) {
             is HomeSection.SpotifyShelf -> if (HomeKeys.isRecentShelf(s.title)) {
                 val key = HomeKeys.shelf(s.title)
@@ -495,11 +495,11 @@ private fun SmartListsRow(lists: List<SmartList>, ready: Boolean, week: WeekStat
         )
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (week != null) item(key = "week") { WeekStatsCard(week, a.onStats) }
             if (lists.isEmpty() && !ready) {
-                items(3) { SkeletonBox(Modifier.size(168.dp, 104.dp), RoundedCornerShape(12.dp)) }
+                items(3) { SkeletonBox(Modifier.size(168.dp, 104.dp), RoundedCornerShape(2.dp)) }
             } else {
                 items(lists, key = { it.id }) { l ->
                     MadeForYouCard(smartListOverline(l), smartListTitle(l), smartListTint(l), { a.onOpenSmart(l) })
@@ -517,7 +517,7 @@ private fun SmartListsRow(lists: List<SmartList>, ready: Boolean, week: WeekStat
 private fun WeekStatsCard(week: WeekStats, onClick: () -> Unit) {
     val x = ShadeTheme.extras
     val accent = ShadeTheme.accent.accent
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(2.dp)
     val totalMin = week.listenedMs / 60_000
     val h = totalMin / 60
     val m = totalMin % 60
@@ -570,7 +570,7 @@ private fun FreshStrip(fresh: List<FreshRelease>, onOpen: (Card) -> Unit) {
     val fmt = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         items(fresh.size, key = { fresh[it].album.id.ifEmpty { "f$it" } }) { i ->
             val f = fresh[i]
@@ -672,7 +672,7 @@ fun HomeSectionContent(
                     GridCells.Fixed(columns),
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottom),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     if (smartLists != null) {

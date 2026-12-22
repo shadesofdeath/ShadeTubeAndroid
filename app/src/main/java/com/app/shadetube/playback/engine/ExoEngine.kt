@@ -218,6 +218,9 @@ class ExoEngine(
 
     /** Registers the loudness gain of a load; a ReplayGain source reads its tag on a worker first (0 dB meanwhile). */
     private fun registerGain(s: EngineSource, file: File?) {
+        if (!s.live && !s.track.isPodcastEpisode && s.track.id.isNotBlank()) {
+            dsp.samplers[s.tag] = SongSampler(s.track.id)
+        }
         if (!s.replayGain) {
             dsp.gains[s.tag] = s.gainDb
             return
@@ -235,6 +238,7 @@ class ExoEngine(
 
     private fun forgetGainsExcept(vararg keep: Long) {
         dsp.gains.keys.removeAll { it !in keep }
+        dsp.samplers.keys.removeAll { it !in keep }
     }
 
     // ---- Engine ----------------------------------------------------------------------------------------------------------
@@ -299,6 +303,7 @@ class ExoEngine(
             PreloadMode.OtherDeck -> if (fading !== other) other.clear()
             PreloadMode.None -> Unit
         }
+        preloaded?.let { p -> if (p.tag != curTag) dsp.samplers.remove(p.tag) }
         preloaded?.let { p -> if (p.tag != curTag) dsp.gains.remove(p.tag) }
         preloaded = null
         preloadMode = PreloadMode.None
@@ -358,6 +363,7 @@ class ExoEngine(
         curSource = null
         lastReported = null
         dsp.gains.clear()
+        dsp.samplers.clear()
         releaseFocusSoon()
     }
 
@@ -503,6 +509,7 @@ class ExoEngine(
         fadeStartMs = System.currentTimeMillis()
         fadeLengthMs = lengthMs.coerceAtLeast(1)
         fadeInLevel = 1f
+        dsp.samplers.remove(curTag)
         curTag = next.tag
         curSource = next
         preloaded = null
@@ -557,6 +564,7 @@ class ExoEngine(
         val outgoing = active
         active = other
         other = outgoing
+        dsp.samplers.remove(curTag)
         curTag = next.tag
         curSource = next
         preloaded = null
@@ -672,6 +680,7 @@ class ExoEngine(
             preloadMode = PreloadMode.None
             lastReported = null
             dsp.gains.remove(finished)
+            dsp.samplers.remove(finished)
             if (next != null && next.tag == newTag) deck.exo.playbackParameters = PlaybackParameters(next.speed, 1f)
             // Drop the finished item from the playlist (posted: not from inside ExoPlayer's callback).
             handler.post {

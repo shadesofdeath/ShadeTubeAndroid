@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -23,6 +25,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import com.app.shadetube.playback.SmartOrder
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -129,6 +136,35 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
     val upcomingItems = remember(snap) { snap.order.drop(first) }
     if (reorder.draggingKey == null) reorder.order = upcomingItems
     val shown = reorder.order
+    val scope = rememberCoroutineScope()
+    var preview by remember(snap) { mutableStateOf<SmartOrder.Plan?>(null) }
+    preview?.let { plan ->
+        val summary = if (plan.measured > 0) res.getString(R.string.order_measured, plan.measured)
+            else res.getString(R.string.order_learn)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { preview = null },
+            title = { Text(res.getString(R.string.smart_order_title)) },
+            text = {
+                Text(summary + " " + res.getString(R.string.order_hint) + "\n\n" +
+                    plan.order.take(6).mapIndexed { i, slot ->
+                        val track = snap.items[slot]
+                        "${i + 1}   ${track.name} · ${track.artists.firstOrNull()?.name.orEmpty()}"
+                    }.joinToString("\n"), Modifier.verticalScroll(rememberScrollState()))
+            },
+            confirmButton = {
+                ShadeTextButton(res.getString(R.string.order_apply), {
+                    preview = null
+                    if (player.applyOrder(snap, plan.order)) {
+                        val updated = player.queue.value
+                        nav.message(res.getString(R.string.order_done), res.getString(R.string.action_undo)) {
+                            player.applyOrder(updated, upcomingItems)
+                        }
+                    }
+                }, color = x.text1)
+            },
+            dismissButton = { ShadeTextButton(res.getString(android.R.string.cancel), { preview = null }, color = x.text2) },
+        )
+    }
     val current = snap.current
     val recent = remember(snap) { if (pos > 0) snap.order.take(pos).withIndex().reversed() else emptyList() }
 
@@ -168,6 +204,15 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
                 if (snap.items.isNotEmpty()) {
                     ShadeTextButton(stringResource(R.string.queue_export), { nav.showExport(ExportRequest.Queue) }, color = x.text2)
                 }
+            }
+        }
+        if (upcomingItems.size > 1) {
+            item("smart_order") {
+                ShadeTextButton(res.getString(R.string.smart_order_title), {
+                    scope.launch {
+                        preview = withContext(Dispatchers.Default) { SmartOrder.plan(snap, SmartOrder.snapshot()) }
+                    }
+                }, color = x.text1)
             }
         }
         if (shown.isEmpty()) {

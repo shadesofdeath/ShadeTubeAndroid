@@ -433,4 +433,11 @@
     <string name="addon_invalid_url">Herkese açık bir HTTPS eklenti adresi girin.</string>
     <string name="addon_remove">Eklentiyi kaldır</string>
     <string name="addon_playback_policy">Blank, Yüksek kalitede eklentiyi dener. Parça çalınamazsa YouTube kullanılır.</string>
+    <string name="search_top_result">EN İYİ SONUÇ</string>
+    <string name="smart_order_title">Akıllı sıralama</string>
+    <string name="order_measured">Tempo, ton ve enerji analizi yapılan parça sayısı: %1$d</string>
+    <string name="order_learn">Tempo ve tonu öğrenmek için parçaları 16 saniye çal.</string>
+    <string name="order_hint">Diğer parçalar sanatçıya göre dağıtılır. Yalnızca sıradaki parçalar değişir.</string>
+    <string name="order_done">Sıradaki parçalar düzenlendi</string>
+    <string name="order_apply">Uygula</string>
 </resources>

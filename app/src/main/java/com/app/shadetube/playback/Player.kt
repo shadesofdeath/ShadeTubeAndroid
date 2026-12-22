@@ -609,6 +609,17 @@ class Player(
         notifyChanged()
     }
 
+    /** Reject stale previews and preserve the playing item, history and duplicate queue entries. */
+    internal fun applyOrder(before: QueueSnapshot, upcoming: List<Int>): Boolean {
+        if (queue.value != before) return false
+        val first = q.pos + 1
+        if (q.order.drop(first).sorted() != upcoming.sorted()) return false
+        dropPrepared()
+        upcoming.forEachIndexed { i, slot -> q.order[first + i] = slot }
+        notifyChanged()
+        return true
+    }
+
     fun move(from: Int, to: Int) {
         if (!q.move(from, to)) return
         dropPrepared()

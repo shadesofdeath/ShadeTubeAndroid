@@ -111,6 +111,7 @@ object HomeFeedHub {
     }
 
     fun reload() {
+        AppGraph.home.invalidateGuest()
         trigger.value = trigger.value + 1
     }
 }

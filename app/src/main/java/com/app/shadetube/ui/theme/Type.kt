@@ -73,15 +73,15 @@ val ShadeTypography = Typography(
     headlineLarge = style(bricolage(28f), 28f, 700, 32f, -0.6f),
     headlineMedium = style(bricolage(24f), 24f, 700, 28f, -0.5f),
     headlineSmall = style(bricolage(20f), 20f, 700, 24f, -0.3f),
-    titleLarge = style(InstrumentSans, 17f, 600, 24f),
-    titleMedium = style(InstrumentSans, 15f, 600, 20f),
-    titleSmall = style(InstrumentSans, 14f, 600, 20f),
-    bodyLarge = style(InstrumentSans, 16f, 400, 24f),
-    bodyMedium = style(InstrumentSans, 14f, 400, 20f),
-    bodySmall = style(InstrumentSans, 12f, 400, 16f),
-    labelLarge = style(InstrumentSans, 14f, 600, 20f),
-    labelMedium = style(InstrumentSans, 12f, 600, 16f, 0.1f),
-    labelSmall = style(InstrumentSans, 11f, 600, 16f, 0.2f),
+    titleLarge = style(bricolage(17f), 18f, 700, 24f, -0.36f),
+    titleMedium = style(bricolage(15f), 15f, 600, 20f),
+    titleSmall = style(bricolage(14f), 14f, 600, 20f),
+    bodyLarge = style(bricolage(16f), 16f, 400, 24f),
+    bodyMedium = style(bricolage(14f), 14f, 400, 20f),
+    bodySmall = style(bricolage(12f), 12f, 400, 16f),
+    labelLarge = style(bricolage(14f), 14f, 600, 20f),
+    labelMedium = style(bricolage(12f), 12f, 600, 16f, 0.1f),
+    labelSmall = style(bricolage(11f), 11f, 600, 16f, 0.2f),
 )
 
 /** Technical text: durations, bitrate, counters (JetBrains Mono, tabular figures). `MaterialTheme` has no slot for it. */
@@ -100,13 +100,13 @@ object ShadeMono {
 /** Off-scale sizes the hi-fi screens use (REDLINES). Prefer the Material scale; these exist so screens stay exact. */
 object ShadeTextStyles {
     /** Cover tile title 12.5/600 (COMPONENTS: Kapak karosu). */
-    val tileTitle = style(InstrumentSans, 12.5f, 600, 16f)
+    val tileTitle = style(bricolage(12.5f), 13f, 600, 17f)
 
     /** Cover tile subtitle 11.5 text3. */
-    val tileSubtitle = style(InstrumentSans, 11.5f, 400, 15f)
+    val tileSubtitle = style(bricolage(11.5f), 12f, 400, 16f)
 
     /** Recent tile title 13/600. */
-    val recentTitle = style(InstrumentSans, 13f, 600, 17f)
+    val recentTitle = style(bricolage(13f), 13f, 600, 17f)
 
     /** "Made for you" card title 17/700 Bricolage, 2 lines. */
     val cardTitle = style(bricolage(17f), 17f, 700, 20f, -0.3f)
@@ -118,7 +118,7 @@ object ShadeTextStyles {
     val heroTitle = style(bricolage(26f), 26f, 700, 30f, -0.5f)
 
     /** Segment label 13 (selected 600). */
-    val segment = style(InstrumentSans, 13f, 500, 18f)
+    val segment = style(bricolage(13f), 13f, 500, 18f)
 
     /** Suggested badge: overline 9.5 mono. */
     val badge = style(JetBrainsMono, 9.5f, 600, 12f, 1f)

@@ -25,6 +25,7 @@ import kotlin.math.pow
  * the C++ engine's setEqualizer) and the loudness gain of each load (by engine tag).
  */
 class DspControl {
+    internal val samplers = ConcurrentHashMap<Long, SongSampler>()
     class EqSnapshot(val version: Long, val settings: EqSettings)
 
     val eq = AtomicReference(EqSnapshot(0, EqSettings()))
@@ -174,6 +175,7 @@ class ShadeAudioProcessor(private val control: DspControl) : BaseAudioProcessor(
             val sb = inOrder.asShortBuffer()
             for (i in 0 until samples) p[i] = sb.get(i) / 32768f
         }
+        control.samplers[activeTag]?.accept(p, frames, ch, rate)
         inputBuffer.position(inputBuffer.position() + frames * bytesPerSample * ch)
 
         // Leading silence of a crossfade's incoming track: dropped (counted as skipped output).

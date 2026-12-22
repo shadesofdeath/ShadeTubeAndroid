@@ -2,46 +2,46 @@ package com.app.shadetube.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Neutral dark palette (tokens.json → color.dark). The UI is a neutral stage; the only hue is the accent. */
+/** Desktop dark tokens with brighter tertiary labels at phone sizes. */
 object ShadeDark {
-    val surface0 = Color(0xFF0B0C10)
-    val surface1 = Color(0xFF12141A)
-    val surface2 = Color(0xFF1A1D25)
-    val surface3 = Color(0xFF232732)
-    val outline = Color(0xFF2B303C)
-    val outlineVariant = Color(0xFF1F232D)
-    val text1 = Color(0xFFF3F1EA)
-    val text2 = Color(0xFFA6AAB6)
-    val text3 = Color(0xFF6E7382)
+    val surface0 = Color(0xFF0F0D0B)
+    val surface1 = Color(0xFF161311)
+    val surface2 = Color(0xFF211D19)
+    val surface3 = Color(0xFF2A251F)
+    val outline = Color(0xFF39332D)
+    val outlineVariant = Color(0xFF26221E)
+    val text1 = Color(0xFFF3EDE4)
+    val text2 = Color(0xFFA69E93)
+    val text3 = Color(0xFF938A80)
     val scrim = Color(0xB3000000)
     val error = Color(0xFFFF6B6B)
     val onError = Color(0xFF1A0B0B)
     val warning = Color(0xFFF0B35A)
     val success = Color(0xFF6FCF97)
-    val accentFallback = Color(0xFFD8D6CF)
+    val accentFallback = Color(0xFFDDFF47)
 }
 
-/** Neutral light palette (tokens.json → color.light). */
+/** Desktop light tokens with stronger small-text contrast. */
 object ShadeLight {
-    val surface0 = Color(0xFFF7F6F1)
+    val surface0 = Color(0xFFF4EFE6)
     val surface1 = Color(0xFFFFFFFF)
-    val surface2 = Color(0xFFEEEDE7)
-    val surface3 = Color(0xFFE3E1DA)
-    val outline = Color(0xFFD3D1C9)
-    val outlineVariant = Color(0xFFE6E4DD)
-    val text1 = Color(0xFF15171D)
-    val text2 = Color(0xFF5B606D)
-    val text3 = Color(0xFF8A8F9C)
+    val surface2 = Color(0xFFFBF8F2)
+    val surface3 = Color(0xFFEAE4D9)
+    val outline = Color(0xFFC8C1B8)
+    val outlineVariant = Color(0xFFE0DAD2)
+    val text1 = Color(0xFF14110E)
+    val text2 = Color(0xFF5E574F)
+    val text3 = Color(0xFF736C63)
     val scrim = Color(0x66000000)
     val error = Color(0xFFB3261E)
     val onError = Color(0xFFFFFFFF)
     val warning = Color(0xFF8A5A00)
     val success = Color(0xFF2E7D4F)
-    val accentFallback = Color(0xFF4A4F5C)
+    val accentFallback = Color(0xFFAED600)
 }
 
 /** Text on an accent fill: ink when the accent is light (OKLCH L > 0.60), else white (tokens: onAccentDark / Light). */
-val OnAccentInk = Color(0xFF0E0F13)
+val OnAccentInk = Color(0xFF0F0D0B)
 val OnAccentWhite = Color(0xFFFFFFFF)
 
 /** Brand amber of the crescent mark (logo, launcher icon, splash) and the default Fixed accent preset. */

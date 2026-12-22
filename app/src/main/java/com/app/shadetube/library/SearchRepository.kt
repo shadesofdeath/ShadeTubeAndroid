@@ -243,6 +243,10 @@ class SearchRepository(
     suspend fun remember(query: String) = recent.record(query)
 
     /** Spotify when logged in (captured now), else MusicBrainz. Throws on failure (error panel + retry). */
+    /** The fast song lane already supplies recordings. Avoid a third, rate-limited recording query. */
+    suspend fun guestArtists(query: String) = source.openCatalog.searchArtists(query, RESULT_LIMIT)
+    suspend fun guestAlbums(query: String) = source.openCatalog.searchAlbums(query, RESULT_LIMIT)
+
     suspend fun search(query: String): SearchResults = source.search(source.activeApi(), query, RESULT_LIMIT)
 
     /** A genre tile: MusicBrainz artists and albums with that tag (the open catalog, logged in or not). */
@@ -255,7 +259,7 @@ class SearchRepository(
 
     companion object {
         /** Search 450 ms after the last keystroke (MusicBrainz allows 1 request/second). */
-        const val DEBOUNCE_MS = 450L
+        const val DEBOUNCE_MS = 260L
         const val RESULT_LIMIT = 12
 
         /** Songs on the "Tümü" tab. */

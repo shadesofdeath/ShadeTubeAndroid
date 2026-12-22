@@ -129,7 +129,7 @@ fun TrackRow(
             Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                 Artwork(artworkUrl, kind = artworkKind, size = 44.dp, alpha = if (enabled) 1f else DISABLED_ALPHA)
                 if (isCurrent) {
-                    Box(Modifier.matchParentSize().clip(RoundedCornerShape(6.dp)).background(x.scrim.copy(alpha = 0.5f)))
+                    Box(Modifier.matchParentSize().clip(RoundedCornerShape(2.dp)).background(x.scrim.copy(alpha = 0.5f)))
                     NowPlayingBars(isPlaying)
                 }
             }
