@@ -108,6 +108,43 @@ ShadeTube has no server of its own and collects no data. The app talks directly 
 - **GitHub** — update checks and downloads
 - Only if you turn them on: **Piped / Invidious** instances, **Last.fm**, **ListenBrainz**
 
+## GitHub Actions
+
+[Checks](.github/workflows/checks.yml) runs debug unit tests on pull requests, pushes to
+`main` and manual runs. Download the HTML report from the run's `unit-tests` artifact.
+[Release](.github/workflows/release.yml) runs on version tag pushes and calls Checks
+before building, signing and publishing the APK.
+
+### One-time signing setup
+
+In GitHub, create a `release` environment under **Settings → Environments**. Restrict it
+to trusted release tags and configure required reviewers where available. Add these
+environment secrets using the same signing key as previous releases.
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | Base64-encoded release keystore |
+| `KEYSTORE_PASSWORD` | Keystore password |
+| `KEY_ALIAS` | Signing key alias |
+| `KEY_PASSWORD` | Signing key password |
+
+To copy the encoded keystore in PowerShell, adjust the file path and run
+`[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\keys\shadetube-release.jks')) | Set-Clipboard`.
+Paste it into the secret and clear the clipboard. Keep the keystore and passwords out of Git.
+
+### Publish a release
+
+1. Increase `versionCode` and set `versionName` in `app/build.gradle.kts`. Commit and push the changes.
+2. Tag that commit with the exact numeric version, without a leading `v`. For example,
+   for `versionName = "0.7.1"`, run `git tag 0.7.1` followed by `git push origin 0.7.1`.
+3. Approve the release environment if prompted. After tests pass and the APK version
+   matches the tag, the workflow signs and verifies the APK, then publishes
+   `ShadeTube-0.7.1-android.apk` and its SHA-256 checksum to GitHub Releases.
+
+The workflow publishes to the repository receiving the tag. The app currently checks
+`shadesofdeath/ShadeTubeAndroid` for updates in `Releases.kt`, so releases from a fork
+will not appear in the updater unless its source is changed.
+
 ## Build from source
 
 Open the project folder in a current Android Studio (it bundles the JDK). From the command line:
