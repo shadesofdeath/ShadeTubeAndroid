@@ -1,0 +1,22 @@
+# Changelog
+
+## Unreleased
+
+### Developer tools
+
+- Added [PowerShell commands](dev.ps1) for downloading dependencies, building APKs,
+  running tests and deploying to connected Android devices.
+- Added [automated unit tests](.github/workflows/checks.yml) for pull requests and
+  pushes to `main`.
+- Added a [release workflow](.github/workflows/release.yml) that tests tagged builds,
+  checks the APK version, signs the APK and publishes it with a SHA-256 checksum.
+
+## [v0.7.0.1](https://github.com/feguino/ShadeTubeAndroid/tree/v0.7.0.1)
+
+### Added
+
+- You can choose where ShadeTube saves downloads in Settings.
+
+### Changed
+
+- Updated the Android Gradle Plugin to 9.5.3 and Gradle to 9.6.
