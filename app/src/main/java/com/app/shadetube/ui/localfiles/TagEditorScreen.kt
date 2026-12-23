@@ -1,5 +1,6 @@
 package com.app.shadetube.ui.localfiles
 
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -128,8 +129,10 @@ fun TagEditorScreen(contentPadding: PaddingValues, trackId: String) {
         item(key = "cover") {
             val folderImage = song.entry.cover.takeIf { it.isNotEmpty() && !song.entry.embeddedCover }
             CoverRow(
-                vm, folderImage,
+                vm.picture, folderImage, if (folderImage != null) R.string.tags_cover_folder else R.string.tags_cover_none,
+                enabled = vm.editable, canRemove = vm.picture != null,
                 onPick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onRemove = vm::removeCover,
             )
         }
         item(key = "find") {
@@ -174,28 +177,26 @@ fun TagEditorScreen(contentPadding: PaddingValues, trackId: String) {
     }
 }
 
+/** The cover (or what stands in for it) with its buttons. [note] says what is shown when there is no [picture]. */
 @Composable
-private fun CoverRow(vm: TagEditorViewModel, folderImage: String?, onPick: () -> Unit) {
+internal fun CoverRow(
+    picture: Bitmap?, otherImage: String?, @StringRes note: Int, enabled: Boolean, canRemove: Boolean,
+    onPick: () -> Unit, onRemove: () -> Unit,
+) {
     val x = ShadeTheme.extras
-    val shown = vm.picture
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val label = stringResource(R.string.tags_cover)
-        if (shown != null) {
-            val image = remember(shown) { shown.asImageBitmap() }
+        if (picture != null) {
+            val image = remember(picture) { picture.asImageBitmap() }
             Image(image, label, Modifier.size(128.dp).clip(ShadeRadius.cover), contentScale = ContentScale.Crop)
         } else {
-            Artwork(folderImage?.let(LocalFormats::fileUrl), size = 128.dp, contentDescription = label)
+            Artwork(otherImage?.let(LocalFormats::fileUrl), size = 128.dp, contentDescription = label)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (shown == null) Text(
-                stringResource(if (folderImage != null) R.string.tags_cover_folder else R.string.tags_cover_none),
-                style = MaterialTheme.typography.bodySmall, color = x.text2,
-            )
-            SecondaryButton(stringResource(R.string.tags_cover_pick), onPick, enabled = vm.editable, horizontalPadding = 16)
-            if (shown != null) ShadeTextButton(
-                stringResource(R.string.tags_cover_remove), vm::removeCover, enabled = vm.editable, destructive = true,
-            )
+            if (picture == null) Text(stringResource(note), style = MaterialTheme.typography.bodySmall, color = x.text2)
+            SecondaryButton(stringResource(R.string.tags_cover_pick), onPick, enabled = enabled, horizontalPadding = 16)
+            if (canRemove) ShadeTextButton(stringResource(R.string.tags_cover_remove), onRemove, enabled = enabled, destructive = true)
         }
     }
 }
@@ -207,20 +208,33 @@ private fun Field(
     get: (TagDraft) -> String,
     modifier: Modifier = Modifier,
     note: String? = null,
-    /** Numbers only, at most this many digits; 0 = text. */
     digits: Int = 0,
     set: (TagDraft, String) -> TagDraft,
+) = TagTextField(label, get(vm.draft), { vm.draft = set(vm.draft, it) }, get(vm.guess), vm.editable, modifier, note, digits, narrow = digits > 0)
+
+@Composable
+internal fun TagTextField(
+    @StringRes label: Int,
+    value: String,
+    onChange: (String) -> Unit,
+    hint: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    note: String? = null,
+    /** Numbers only, at most this many digits; 0 = text. */
+    digits: Int = 0,
+    /** One of several fields in a row. */
+    narrow: Boolean = false,
 ) {
     val x = ShadeTheme.extras
     val name = stringResource(label)
-    val narrow = digits > 0 && LocalDensity.current.fontScale <= 1.3f
-    Column(modifier.fillMaxWidth().padding(horizontal = if (narrow) 6.dp else 20.dp, vertical = 8.dp)) {
+    val tight = narrow && LocalDensity.current.fontScale <= 1.3f
+    Column(modifier.fillMaxWidth().padding(horizontal = if (tight) 6.dp else 20.dp, vertical = 8.dp)) {
         Text(name, style = MaterialTheme.typography.labelMedium, color = x.text2, maxLines = 2)
         Spacer(Modifier.height(6.dp))
         ShadeTextField(
-            get(vm.draft),
-            { v -> vm.draft = set(vm.draft, if (digits > 0) v.filter { it in '0'..'9' }.take(digits) else v) },
-            hint = get(vm.guess), label = name, enabled = vm.editable, clearable = !narrow,
+            value, { v -> onChange(if (digits > 0) v.filter { it in '0'..'9' }.take(digits) else v) },
+            hint = hint, label = name, enabled = enabled, clearable = !tight,
             keyboardType = if (digits > 0) KeyboardType.Number else KeyboardType.Text,
         )
         if (note != null) Text(note, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = x.text3)
@@ -228,7 +242,7 @@ private fun Field(
 }
 
 @StringRes
-private fun messageOf(r: SaveResult): Int = when (r) {
+internal fun messageOf(r: SaveResult): Int = when (r) {
     is SaveResult.Saved -> R.string.tags_saved
     SaveResult.Unchanged -> R.string.tags_unchanged
     SaveResult.ChangedMeanwhile -> R.string.tags_changed_meanwhile

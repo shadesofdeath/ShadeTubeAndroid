@@ -18,6 +18,7 @@ import com.app.shadetube.ui.downloads.DownloadsScreen
 import com.app.shadetube.ui.home.HomeScreen
 import com.app.shadetube.ui.home.HomeSectionScreen
 import com.app.shadetube.ui.library.LibraryScreen
+import com.app.shadetube.ui.localfiles.BatchTagScreen
 import com.app.shadetube.ui.localfiles.LocalFilesScreen
 import com.app.shadetube.ui.localfiles.TagEditorScreen
 import com.app.shadetube.ui.nav.Screen
@@ -73,6 +74,7 @@ private fun ScreenBody(screen: Screen, contentPadding: PaddingValues, onWelcomeD
         Screen.Downloads -> DownloadsScreen(contentPadding)
         Screen.LocalFiles -> LocalFilesScreen(contentPadding)
         is Screen.TagEditor -> TagEditorScreen(contentPadding, screen.trackId)
+        is Screen.TagBatch -> BatchTagScreen(contentPadding, screen.trackIds)
         Screen.Welcome -> WelcomeScreen(contentPadding, onWelcomeDone)
         is Screen.Import -> ImportScreen(contentPadding, screen.pendingFromIntent, screen.youtubeUrl)
     }

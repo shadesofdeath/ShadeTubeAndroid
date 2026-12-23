@@ -16,6 +16,7 @@ import com.app.shadetube.localfiles.LocalTags
 import com.app.shadetube.localfiles.OpenedFiles
 import com.app.shadetube.localfiles.TagReader
 import com.app.shadetube.playback.Player
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
 
 /** A local file as the tag editor shows it. */
@@ -39,6 +41,19 @@ class EditableSong(
     /** Why it can't be edited; null = it can. */
     val problem: SaveResult?,
 )
+
+/** One of many songs being edited: [tags] come without the picture, [coverHash] tells whether pictures are the same. */
+class LightSong(
+    val trackId: String,
+    val entry: LocalEntry,
+    val tags: LocalTags,
+    val coverHash: Int?,
+    val key: String,
+    val problem: SaveResult?,
+)
+
+/** [target] null = the user didn't allow it. */
+class SaveJob(val song: LightSong, val target: EditableFile?, val edit: TagEdit)
 
 /** Reads and saves the tags of local files, and brings the rest of the app up to date afterwards. */
 class LocalTagEdits(
@@ -82,29 +97,70 @@ class LocalTagEdits(
         }
     }
 
+    /** [load] for many songs: without the pictures, which would fill the memory. */
+    suspend fun loadLight(trackId: String): LightSong? {
+        val s = load(trackId) ?: return null
+        return LightSong(trackId, s.entry, s.tags.copy(picture = null), s.tags.picture?.contentHashCode(), s.key, s.problem)
+    }
+
     /**
      * Writes [edit] to [target], the file of [trackId]. Runs on when the caller goes away. If the song is playing, it
      * pauses for the moment of the write.
      */
     suspend fun save(trackId: String, target: EditableFile, edit: TagEdit, seen: LocalTags): SaveResult = scope.async {
-        mutex.withLock {
-            withContext(AppDispatchers.main) { player().holdFile(trackId) }
-            val result = try {
-                withContext(AppDispatchers.io) { writer.save(target, edit, seen).also { _pending.value = writer.pendingKeys() } }
-            } finally {
-                withContext(AppDispatchers.main) { player().resumeFile() }
+        val result = write(trackId, target, edit, seen)
+        if (result is SaveResult.Saved) refresh(listOf(trackId))
+        result
+    }.await()
+
+    /**
+     * [save] for many songs, one after the other. [onEach] reports on the main thread; [stop] is asked before each song.
+     * The library and the playlists follow at the end, in one go.
+     */
+    suspend fun saveAll(jobs: List<SaveJob>, stop: () -> Boolean, onEach: (SaveJob, SaveResult) -> Unit) = scope.async {
+        val saved = ArrayList<String>()
+        try {
+            for (j in jobs) {
+                if (stop()) break
+                val now = load(j.song.trackId)
+                val result = when {
+                    j.target == null -> SaveResult.NotWritable
+                    now == null -> SaveResult.NotReadable
+                    now.tags.copy(picture = null) != j.song.tags -> SaveResult.ChangedMeanwhile
+                    else -> write(j.song.trackId, j.target, j.edit, now.tags)
+                }
+                if (result is SaveResult.Saved) saved += j.song.trackId
+                withContext(AppDispatchers.main) { onEach(j, result) }
             }
-            if (result is SaveResult.Saved) runCatching { refresh(trackId) }.onFailure { Log.w("tags", "refresh failed: ${it.message}", it) }
-            result
+        } finally {
+            if (saved.isNotEmpty()) refresh(saved)
         }
     }.await()
 
-    private suspend fun refresh(trackId: String) = withContext(AppDispatchers.io) {
-        val old = library.entryFor(trackId)
-        val oldOpened = opened.entryFor(trackId)
-        val any = old ?: oldOpened ?: return@withContext
-        // Other apps read the device's library: let it look at the file first, its date and size are what a scan compares.
-        if (any.path.startsWith("/")) scanMedia(any.path)
+    private suspend fun write(trackId: String, target: EditableFile, edit: TagEdit, seen: LocalTags): SaveResult = mutex.withLock {
+        withContext(AppDispatchers.main) { player().holdFile(trackId) }
+        try {
+            withContext(AppDispatchers.io) { writer.save(target, edit, seen).also { _pending.value = writer.pendingKeys() } }
+        } finally {
+            withContext(AppDispatchers.main) { player().resumeFile() }
+        }
+    }
+
+    private suspend fun refresh(ids: List<String>) {
+        try {
+            refreshCopies(ids)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("tags", "refresh failed: ${e.message}", e)
+        }
+    }
+
+    private suspend fun refreshCopies(ids: List<String>) = withContext(AppDispatchers.io) {
+        val inLibrary = ids.mapNotNull { library.entryFor(it) }
+        val inOpened = ids.mapNotNull { opened.entryFor(it) }
+        // Other apps read the device's library: let it look at the files first, their dates and sizes are what a scan compares.
+        scanMedia((inLibrary + inOpened).map { it.path }.filter { it.startsWith("/") }.distinct())
         val stat = ContentOpenedFileSource(context)
         fun again(e: LocalEntry, covers: File? = null): LocalEntry? {
             // Without the device library's values: they may still be the old ones.
@@ -114,19 +170,26 @@ class LocalTagEdits(
             val folderArt = if (!new.embeddedCover && !e.embeddedCover) e.cover else new.cover
             return new.copy(cover = folderArt, addedAt = if (e.addedAt > 0) e.addedAt else e.mtime)
         }
-        val inLibrary = old?.let { again(it) }?.also { library.updateEntry(it) }
-        val inOpened = oldOpened?.let { again(it, opened.coverDir) }?.also { opened.remember(listOf(it)) }
-        val track = (inLibrary ?: inOpened)?.let(LocalFormats::toTrack) ?: return@withContext
-        userLibrary.refreshTracks(listOf(track))
-        withContext(AppDispatchers.main) { player().refreshTracks(listOf(track)) }
-        // The cover was taken out: a scan finds the folder's image.
-        if (old != null && old.embeddedCover && inLibrary?.cover.isNullOrEmpty()) library.requestRescan()
+        val newOpened = inOpened.mapNotNull { again(it, opened.coverDir) }
+        val newLibrary = inLibrary.mapNotNull { again(it) }
+        if (newLibrary.isNotEmpty()) library.updateEntries(newLibrary)
+        if (newOpened.isNotEmpty()) opened.remember(newOpened)
+        val tracks = (newOpened + newLibrary).map(LocalFormats::toTrack).associateBy { it.id }.values.toList()
+        userLibrary.refreshTracks(tracks)
+        withContext(AppDispatchers.main) { player().refreshTracks(tracks) }
+        // Covers were taken out: a scan finds the folder's image.
+        val hadCover = inLibrary.filter { it.embeddedCover }.map { it.path }.toSet()
+        if (newLibrary.any { it.cover.isEmpty() && it.path in hadCover }) library.requestRescan()
     }
 
-    private suspend fun scanMedia(path: String) {
-        withTimeoutOrNull(5000) {
+    private suspend fun scanMedia(paths: List<String>) {
+        if (paths.isEmpty()) return
+        withTimeoutOrNull(5000L + 100L * paths.size) {
             suspendCancellableCoroutine { c ->
-                MediaScannerConnection.scanFile(context, arrayOf(path), null) { _, _ -> if (c.isActive) c.resume(Unit) }
+                val left = AtomicInteger(paths.size)
+                MediaScannerConnection.scanFile(context, paths.toTypedArray(), null) { _, _ ->
+                    if (left.decrementAndGet() == 0 && c.isActive) c.resume(Unit)
+                }
             }
         }
     }

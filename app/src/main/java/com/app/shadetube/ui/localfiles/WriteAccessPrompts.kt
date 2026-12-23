@@ -36,17 +36,23 @@ class WriteAccessFlow {
         private set
     private var answer: CompletableDeferred<Boolean>? = null
 
-    /** null = not allowed. Suspends while the user is asked, each question at most once. */
-    suspend fun obtain(key: String): EditableFile? {
-        val asked = HashSet<Class<*>>()
+    /** null = not allowed. Suspends while the user is asked. */
+    suspend fun obtain(key: String): EditableFile? = obtainAll(listOf(key))[key]
+
+    /** The files of [keys] that may be changed, after asking for the others: each question once, a refusal is final. */
+    suspend fun obtainAll(keys: Collection<String>): Map<String, EditableFile> {
+        val ready = LinkedHashMap<String, EditableFile>()
+        val asked = HashSet<String>()
         while (true) {
-            val access = withContext(AppDispatchers.io) { LocalWriteAccess.check(AppGraph.context, key) }
-            if (access is WriteAccess.Ready) return access.file
-            if (access == WriteAccess.Denied || !asked.add(access.javaClass)) return null
+            val left = keys.filter { it !in ready }
+            val check = withContext(AppDispatchers.io) { LocalWriteAccess.check(AppGraph.context, left, asked) }
+            ready += check.ready
+            val question = check.question ?: return ready
+            asked += question.id
             val reply = CompletableDeferred<Boolean>()
             answer = reply
-            if (access is WriteAccess.AskFolder) folder = access else asks.send(access)
-            if (!reply.await()) return null
+            if (question is WriteAccess.AskFolder) folder = question else asks.send(question)
+            reply.await()
         }
     }
 
@@ -82,7 +88,7 @@ fun WriteAccessPrompts(flow: WriteAccessFlow) {
             when (it) {
                 is WriteAccess.AskSystem -> system.launch(IntentSenderRequest.Builder(it.request).build())
                 WriteAccess.AskPermission -> permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                else -> flow.answer(false)
+                is WriteAccess.AskFolder -> Unit // a dialog, below
             }
         }
     }

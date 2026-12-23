@@ -18,6 +18,8 @@
 - **Find automatically** in the tag editor looks the song up in MusicBrainz and shows each change, and the cover, for you
   to accept.
 - **Share file** in a local song's menu sends the audio file to another app.
+- Long press a song, album, artist or folder in Local files to select several songs, then share them or edit their
+  tags together. **Find album automatically** fills in a whole album, with one list to review before saving.
 
 ### Settings
 

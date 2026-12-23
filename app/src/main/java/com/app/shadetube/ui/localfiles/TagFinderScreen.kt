@@ -167,7 +167,11 @@ private fun LazyListScope.comparison(finder: TagFinder, chosen: TagMatch) {
 }
 
 @Composable
-private fun TickRow(@StringRes label: Int, checked: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+internal fun TickRow(@StringRes label: Int, checked: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) =
+    TickRow(stringResource(label), checked, onToggle, content)
+
+@Composable
+internal fun TickRow(label: String, checked: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
     val x = ShadeTheme.extras
     val accent = ShadeTheme.accent
     Row(
@@ -181,24 +185,24 @@ private fun TickRow(@StringRes label: Int, checked: Boolean, onToggle: () -> Uni
         )
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = x.text2)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = x.text2)
             content()
         }
     }
 }
 
 @Composable
-private fun Picture(b: Bitmap) {
+internal fun Picture(b: Bitmap) {
     val image = remember(b) { b.asImageBitmap() }
     Image(image, null, Modifier.size(72.dp).clip(ShadeRadius.cover), contentScale = ContentScale.Crop)
 }
 
 @Composable
-private fun Label(@StringRes text: Int) =
+internal fun Label(@StringRes text: Int) =
     Text(stringResource(text), style = MaterialTheme.typography.labelMedium, color = ShadeTheme.extras.text2)
 
 @StringRes
-private fun labelOf(f: TagField): Int = when (f) {
+internal fun labelOf(f: TagField): Int = when (f) {
     TagField.Title -> R.string.tags_title
     TagField.Artists -> R.string.tags_artists
     TagField.Album -> R.string.tags_album

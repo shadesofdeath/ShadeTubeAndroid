@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class LocalTab { Songs, Albums, Artists, Folders }
@@ -102,6 +103,22 @@ class LocalFilesViewModel : ViewModel() {
 
     // ---- playback -------------------------------------------------------------------------------------------------
 
+    // ---- selection ------------------------------------------------------------------------------------------------
+    private val _selected = MutableStateFlow<Set<String>>(emptySet())
+    /** Ids of the songs picked for editing or sharing together; they stay picked while the search text changes. */
+    val selected: StateFlow<Set<String>> = combine(_selected, AppGraph.localLibrary.flow) { ids, st ->
+        if (ids.isEmpty()) ids else st.tracks.mapNotNullTo(LinkedHashSet()) { t -> t.id.takeIf { it in ids } }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun toggleSelected(id: String) = _selected.update { if (id in it) it - id else it + id }
+    fun selectAll(songs: List<LocalSong>) = selectTracks(songs.map { it.track })
+    fun selectTracks(tracks: List<Track>) = _selected.update { it + tracks.map { t -> t.id } }
+    fun clearSelection() {
+        _selected.value = emptySet()
+    }
+
+    fun selectedTracks(): List<Track> = libraryState.value.tracks.filter { it.id in selected.value }
+
     /** A tapped song: the shown list plays from it. */
     fun playSong(songs: List<LocalSong>, index: Int, name: String) =
         AppGraph.playerControls.playContext(songs.map { it.track }, index, LocalGroups.SONGS_CONTEXT, name)
@@ -116,7 +133,7 @@ class LocalFilesViewModel : ViewModel() {
         restoring = true
         viewModelScope.launch {
             try {
-                for (key in pendingRestores.value) writeAccess.obtain(key)
+                writeAccess.obtainAll(pendingRestores.value)
                 AppGraph.tagEdits.recover()
             } finally {
                 restoring = false

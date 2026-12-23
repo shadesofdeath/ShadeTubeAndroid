@@ -64,6 +64,7 @@ internal object ScreenCodec {
         Screen.Downloads -> join("Downloads")
         Screen.LocalFiles -> join("LocalFiles")
         is Screen.TagEditor -> join("TagEditor", s.trackId)
+        is Screen.TagBatch -> join("TagBatch", s.trackIds.joinToString(","))
         Screen.Welcome -> join("Welcome")
         is Screen.Import -> join("Import", s.pendingFromIntent, s.youtubeUrl)
     }
@@ -92,6 +93,7 @@ internal object ScreenCodec {
             "Downloads" -> Screen.Downloads
             "LocalFiles" -> Screen.LocalFiles
             "TagEditor" -> Screen.TagEditor(a(1))
+            "TagBatch" -> Screen.TagBatch(a(1).split(',').filter { it.isNotEmpty() })
             "Welcome" -> Screen.Welcome
             "Import" -> Screen.Import(a(1).toBoolean(), a(2))
             else -> null

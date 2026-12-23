@@ -248,6 +248,16 @@ object MusicBrainz {
         return MbParse.applyRelease(a, release)
     }
 
+    class AlbumForFiles(val details: MbParse.AlbumDetails, val tracks: List<MbParse.AlbumTrack>)
+
+    /** An album with its genre and the tracks of the edition that suits [songs] files. */
+    suspend fun albumForFiles(releaseGroupId: String, songs: Int): AlbumForFiles {
+        val rg = mbGet("release-group/$releaseGroupId?inc=artist-credits+releases+genres+media", MbNet.Ttl.LOOKUP)
+        val releaseId = MbParse.pickReleaseFor(rg, songs)
+        val release = if (releaseId.isEmpty()) null else mbGet("release/$releaseId?inc=recordings+artist-credits+labels+media", MbNet.Ttl.LOOKUP)
+        return AlbumForFiles(MbParse.parseAlbumDetails(rg), MbParse.parseAlbumTracks(release))
+    }
+
     /** The release group of one release (a pasted musicbrainz.org/release/ link). "" when MusicBrainz names none. */
     suspend fun releaseGroupOfRelease(releaseId: String): String {
         val release = mbGet("release/$releaseId?inc=release-groups", MbNet.Ttl.LOOKUP)

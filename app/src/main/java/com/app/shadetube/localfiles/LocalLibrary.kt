@@ -216,15 +216,16 @@ class LocalLibrary(
         else LocalScanner.sortEntries(entries.map { edited[it.path.lowercase(Locale.ROOT)] ?: it })
 
     /**
-     * Takes over a file whose tags the app has just changed, without a scan: [entry] replaces the one with its path.
-     * false = the library doesn't have the file. Blocking (writes the index).
+     * Takes over files whose tags the app has just changed, without a scan: each of [updated] replaces the entry with
+     * its path. false = the library has none of them. Blocking (writes the index).
      */
-    fun updateEntry(entry: LocalEntry): Boolean = synchronized(editLock) {
-        val key = entry.path.lowercase(Locale.ROOT)
+    fun updateEntries(updated: List<LocalEntry>): Boolean = synchronized(editLock) {
         val s = state.value
-        if (s.entries.none { it.path.lowercase(Locale.ROOT) == key }) return false
-        edited[key] = entry
-        val entries = LocalScanner.sortEntries(s.entries.map { if (it.path.lowercase(Locale.ROOT) == key) entry else it })
+        val known = s.entries.mapTo(HashSet()) { it.path.lowercase(Locale.ROOT) }
+        val new = updated.associateBy { it.path.lowercase(Locale.ROOT) }.filterKeys { it in known }
+        if (new.isEmpty()) return false
+        edited += new
+        val entries = LocalScanner.sortEntries(s.entries.map { new[it.path.lowercase(Locale.ROOT)] ?: it })
         apply(entries, previous = null)
         if (!LocalIndex.save(indexFile, entries, IndexMeta(s.lastScanAt, s.scannedFolders, s.capped))) Log.w(TAG, "could not write ${indexFile.name}")
         true

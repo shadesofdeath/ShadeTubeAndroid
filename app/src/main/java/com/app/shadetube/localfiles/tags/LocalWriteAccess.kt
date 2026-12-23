@@ -36,16 +36,15 @@ class AndroidEditableFile(private val context: Context, override val key: String
     }
 }
 
-/** What it takes to change one of the user's music files. */
+/** What the user has to be asked before some files can be changed. [id]: the same question is not asked twice. */
 sealed interface WriteAccess {
-    class Ready(val file: EditableFile) : WriteAccess
-    /** Android's own question "Allow ShadeTube to modify this audio file?" (11 and later). */
-    class AskSystem(val request: IntentSender) : WriteAccess
+    val id: String
+    /** Android's own question "Allow ShadeTube to modify these audio files?" (11 and later), one for all of them. */
+    class AskSystem(val request: IntentSender) : WriteAccess { override val id get() = "system" }
     /** The storage permission (Android 9 and 10). */
-    data object AskPermission : WriteAccess
+    data object AskPermission : WriteAccess { override val id get() = "permission" }
     /** The folder was added when the app only asked to read it: it has to be picked again. */
-    class AskFolder(val start: Uri) : WriteAccess
-    data object Denied : WriteAccess
+    class AskFolder(val start: Uri) : WriteAccess { override val id get() = start.toString() }
 }
 
 object LocalWriteAccess {
@@ -61,25 +60,52 @@ object LocalWriteAccess {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** Blocking: tries to open the file for writing (which changes nothing) and says what is missing. */
-    fun check(context: Context, key: String): WriteAccess {
+    /** [ready]: the files that can be written now, by key. [question] = what to ask next; null = nothing more to ask. */
+    class Check(val ready: Map<String, EditableFile>, val question: WriteAccess?)
+
+    private sealed interface Need {
+        class Nothing(val file: EditableFile) : Need
+        class System(val media: Uri) : Need
+        data object Permission : Need
+        class Folder(val tree: Uri) : Need
+        data object Impossible : Need
+    }
+
+    /** Blocking: tries to open the files for writing (which changes nothing). [asked]: ids of earlier questions. */
+    fun check(context: Context, keys: Collection<String>, asked: Set<String>): Check {
+        val ready = LinkedHashMap<String, EditableFile>()
+        val needs = ArrayList<Need>()
+        for (key in keys) when (val n = needOf(context, key)) {
+            is Need.Nothing -> ready[key] = n.file
+            else -> needs += n
+        }
+        val questions = sequence<WriteAccess> {
+            if (Need.Permission in needs) yield(WriteAccess.AskPermission)
+            val media = needs.filterIsInstance<Need.System>().map { it.media }.distinct()
+            if (media.isNotEmpty() && Build.VERSION.SDK_INT >= 30) runCatching { MediaStore.createWriteRequest(context.contentResolver, media) }
+                .getOrNull()?.let { yield(WriteAccess.AskSystem(it.intentSender)) }
+            for (n in needs) if (n is Need.Folder) yield(WriteAccess.AskFolder(n.tree))
+        }
+        return Check(ready, questions.firstOrNull { it.id !in asked })
+    }
+
+    private fun needOf(context: Context, key: String): Need {
         val file = AndroidEditableFile(context, key)
         val opens = runCatching { file.openWrite()?.use { true } ?: false }
             .onFailure { Log.i("tags", "not writable yet: ${it.javaClass.simpleName}") }.getOrDefault(false)
         return when {
-            opens -> WriteAccess.Ready(file)
+            opens -> Need.Nothing(file)
             isMedia(key) || !key.startsWith("content://") -> when {
-                needsPermission(context) -> WriteAccess.AskPermission
-                Build.VERSION.SDK_INT >= 30 && isMedia(key) -> runCatching {
-                    WriteAccess.AskSystem(MediaStore.createWriteRequest(context.contentResolver, listOf(Uri.parse(key))).intentSender)
-                }.getOrElse { WriteAccess.Denied }
-                else -> WriteAccess.Denied
+                needsPermission(context) -> Need.Permission
+                // A file that is gone would spoil the one question for all the others.
+                Build.VERSION.SDK_INT >= 30 && isMedia(key) && file.openRead()?.use { true } == true -> Need.System(Uri.parse(key))
+                else -> Need.Impossible
             }
             LocalPaths.isTreeUri(key) -> {
                 val media = mediaUriOf(context, Uri.parse(key))
-                if (media != null) check(context, media) else WriteAccess.AskFolder(treeOf(Uri.parse(key)))
+                if (media != null) needOf(context, media) else Need.Folder(treeOf(Uri.parse(key)))
             }
-            else -> WriteAccess.Denied
+            else -> Need.Impossible
         }
     }
 

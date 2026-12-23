@@ -2,6 +2,7 @@ package com.app.shadetube.ui.localfiles
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -25,14 +27,18 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,6 +47,7 @@ import com.app.shadetube.catalog.Track
 import com.app.shadetube.catalog.pick
 import com.app.shadetube.localfiles.LocalGroup
 import com.app.shadetube.localfiles.LocalGroups
+import com.app.shadetube.localfiles.LocalShare
 import com.app.shadetube.ui.components.ArtworkKind
 import com.app.shadetube.ui.components.ChipTabs
 import com.app.shadetube.ui.components.EmptyState
@@ -63,7 +70,9 @@ import com.app.shadetube.ui.nav.SettingsSection
 import com.app.shadetube.ui.settings.SettingsNote
 import com.app.shadetube.ui.settings.SettingsRow
 import com.app.shadetube.ui.settings.SettingsScaffold
+import com.app.shadetube.ui.sheets.SheetMessages
 import com.app.shadetube.ui.theme.ShadeTheme
+import kotlinx.coroutines.launch
 
 /** Yerel dosyalar (SCREENS 19): the songs of the local library. Folders and scanning are in Settings › Local files. */
 @Composable
@@ -94,13 +103,50 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
         vm.setQuery("")
     }
     BackHandler(searching) { closeSearch() }
+    val selected by vm.selected.collectAsStateWithLifecycle()
+    val selecting = selected.isNotEmpty()
+    BackHandler(selecting) { vm.clearSelection() }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val tooMany = stringResource(R.string.localfiles_selected_max, MAX_SELECTED)
+    val shareTitle = stringResource(R.string.menu_share_file)
+    val preparing = stringResource(R.string.share_file_preparing)
+    fun withSelection(action: (List<Track>) -> Unit) {
+        val tracks = vm.selectedTracks()
+        if (tracks.size > MAX_SELECTED) nav.message(tooMany) else if (tracks.isNotEmpty()) action(tracks)
+    }
     val pending by vm.pendingRestores.collectAsStateWithLifecycle()
     WriteAccessPrompts(vm.writeAccess)
 
     SettingsScaffold(
-        if (scrolled || searching) title else "", contentPadding,
+        when {
+            selecting -> stringResource(R.string.localfiles_selected, selected.size)
+            scrolled || searching -> title
+            else -> ""
+        }, contentPadding,
         listState = listState,
+        onBack = if (selecting) vm::clearSelection else null,
         actions = {
+            if (selecting) {
+                ShadeIconButton(
+                    R.drawable.ic_check, stringResource(R.string.localfiles_select_all),
+                    { tab = LocalTab.Songs; vm.selectAll(content.songs) }, tint = x.text1, size = 48.dp,
+                )
+                ShadeIconButton(R.drawable.ic_share, shareTitle, {
+                    withSelection { tracks ->
+                        scope.launch {
+                            val r = LocalShare.share(context, tracks, shareTitle) { nav.message(preparing) }
+                            SheetMessages.shareFile(context.resources, r)?.let { nav.message(it) }
+                        }
+                    }
+                }, tint = x.text1, size = 48.dp)
+                ShadeIconButton(R.drawable.ic_edit, stringResource(R.string.menu_edit_tags), {
+                    withSelection { tracks ->
+                        nav.navigate(tracks.singleOrNull()?.let { Screen.TagEditor(it.id) } ?: Screen.TagBatch(tracks.map { it.id }))
+                    }
+                }, tint = x.text1, size = 48.dp)
+                return@SettingsScaffold
+            }
             if (searching) ShadeIconButton(R.drawable.ic_close, stringResource(R.string.common_close_cd), ::closeSearch, tint = x.text1, size = 48.dp)
             else if (hasSongs) ShadeIconButton(R.drawable.ic_search, searchHint, { searching = true }, tint = x.text1, size = 48.dp)
             ShadeIconButton(
@@ -192,8 +238,11 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
                     isCurrent = currentId == s.track.id,
                     isPlaying = playing,
                     tag = s.format.ifEmpty { null },
-                    onClick = { vm.playSong(content.songs, i, title) },
-                    onMore = { nav.showTrackMenu(listOf(s.track)) },
+                    modifier = if (selecting) Modifier.semantics { this.selected = s.track.id in selected } else Modifier,
+                    trailing = if (selecting) ({ SelectionMark(s.track.id in selected) }) else null,
+                    onClick = { if (selecting) vm.toggleSelected(s.track.id) else vm.playSong(content.songs, i, title) },
+                    onLongClick = { vm.toggleSelected(s.track.id) },
+                    onMore = if (selecting) null else ({ nav.showTrackMenu(listOf(s.track)) }),
                 )
             }
         } else {
@@ -208,6 +257,7 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
                     leading = if (tab == LocalTab.Folders) ({ FolderTile(unavailable) }) else null,
                     trailing = { ShadeIcon(R.drawable.ic_chevron_right, null, Modifier.padding(end = 8.dp), tint = x.text3, size = 20.dp) },
                     onClick = { openGroup = g to tab },
+                    onLongClick = { vm.selectTracks(vm.groupTracks(g)) },
                 )
             }
             if (groups.size > shown.size) {
@@ -226,6 +276,22 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
             onMore = { t -> nav.showTrackMenu(listOf(t)) },
             onDismiss = { openGroup = null },
         )
+    }
+}
+
+/** Songs edited or shared at once: their files are named in one system call, which has a size limit. */
+private const val MAX_SELECTED = 500
+
+@Composable
+private fun SelectionMark(on: Boolean) {
+    val x = ShadeTheme.extras
+    val accent = ShadeTheme.accent
+    Box(
+        Modifier.padding(start = 8.dp, end = 12.dp).size(24.dp).clip(CircleShape)
+            .then(if (on) Modifier.background(accent.accent) else Modifier.border(2.dp, x.outline, CircleShape)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (on) ShadeIcon(R.drawable.ic_check, null, tint = accent.onAccent, size = 16.dp)
     }
 }
 

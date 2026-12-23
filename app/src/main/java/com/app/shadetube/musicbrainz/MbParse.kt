@@ -607,6 +607,42 @@ object MbParse {
         return if (best != null) str(best, "id") else ""
     }
 
+    /** A track of a release with its place, for tagging files. */
+    data class AlbumTrack(
+        val title: String,
+        val artists: List<String> = emptyList(),
+        val lengthMs: Int = 0,
+        val disc: Int = 1,
+        val track: Int = 0,
+    )
+
+    fun parseAlbumTracks(release: JsonElement?): List<AlbumTrack> = arr(release, "media").flatMapIndexed { i, medium ->
+        arr(medium, "tracks").mapNotNull { t ->
+            val rec = get(t, "recording")
+            val title = str(t, "title").ifEmpty { str(rec, "title") }
+            val credit = parseArtistCredit(get(t, "artist-credit")).ifEmpty { parseArtistCredit(get(rec, "artist-credit")) }
+                .ifEmpty { parseArtistCredit(get(release, "artist-credit")) }
+            if (title.isEmpty()) null else AlbumTrack(
+                title, credit.map { it.name }.filter { it.isNotEmpty() }, num(t, "length").takeIf { it > 0 }?.toInt() ?: num(rec, "length").toInt(),
+                num(medium, "position", i + 1L).toInt(), num(t, "position").toInt(),
+            )
+        }
+    }
+
+    /**
+     * The release to match [songs] files with: the usual one, or when that has fewer tracks, the shortest edition that
+     * has enough (deluxe editions, box sets).
+     */
+    fun pickReleaseFor(rgLookup: JsonElement?, songs: Int): String {
+        val usual = pickRepresentativeRelease(rgLookup)
+        fun count(r: JsonElement) = arr(r, "media").sumOf { num(it, "track-count") }
+        val all = arr(rgLookup, "releases").filter { str(it, "id").isNotEmpty() && count(it) > 0 }
+        val now = all.firstOrNull { str(it, "id") == usual }
+        if (all.isEmpty() || (now != null && count(now) >= songs)) return usual
+        val official = all.filter { asciiLower(str(it, "status")) == "official" }.ifEmpty { all }
+        return str(official.filter { count(it) >= songs }.minByOrNull { count(it) } ?: official.maxBy { count(it) }, "id")
+    }
+
     /** The album with the release's tracks, label, totalTracks and releaseId filled in. */
     fun applyRelease(album: Album, release: JsonElement?): Album {
         val artists = album.artists.ifEmpty { parseArtistCredit(get(release, "artist-credit")) }

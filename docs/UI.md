@@ -52,6 +52,8 @@ these rules keep them from colliding.
   A screen reached from it must be listed in `Screen.isMoreDestination` (`ui/nav/Navigation.kt`).
 - Song list pages (Local files, Downloads) share `ui/components/SongList.kt`: `PageTitle`, `ChipTabs`, `SongListHeader`,
   `SongSortSheet`.
+- Selecting songs (Local files): long press starts it; the top bar then shows the count and the actions, Back and the
+  arrow end it, and rows are `selected` for TalkBack. Editing one song is `TagEditorScreen`, several `BatchTagScreen`.
 - Tab roots: hook the main list up with `ScrollToTopEffect(Tab.X, listState)` (`ui/nav/ScrollToTop.kt`) — re-tapping
   the selected tab at its root scrolls it to the top (deeper in the stack the tap pops to the root).
 

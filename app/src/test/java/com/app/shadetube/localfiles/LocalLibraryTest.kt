@@ -154,8 +154,8 @@ class LocalLibraryTest {
             file.writeBytes(id3(3, listOf("TIT2" to text(3, "Yeni ad"), "TPE1" to text(3, "Mavi Kuzey"), "TALB" to text(3, "Albüm"))) + TestAudio.mp3Frames(20))
             file.setLastModified(old.mtime + 100_000)
             val read = lib.readAgain(FoundFile(old.path, old.uri, old.fileName, file.length(), file.lastModified()))!!
-            assertTrue(lib.updateEntry(read.copy(addedAt = old.mtime)))
-            assertFalse(lib.updateEntry(read.copy(path = "/nowhere/x.mp3")))
+            assertTrue(lib.updateEntries(listOf(read.copy(addedAt = old.mtime))))
+            assertFalse(lib.updateEntries(listOf(read.copy(path = "/nowhere/x.mp3"))))
 
             val id = LocalFormats.trackIdFor(old.path)
             fun track(l: LocalLibrary) = l.current.tracks.first { it.id == id }

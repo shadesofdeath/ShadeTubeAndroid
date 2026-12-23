@@ -166,22 +166,22 @@ object TagLookup {
         if (new.isEmpty() || same) null else TagChange(f, old, new, old.isEmpty() || strong)
     }
 
-    fun apply(form: TagDraft, changes: List<TagChange>): TagDraft = changes.fold(form) { d, c ->
-        when (c.field) {
-            TagField.Title -> d.copy(title = c.new)
-            TagField.Artists -> d.copy(artists = c.new)
-            TagField.Album -> d.copy(album = c.new)
-            TagField.AlbumArtist -> d.copy(albumArtist = c.new)
-            TagField.Track -> d.copy(track = c.new)
-            TagField.Disc -> d.copy(disc = c.new)
-            TagField.Year -> d.copy(year = c.new)
-            TagField.Genre -> d.copy(genre = c.new)
-        }
+    fun apply(form: TagDraft, changes: List<TagChange>): TagDraft = changes.fold(form) { d, c -> set(d, c.field, c.new) }
+
+    internal fun set(d: TagDraft, f: TagField, value: String): TagDraft = when (f) {
+        TagField.Title -> d.copy(title = value)
+        TagField.Artists -> d.copy(artists = value)
+        TagField.Album -> d.copy(album = value)
+        TagField.AlbumArtist -> d.copy(albumArtist = value)
+        TagField.Track -> d.copy(track = value)
+        TagField.Disc -> d.copy(disc = value)
+        TagField.Year -> d.copy(year = value)
+        TagField.Genre -> d.copy(genre = value)
     }
 
     private fun list(s: String) = s.split(';').map { it.trim() }.filter { it.isNotEmpty() }
 
-    private fun get(d: TagDraft, f: TagField): String = when (f) {
+    internal fun get(d: TagDraft, f: TagField): String = when (f) {
         TagField.Title -> d.title
         TagField.Artists -> d.artists
         TagField.Album -> d.album
