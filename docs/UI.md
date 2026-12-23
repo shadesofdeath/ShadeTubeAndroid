@@ -4,9 +4,9 @@ The UI is Jetpack Compose (Material 3 behaviours, ShadeTube look). Several peopl
 these rules keep them from colliding.
 
 ## Sources of truth
-- Design handoff: `design/faz1/handoff/` — `README.md` (identity, navigation, Compose notes), `COMPONENTS.md` (every
+- Design handoff: `design/phase1/handoff/` — `README.md` (identity, navigation, Compose notes), `COMPONENTS.md` (every
   component with dp and states), `REDLINES.md` (hi-fi measurements), `SCREENS.md` (all 26 screens), `strings/strings.xml`.
-  Rendered hi-fi screens: `design/faz1/shots/part0..2.png` (Home, Now Playing, Playlist detail, Mini player). Screens
+  Rendered hi-fi screens: `design/phase1/shots/part0..2.png` (Home, Now Playing, Playlist detail, Mini player). Screens
   without hi-fi follow SCREENS.md using the same tokens and components. Phase 2 hi-fi designs will come later.
 - Architecture / services: `docs/ARCHITECTURE.md`, `AppGraph.kt` (every service is a property there).
 - Navigation contract: `ui/nav/Navigation.kt` (`Screen`, `Navigator`, `LocalNavigator`).

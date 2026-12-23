@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="design/faz1/handoff/brand/playstore_icon_512.png" width="112" alt="ShadeTube logo" />
+<img src="design/phase1/handoff/brand/playstore_icon_512.png" width="112" alt="ShadeTube logo" />
 
 # ShadeTube for Android
 
@@ -16,7 +16,7 @@ A native Kotlin / Jetpack Compose port of [ShadeTube for Windows](https://github
 ![Languages](https://img.shields.io/badge/UI-EN%20%C2%B7%20ES%20%C2%B7%20FR%20%C2%B7%20TR-DDFF47)
 [![License](https://img.shields.io/badge/License-BSD--4--Clause-blue)](LICENSE)
 
-<img src="design/faz1/handoff/brand/feature_graphic_1024x500.png" width="720" alt="ShadeTube feature graphic" />
+<img src="design/phase1/handoff/brand/feature_graphic_1024x500.png" width="720" alt="ShadeTube feature graphic" />
 
 </div>
 
@@ -158,7 +158,7 @@ Open the project folder in a current Android Studio (it bundles the JDK). From t
   built unsigned.
 - `versionName` must equal the GitHub release tag the APK is attached to; the in-app updater checks it.
 - Architecture and porting notes: [`docs/`](docs). Design handoff (tokens, components, screens, brand):
-  [`design/faz1/handoff`](design/faz1/handoff).
+  [`design/phase1/handoff`](design/phase1/handoff).
 - Translations live in `app/src/main/res/values*/` (`values` = English, `values-es`, `values-fr`, `values-tr`).
 
 ## Türkçe

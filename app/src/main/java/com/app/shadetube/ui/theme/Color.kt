@@ -45,7 +45,7 @@ val OnAccentInk = Color(0xFF0E0F13)
 val OnAccentWhite = Color(0xFFFFFFFF)
 
 /**
- * Brand lime of the logo's disc (design/faz1/handoff/brand/ShadeTube.svg: launcher icon, splash, logo mark), the first
+ * Brand lime of the logo's disc (design/phase1/handoff/brand/ShadeTube.svg: launcher icon, splash, logo mark), the first
  * Fixed-accent preset and the default Fixed accent (Settings.fixedAccent).
  */
 val BrandLime = Color(0xFFDDFF47)

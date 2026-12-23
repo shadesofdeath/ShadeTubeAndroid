@@ -160,7 +160,7 @@ private fun DrawScope.drawCardMark(tint: Color) {
     drawLogoMark(Offset(size.width - 18.dp.toPx(), 20.dp.toPx()), 45.dp.toPx(), tint)
 }
 
-/** Brand mark proportions (design/faz1/handoff/brand/ShadeTube.svg): ring hole and center dot radii / disc radius. */
+/** Brand mark proportions (design/phase1/handoff/brand/ShadeTube.svg): ring hole and center dot radii / disc radius. */
 const val LOGO_RING_RATIO = 0.2907f
 const val LOGO_DOT_RATIO = 0.1163f
 

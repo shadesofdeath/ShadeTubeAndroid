@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish (values-tr/); English is the default (values/). Keys: screen_item; %1$s / %1$d placeholders.
-     Source: design/faz1/handoff/strings/strings.xml (keep keys in sync). -->
+     Source: design/phase1/handoff/strings/strings.xml (keep keys in sync). -->
 <resources>
 
     <!-- Navigasyon -->

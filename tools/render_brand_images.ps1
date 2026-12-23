@@ -1,9 +1,9 @@
 param([string]$Root)
 # Renders the Play Store icon (512) and feature graphic (1024x500) from the brand mark geometry
-# (design/faz1/handoff/brand/ShadeTube.svg) and the wordmark outlines of res/drawable/logo_wordmark.xml.
+# (design/phase1/handoff/brand/ShadeTube.svg) and the wordmark outlines of res/drawable/logo_wordmark.xml.
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
-$brand = Join-Path $Root 'design\faz1\handoff\brand'
+$brand = Join-Path $Root 'design\phase1\handoff\brand'
 
 $INK   = [System.Drawing.Color]::FromArgb(255, 0x0F, 0x0D, 0x0B)
 $LIME  = [System.Drawing.Color]::FromArgb(255, 0xDD, 0xFF, 0x47)
