@@ -84,16 +84,6 @@
     </plurals>
 
     <!-- settings -->
-    <plurals name="settings_local_summary_songs">
-        <item quantity="one">%d titre</item>
-        <item quantity="many">%d de titres</item>
-        <item quantity="other">%d titres</item>
-    </plurals>
-    <plurals name="settings_local_summary_folders">
-        <item quantity="one">%d dossier</item>
-        <item quantity="many">%d de dossiers</item>
-        <item quantity="other">%d dossiers</item>
-    </plurals>
 
     <!-- sheets -->
     <plurals name="sheets_track_count">

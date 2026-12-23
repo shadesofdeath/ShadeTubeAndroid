@@ -84,16 +84,6 @@
     </plurals>
 
     <!-- settings -->
-    <plurals name="settings_local_summary_songs">
-        <item quantity="one">%d canción</item>
-        <item quantity="many">%d de canciones</item>
-        <item quantity="other">%d canciones</item>
-    </plurals>
-    <plurals name="settings_local_summary_folders">
-        <item quantity="one">%d carpeta</item>
-        <item quantity="many">%d de carpetas</item>
-        <item quantity="other">%d carpetas</item>
-    </plurals>
 
     <!-- sheets -->
     <plurals name="sheets_track_count">

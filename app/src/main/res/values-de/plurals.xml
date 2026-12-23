@@ -56,14 +56,6 @@
         <item quantity="one">Downloads: %d</item>
         <item quantity="other">Downloads: %d</item>
     </plurals>
-    <plurals name="settings_local_summary_songs">
-        <item quantity="one">%d Titel</item>
-        <item quantity="other">%d Titel</item>
-    </plurals>
-    <plurals name="settings_local_summary_folders">
-        <item quantity="one">%d Ordner</item>
-        <item quantity="other">%d Ordner</item>
-    </plurals>
     <plurals name="sheets_track_count">
         <item quantity="one">%d Titel</item>
         <item quantity="other">%d Titel</item>

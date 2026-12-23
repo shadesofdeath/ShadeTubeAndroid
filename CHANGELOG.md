@@ -8,6 +8,11 @@
 - Radio and Podcasts are separate screens. The download progress ring moved from Library to More.
 - Removed the Downloads, Local and Podcasts shortcuts from Library; they are in More.
 
+### Settings
+
+- **Downloads** and **Local files** in Settings now hold only options. Open the songs from More.
+- Add, remove and rescan music folders, and allow access to music files, in Settings → Local files.
+
 ### Languages
 
 - Added Italian, Brazilian Portuguese, German and Russian under Settings → Appearance → Language.

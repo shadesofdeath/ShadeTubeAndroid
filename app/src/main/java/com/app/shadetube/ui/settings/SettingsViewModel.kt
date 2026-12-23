@@ -20,13 +20,17 @@ import com.app.shadetube.scrobble.ScrobbleResult
 import com.app.shadetube.scrobble.ScrobbleState
 import com.app.shadetube.spotify.SessionState
 import com.app.shadetube.spotify.UserProfile
+import com.app.shadetube.ui.localfiles.LocalFolderRow
+import com.app.shadetube.ui.localfiles.LocalFolders
 import com.app.shadetube.update.UpdateState
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -254,6 +258,9 @@ class SettingsViewModel : ViewModel() {
     fun installPermissionIntent() = AppGraph.updater.installPermissionIntent()
 
     // ---- local music ----------------------------------------------------------------------------------------------
+
+    val localFolders: StateFlow<List<LocalFolderRow>> =
+        LocalFolders.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun rescanLocal() = AppGraph.localLibrary.requestRescan()
 

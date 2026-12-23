@@ -151,10 +151,16 @@ private fun SettingsRoot(vm: SettingsViewModel, contentPadding: PaddingValues) {
             SettingsRow(stringResource(R.string.settings_appearance), icon = R.drawable.ic_palette, chevron = true, onClick = { open(SettingsSection.Appearance) })
         }
         item(key = "downloads") {
-            SettingsRow(stringResource(R.string.settings_download), icon = R.drawable.ic_download, chevron = true, onClick = { open(SettingsSection.Downloads) })
+            SettingsRow(
+                stringResource(R.string.downloads_title), icon = R.drawable.ic_download,
+                subtitle = stringResource(R.string.settings_download_sub), chevron = true, onClick = { open(SettingsSection.Downloads) },
+            )
         }
         item(key = "local") {
-            SettingsRow(stringResource(R.string.settings_local_music), icon = R.drawable.ic_folder, chevron = true, onClick = { open(SettingsSection.LocalMusic) })
+            SettingsRow(
+                stringResource(R.string.local_title), icon = R.drawable.ic_folder,
+                subtitle = stringResource(R.string.settings_local_sub), chevron = true, onClick = { open(SettingsSection.LocalMusic) },
+            )
         }
         item(key = "storage") {
             SettingsRow(stringResource(R.string.settings_storage), icon = R.drawable.ic_storage, chevron = true, onClick = { open(SettingsSection.Storage) })

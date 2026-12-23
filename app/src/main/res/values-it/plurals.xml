@@ -70,16 +70,6 @@
         <item quantity="many">%d in download</item>
         <item quantity="other">%d in download</item>
     </plurals>
-    <plurals name="settings_local_summary_songs">
-        <item quantity="one">%d brano</item>
-        <item quantity="many">%d brani</item>
-        <item quantity="other">%d brani</item>
-    </plurals>
-    <plurals name="settings_local_summary_folders">
-        <item quantity="one">%d cartella</item>
-        <item quantity="many">%d cartelle</item>
-        <item quantity="other">%d cartelle</item>
-    </plurals>
     <plurals name="sheets_track_count">
         <item quantity="one">%d brano</item>
         <item quantity="many">%d brani</item>

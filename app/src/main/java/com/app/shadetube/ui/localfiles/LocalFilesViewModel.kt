@@ -1,18 +1,14 @@
 package com.app.shadetube.ui.localfiles
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.shadetube.AppGraph
 import com.app.shadetube.catalog.Track
 import com.app.shadetube.core.AppDispatchers
-import com.app.shadetube.core.SettingsStore
 import com.app.shadetube.localfiles.LocalFormats
 import com.app.shadetube.localfiles.LocalGroup
 import com.app.shadetube.localfiles.LocalGroups
 import com.app.shadetube.localfiles.LocalLibraryState
-import com.app.shadetube.localfiles.LocalPaths
-import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.playback.Status
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,9 +22,6 @@ import kotlinx.coroutines.flow.stateIn
 
 /** A song row: the track, its index in the library and the file format tag ("FLAC"). */
 data class LocalSong(val track: Track, val index: Int, val format: String)
-
-/** A listed folder: the stored value (tree URI / path), a readable name and location, its song count. */
-data class LocalFolderRow(val folder: String, val name: String, val location: String, val songs: Int, val unavailable: Boolean)
 
 data class LocalContent(
     val generation: Long = -1,
@@ -49,18 +42,8 @@ class LocalFilesViewModel : ViewModel() {
         _query.value = q
     }
 
-    val folders: StateFlow<List<LocalFolderRow>> = combine(SettingsStore.flow.map { it.localFolders }, AppGraph.localLibrary.flow) { list, st ->
-        list.map { f ->
-            val location = runCatching { LocalPaths.canonical(f) }.getOrDefault(f).ifEmpty { f }
-            LocalFolderRow(
-                folder = f,
-                name = LocalPaths.nameOf(location).ifEmpty { location },
-                location = location,
-                songs = st.entries.count { LocalPaths.isUnder(it.path, f) },
-                unavailable = library.folderUnavailable(f),
-            )
-        }
-    }.flowOn(AppDispatchers.cpu).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val folders: StateFlow<List<LocalFolderRow>> =
+        LocalFolders.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Grouping happens once per library generation; the search filters it. */
     private val grouped: StateFlow<LocalContent> = AppGraph.localLibrary.flow
@@ -90,20 +73,6 @@ class LocalFilesViewModel : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val playing: StateFlow<Boolean> = AppGraph.player.status.map { it == Status.Playing }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    // ---- folders --------------------------------------------------------------------------------------------------
-
-    /** After ACTION_OPEN_DOCUMENT_TREE: keeps the grant and adds the folder (false = already covered / not stored). */
-    fun addFolder(uri: Uri): Boolean {
-        LocalPlatform.takeTreePermission(AppGraph.context, uri)
-        // Not added (a listed folder covers it): the grant is kept, the same tree may be listed already.
-        return library.addFolder(uri.toString())
-    }
-
-    fun removeFolder(folder: String) {
-        library.removeFolder(folder)
-        if (LocalPaths.isTreeUri(folder)) LocalPlatform.releaseTreePermission(AppGraph.context, folder)
-    }
 
     fun rescan() = library.requestRescan()
 
