@@ -188,12 +188,10 @@
     <string name="podcast_mark_unplayed">Mark come unplayed</string>
     <string name="downloads_title">Download</string>
     <string name="downloads_active">Download attivi</string>
-    <string name="downloads_collections">Collezioni Offline</string>
     <string name="downloads_sync_now">Sincronizza ora</string>
     <string name="downloads_pause">Pausa</string>
     <string name="downloads_retry">Riprova</string>
     <string name="downloads_excluded">Canzoni escluse</string>
-    <string name="downloads_storage">Spazio utilizzato</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Nessun download ancora</string>
     <string name="downloads_empty_body">Fare una playlist \"Offline\" e si presenterà qui.</string>
@@ -202,6 +200,11 @@
     <string name="local_tab_songs">Brani</string>
     <string name="local_tab_albums">Album</string>
     <string name="local_tab_artists">Artisti</string>
+    <string name="sort_recently_added">Aggiunti di recente</string>
+    <string name="local_tab_folders">Cartelle</string>
+    <string name="downloads_tab_collections">Raccolte</string>
+    <string name="downloads_no_collections">Ancora nessuna raccolta offline</string>
+    <string name="downloads_search_hint">Cerca nei download</string>
     <string name="local_scanning">Scansione...</string>
     <string name="stats_title">Statistiche</string>
     <string name="stats_range_7d">7 giorni</string>
@@ -462,10 +465,8 @@
     <string name="collection_save_as_playlist">Salva come playlist</string>
     <string name="downloads_cancel_cd">Annullare il download</string>
     <string name="downloads_queued">In coda</string>
-    <string name="downloads_more_queued">Mostra %1$d di più</string>
     <string name="downloads_failed">Download non registrati</string>
     <string name="downloads_retry_all">Recuperare tutti</string>
-    <string name="downloads_finished">Canzoni scaricate</string>
     <string name="downloads_swipe_hint">Nuotare una canzone lasciata per cancellarla.</string>
     <string name="downloads_syncing">Sincronizzazione...</string>
     <string name="downloads_delete_title">Eliminare il download?</string>
@@ -491,9 +492,7 @@
     <string name="downloads_stop_sync_choice">E le canzoni scaricate? Se le tieni, rimangono come i tuoi download.</string>
     <string name="downloads_stop_sync_delete">Eliminare le canzoni</string>
     <string name="downloads_stop_sync_keep">Tenere le canzoni</string>
-    <string name="downloads_storage_synced">Sincronizzati: %1$s</string>
     <string name="downloads_storage_free">Libero: %1$s</string>
-    <string name="downloads_storage_cap">Limite: impostazione di sincronizzazione</string>
     <string name="downloads_wait_offline">Sei offline; i download iniziano quando sei tornato online.</string>
     <string name="downloads_wait_wifi">Wi-Fi è solo acceso; i download iniziano su Wi-Fi.</string>
     <string name="downloads_wait_paused">Sync e\' in pausa.</string>
@@ -566,7 +565,6 @@
     <string name="library_empty_history_body">Le canzoni che ascolti sono elencate qui.</string>
     <string name="library_empty_folder_title">Questa cartella è vuota</string>
     <string name="library_empty_folder_body">È possibile aggiungere playlist a questa cartella su Spotify.</string>
-    <string name="localfiles_rescan">Ripeti scansione</string>
     <string name="localfiles_folders">Cartelle (%1$d)</string>
     <string name="localfiles_folder_covered">Questa cartella è già all\'interno di una cartella elencata.</string>
     <string name="localfiles_folder_unavailable">Non raggiungibile nell\'ultima scansione</string>

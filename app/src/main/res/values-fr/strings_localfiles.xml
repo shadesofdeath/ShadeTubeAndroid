@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Owned by ui/localfiles (docs/UI.md). French. -->
 <resources>
-    <string name="localfiles_rescan">Relancer l\'analyse</string>
     <string name="localfiles_folders">Dossiers (%1$d)</string>
     <string name="localfiles_folder_covered">Ce dossier se trouve déjà dans un dossier de la liste.</string>
     <string name="localfiles_folder_unavailable">Inaccessible lors de la dernière analyse</string>

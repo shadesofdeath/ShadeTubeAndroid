@@ -188,12 +188,10 @@
     <string name="podcast_mark_unplayed">Markieren als unplayed</string>
     <string name="downloads_title">Downloads</string>
     <string name="downloads_active">Aktive Downloads</string>
-    <string name="downloads_collections">Offline-Sammlung</string>
     <string name="downloads_sync_now">Jetzt synchronisieren</string>
     <string name="downloads_pause">Pause</string>
     <string name="downloads_retry">Erneut versuchen</string>
     <string name="downloads_excluded">Ausgeschlossene Lieder</string>
-    <string name="downloads_storage">Belegter Speicher</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Noch keine Downloads</string>
     <string name="downloads_empty_body">Machen Sie eine Playlist \"Offline\" und sie wird hier angezeigt.</string>
@@ -202,6 +200,11 @@
     <string name="local_tab_songs">Titel</string>
     <string name="local_tab_albums">Alben</string>
     <string name="local_tab_artists">Künstler</string>
+    <string name="sort_recently_added">Zuletzt hinzugefügt</string>
+    <string name="local_tab_folders">Ordner</string>
+    <string name="downloads_tab_collections">Sammlungen</string>
+    <string name="downloads_no_collections">Noch keine Offline-Sammlungen</string>
+    <string name="downloads_search_hint">Downloads durchsuchen</string>
     <string name="local_scanning">Scannen...</string>
     <string name="stats_title">Statistiken</string>
     <string name="stats_range_7d">7 Tage</string>
@@ -462,10 +465,8 @@
     <string name="collection_save_as_playlist">Speichern als Playlist</string>
     <string name="downloads_cancel_cd">Download abbrechen</string>
     <string name="downloads_queued">In der Warteschlange</string>
-    <string name="downloads_more_queued">Show %1$d mehr</string>
     <string name="downloads_failed">Fehlgeschlagene Downloads</string>
     <string name="downloads_retry_all">Alle Wiederholungen</string>
-    <string name="downloads_finished">Heruntergeladene Songs</string>
     <string name="downloads_swipe_hint">Wischen Sie einen Song, um ihn zu löschen.</string>
     <string name="downloads_syncing">Synchronisieren...</string>
     <string name="downloads_delete_title">Download löschen?</string>
@@ -491,9 +492,7 @@
     <string name="downloads_stop_sync_choice">Was ist mit den heruntergeladenen Songs? Wenn Sie sie behalten, bleiben sie als Ihre eigenen Downloads.</string>
     <string name="downloads_stop_sync_delete">Lieder löschen</string>
     <string name="downloads_stop_sync_keep">Halten Sie Lieder</string>
-    <string name="downloads_storage_synced">Synchronisiert: %1$s</string>
     <string name="downloads_storage_free">Frei: %1$s</string>
-    <string name="downloads_storage_cap">Limit: Sync-Einstellung</string>
     <string name="downloads_wait_offline">Sie sind offline; Downloads beginnen, wenn Sie wieder online sind.</string>
     <string name="downloads_wait_wifi">Wi-Fi ist nur eingeschaltet; Downloads beginnen mit Wi-Fi.</string>
     <string name="downloads_wait_paused">Sync wird pausiert.</string>
@@ -566,7 +565,6 @@
     <string name="library_empty_history_body">Songs, die du hörst, sind hier aufgeführt.</string>
     <string name="library_empty_folder_title">Dieser Ordner ist leer</string>
     <string name="library_empty_folder_body">Sie können diesem Ordner unter Spotify Wiedergabelisten hinzufügen.</string>
-    <string name="localfiles_rescan">Erneut scannen</string>
     <string name="localfiles_folders">Ordner (%1$d)</string>
     <string name="localfiles_folder_covered">Dieser Ordner befindet sich bereits in einem aufgelisteten Ordner.</string>
     <string name="localfiles_folder_unavailable">Nicht erreichbar im letzten Scan</string>

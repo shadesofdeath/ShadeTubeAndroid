@@ -48,6 +48,10 @@
         <item quantity="one">%d Künstler</item>
         <item quantity="other">%d Künstler</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d Ordner</item>
+        <item quantity="other">%d Ordner</item>
+    </plurals>
     <plurals name="profile_songs">
         <item quantity="one">%d Titel</item>
         <item quantity="other">%d Titel</item>

@@ -188,12 +188,10 @@
     <string name="podcast_mark_unplayed">Марк как неиграемый</string>
     <string name="downloads_title">Загрузки</string>
     <string name="downloads_active">Активные загрузки</string>
-    <string name="downloads_collections">Оффлайн коллекции</string>
     <string name="downloads_sync_now">Синхронизировать</string>
     <string name="downloads_pause">Пауза</string>
     <string name="downloads_retry">Повторить</string>
     <string name="downloads_excluded">Исключенные песни</string>
-    <string name="downloads_storage">Занято памяти</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Загрузок пока нет</string>
     <string name="downloads_empty_body">Составьте плейлист «Оффлайн», и он появится здесь.</string>
@@ -202,6 +200,11 @@
     <string name="local_tab_songs">Треки</string>
     <string name="local_tab_albums">Альбомы</string>
     <string name="local_tab_artists">Исполнители</string>
+    <string name="sort_recently_added">Недавно добавленные</string>
+    <string name="local_tab_folders">Папки</string>
+    <string name="downloads_tab_collections">Коллекции</string>
+    <string name="downloads_no_collections">Офлайн-коллекций пока нет</string>
+    <string name="downloads_search_hint">Поиск в загрузках</string>
     <string name="local_scanning">Сканирование...</string>
     <string name="stats_title">Статистика</string>
     <string name="stats_range_7d">7 дней</string>
@@ -462,10 +465,8 @@
     <string name="collection_save_as_playlist">Сохранить как playlist</string>
     <string name="downloads_cancel_cd">Отменить загрузку</string>
     <string name="downloads_queued">В очереди</string>
-    <string name="downloads_more_queued">Показать еще %1$d</string>
     <string name="downloads_failed">Неудачные загрузки</string>
     <string name="downloads_retry_all">Повторить все</string>
-    <string name="downloads_finished">Скачать песни</string>
     <string name="downloads_swipe_hint">Прокрутите песню, чтобы удалить ее.</string>
     <string name="downloads_syncing">Синхронизация...</string>
     <string name="downloads_delete_title">Удалить загрузку?</string>
@@ -491,9 +492,7 @@
     <string name="downloads_stop_sync_choice">А что насчет загруженных песен? Если вы их сохраните, они останутся вашими собственными загрузками.</string>
     <string name="downloads_stop_sync_delete">Удалить песни</string>
     <string name="downloads_stop_sync_keep">Сохраняйте песни</string>
-    <string name="downloads_storage_synced">Синхронизировано: %1$s</string>
     <string name="downloads_storage_free">Бесплатно: %1$s</string>
-    <string name="downloads_storage_cap">Предел: настройка синхронизации</string>
     <string name="downloads_wait_offline">Вы не в сети; загрузки начинаются, когда вы снова в сети.</string>
     <string name="downloads_wait_wifi">Wi-Fi включена; загрузка начинается с Wi-Fi.</string>
     <string name="downloads_wait_paused">Синхронизация приостановлена.</string>
@@ -566,7 +565,6 @@
     <string name="library_empty_history_body">Песни, которые вы слушаете, перечислены здесь.</string>
     <string name="library_empty_folder_title">Эта папка пуста.</string>
     <string name="library_empty_folder_body">Вы можете добавить плейлисты в эту папку на Spotify.</string>
-    <string name="localfiles_rescan">Сканировать снова</string>
     <string name="localfiles_folders">Складки (%1$d)</string>
     <string name="localfiles_folder_covered">Эта папка уже находится внутри перечисленной папки.</string>
     <string name="localfiles_folder_unavailable">Недоступно в последнем сканировании</string>

@@ -50,6 +50,8 @@ these rules keep them from colliding.
   columns with `gridColumns(maxWidth)` instead of a fixed 2. Never read `LocalConfiguration` for layout.
 - The nav bar has 3 tabs (Home, Search, Library) and More, which opens `ui/shell/MoreSheet.kt` and has no back stack.
   A screen reached from it must be listed in `Screen.isMoreDestination` (`ui/nav/Navigation.kt`).
+- Song list pages (Local files, Downloads) share `ui/components/SongList.kt`: `PageTitle`, `ChipTabs`, `SongListHeader`,
+  `SongSortSheet`.
 - Tab roots: hook the main list up with `ScrollToTopEffect(Tab.X, listState)` (`ui/nav/ScrollToTop.kt`) — re-tapping
   the selected tab at its root scrolls it to the top (deeper in the stack the tap pops to the root).
 

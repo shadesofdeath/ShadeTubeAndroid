@@ -13,4 +13,8 @@
         <item quantity="one">%d sanatçı</item>
         <item quantity="other">%d sanatçı</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d klasör</item>
+        <item quantity="other">%d klasör</item>
+    </plurals>
 </resources>

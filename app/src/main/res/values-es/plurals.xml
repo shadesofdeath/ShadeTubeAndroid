@@ -70,6 +70,11 @@
         <item quantity="many">%d de artistas</item>
         <item quantity="other">%d artistas</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d carpeta</item>
+        <item quantity="many">%d de carpetas</item>
+        <item quantity="other">%d carpetas</item>
+    </plurals>
 
     <!-- profile -->
     <plurals name="profile_songs">

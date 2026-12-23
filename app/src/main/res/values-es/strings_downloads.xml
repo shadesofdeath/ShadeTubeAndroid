@@ -3,10 +3,8 @@
 <resources>
     <string name="downloads_cancel_cd">Cancelar descarga</string>
     <string name="downloads_queued">En cola</string>
-    <string name="downloads_more_queued">Ver %1$d más</string>
     <string name="downloads_failed">Descargas fallidas</string>
     <string name="downloads_retry_all">Reintentar todo</string>
-    <string name="downloads_finished">Canciones descargadas</string>
     <string name="downloads_swipe_hint">Desliza una canción a la izquierda para eliminarla.</string>
     <string name="downloads_syncing">Sincronizando…</string>
     <string name="downloads_delete_title">¿Eliminar descarga?</string>
@@ -32,9 +30,7 @@
     <string name="downloads_stop_sync_choice">¿Qué hacemos con las canciones descargadas? Si las conservas, quedarán como descargas propias.</string>
     <string name="downloads_stop_sync_delete">Eliminar canciones</string>
     <string name="downloads_stop_sync_keep">Conservar canciones</string>
-    <string name="downloads_storage_synced">Sincronizado: %1$s</string>
     <string name="downloads_storage_free">Libre: %1$s</string>
-    <string name="downloads_storage_cap">Límite: ajuste de sincronización</string>
     <string name="downloads_wait_offline">Estás sin conexión; las descargas empezarán cuando vuelvas a tenerla.</string>
     <string name="downloads_wait_wifi">\"Solo con Wi-Fi\" está activado; las descargas empezarán con Wi-Fi.</string>
     <string name="downloads_wait_paused">La sincronización está en pausa.</string>

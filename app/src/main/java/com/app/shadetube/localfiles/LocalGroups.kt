@@ -76,6 +76,18 @@ object LocalGroups {
         return out.sortedWith { a, b -> col.compare(a.title, b.title) }.map { LocalGroup(it.key, it.title, 0, "", it.images, it.idx) }
     }
 
+    /** The library's folders as listed: [LocalGroup.key] = the stored folder, [LocalGroup.artist] = where it is. */
+    fun folders(folders: List<String>, entries: List<LocalEntry>): List<LocalGroup> = folders.map { f ->
+        val location = locationOf(f)
+        LocalGroup(
+            key = f, title = LocalPaths.nameOf(location).ifEmpty { location }, artist = location,
+            trackIndices = entries.indices.filter { LocalPaths.isUnder(entries[it].path, f) },
+        )
+    }
+
+    /** A readable path of a stored folder (tree URI or path). */
+    fun locationOf(folder: String): String = runCatching { LocalPaths.canonical(folder) }.getOrDefault(folder).ifEmpty { folder }
+
     /** The groups a grid search shows: title, artist and year folded (case / accent / Turkish-I insensitive). */
     fun filter(groups: List<LocalGroup>, query: String): List<LocalGroup> {
         val needle = Text.fold(query.trim())
@@ -113,11 +125,14 @@ object LocalGroups {
     /** The player context of an opened album / artist ("local:album:<key>" / "local:artist:<key>"). */
     fun contextUri(album: Boolean, key: String): String = (if (album) "local:album:" else "local:artist:") + key
 
+    fun folderContextUri(key: String): String = "local:folder:$key"
+
     /**
      * Each list plays under its own context, so the page's big Play button only pauses / resumes what this view
-     * started: the Şarkılar tab, the album grid, the artist grid.
+     * started: the Şarkılar tab, the album grid, the artist grid, the folders.
      */
     const val SONGS_CONTEXT = "local"
     const val ALBUMS_CONTEXT = "local:albums"
     const val ARTISTS_CONTEXT = "local:artists"
+    const val FOLDERS_CONTEXT = "local:folders"
 }

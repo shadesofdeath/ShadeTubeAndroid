@@ -216,12 +216,10 @@
     <!-- Downloads -->
     <string name="downloads_title">Téléchargements</string>
     <string name="downloads_active">Téléchargements en cours</string>
-    <string name="downloads_collections">Collections hors connexion</string>
     <string name="downloads_sync_now">Synchroniser maintenant</string>
     <string name="downloads_pause">Pause</string>
     <string name="downloads_retry">Réessayer</string>
     <string name="downloads_excluded">Titres exclus</string>
-    <string name="downloads_storage">Espace utilisé</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Aucun téléchargement pour l\'instant</string>
     <string name="downloads_empty_body">Rendez une playlist disponible « Hors connexion » et elle apparaîtra ici.</string>
@@ -232,6 +230,11 @@
     <string name="local_tab_songs">Titres</string>
     <string name="local_tab_albums">Albums</string>
     <string name="local_tab_artists">Artistes</string>
+    <string name="sort_recently_added">Ajouts récents</string>
+    <string name="local_tab_folders">Dossiers</string>
+    <string name="downloads_tab_collections">Collections</string>
+    <string name="downloads_no_collections">Aucune collection hors connexion</string>
+    <string name="downloads_search_hint">Rechercher dans les téléchargements</string>
     <string name="local_scanning">Analyse…</string>
 
     <!-- Stats -->

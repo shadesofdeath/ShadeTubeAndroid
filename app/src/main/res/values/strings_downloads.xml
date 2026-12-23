@@ -3,10 +3,8 @@
 <resources>
     <string name="downloads_cancel_cd">Cancel download</string>
     <string name="downloads_queued">Queued</string>
-    <string name="downloads_more_queued">Show %1$d more</string>
     <string name="downloads_failed">Failed downloads</string>
     <string name="downloads_retry_all">Retry all</string>
-    <string name="downloads_finished">Downloaded songs</string>
     <string name="downloads_swipe_hint">Swipe a song left to delete it.</string>
     <string name="downloads_syncing">Syncing…</string>
     <string name="downloads_delete_title">Delete download?</string>
@@ -32,9 +30,7 @@
     <string name="downloads_stop_sync_choice">What about the downloaded songs? If you keep them, they stay as your own downloads.</string>
     <string name="downloads_stop_sync_delete">Delete songs</string>
     <string name="downloads_stop_sync_keep">Keep songs</string>
-    <string name="downloads_storage_synced">Synced: %1$s</string>
     <string name="downloads_storage_free">Free: %1$s</string>
-    <string name="downloads_storage_cap">Limit: sync setting</string>
     <string name="downloads_wait_offline">You\'re offline; downloads start when you\'re back online.</string>
     <string name="downloads_wait_wifi">Wi-Fi only is on; downloads start on Wi-Fi.</string>
     <string name="downloads_wait_paused">Sync is paused.</string>

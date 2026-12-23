@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Owned by ui/localfiles (docs/UI.md). Turkish. -->
 <resources>
-    <string name="localfiles_rescan">Yeniden tara</string>
     <string name="localfiles_folders">Klasörler (%1$d)</string>
     <string name="localfiles_folder_covered">Bu klasör zaten listedeki bir klasörün içinde.</string>
     <string name="localfiles_folder_unavailable">Son taramada erişilemedi</string>

@@ -60,6 +60,11 @@
         <item quantity="many">%d artistas</item>
         <item quantity="other">%d artistas</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d pasta</item>
+        <item quantity="many">%d pastas</item>
+        <item quantity="other">%d pastas</item>
+    </plurals>
     <plurals name="profile_songs">
         <item quantity="one">%d música</item>
         <item quantity="many">%d músicas</item>

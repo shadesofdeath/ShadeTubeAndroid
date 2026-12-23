@@ -72,6 +72,12 @@
         <item quantity="many">%d исполнителей</item>
         <item quantity="other">%d исполнителей</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d папка</item>
+        <item quantity="few">%d папки</item>
+        <item quantity="many">%d папок</item>
+        <item quantity="other">%d папок</item>
+    </plurals>
     <plurals name="profile_songs">
         <item quantity="one">%d трек</item>
         <item quantity="few">%d трека</item>

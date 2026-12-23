@@ -1,6 +1,9 @@
 package com.app.shadetube.ui.localfiles
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,22 +11,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,209 +37,221 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.app.shadetube.R
+import com.app.shadetube.catalog.Track
 import com.app.shadetube.catalog.pick
 import com.app.shadetube.localfiles.LocalGroup
 import com.app.shadetube.localfiles.LocalGroups
 import com.app.shadetube.ui.components.ArtworkKind
+import com.app.shadetube.ui.components.ChipTabs
 import com.app.shadetube.ui.components.EmptyState
-import com.app.shadetube.ui.components.MonoTag
+import com.app.shadetube.ui.components.PageTitle
 import com.app.shadetube.ui.components.PrimaryButton
 import com.app.shadetube.ui.components.SearchField
 import com.app.shadetube.ui.components.SecondaryButton
-import com.app.shadetube.ui.components.SegmentedPill
 import com.app.shadetube.ui.components.ShadeBottomSheet
+import com.app.shadetube.ui.components.ShadeIcon
 import com.app.shadetube.ui.components.ShadeIconButton
-import com.app.shadetube.ui.components.ShadeTextButton
 import com.app.shadetube.ui.components.SheetHeader
+import com.app.shadetube.ui.components.SongListHeader
+import com.app.shadetube.ui.components.SongSortSheet
 import com.app.shadetube.ui.components.TrackListSkeleton
 import com.app.shadetube.ui.components.TrackRow
+import com.app.shadetube.ui.components.songSortLabel
 import com.app.shadetube.ui.nav.LocalNavigator
-import com.app.shadetube.ui.settings.SettingsGroupHeader
+import com.app.shadetube.ui.nav.Screen
+import com.app.shadetube.ui.nav.SettingsSection
+import com.app.shadetube.ui.settings.SettingsNote
 import com.app.shadetube.ui.settings.SettingsScaffold
-import com.app.shadetube.ui.theme.ShadeMono
 import com.app.shadetube.ui.theme.ShadeTheme
 
-private enum class LocalTab { Songs, Albums, Artists }
-
-/** Yerel dosyalar (SCREENS 19). */
+/** Yerel dosyalar (SCREENS 19): the songs of the local library. Folders and scanning are in Settings › Local files. */
 @Composable
 fun LocalFilesScreen(contentPadding: PaddingValues) {
     val vm: LocalFilesViewModel = viewModel { LocalFilesViewModel() }
     val nav = LocalNavigator.current
-    val context = LocalContext.current
     val lib by vm.libraryState.collectAsStateWithLifecycle()
     val folders by vm.folders.collectAsStateWithLifecycle()
     val content by vm.content.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
+    val sort by vm.sort.collectAsStateWithLifecycle()
     val currentId by vm.currentTrackId.collectAsStateWithLifecycle()
     val playing by vm.playing.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    var confirmRemove by remember { mutableStateOf<LocalFolderRow?>(null) }
-    var openGroup by remember { mutableStateOf<Pair<LocalGroup, Boolean>?>(null) }
+    var tab by rememberSaveable { mutableStateOf(LocalTab.Songs) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var sortSheet by remember { mutableStateOf(false) }
+    var openGroup by remember { mutableStateOf<Pair<LocalGroup, LocalTab>?>(null) }
+    val listState = rememberLazyListState()
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val x = ShadeTheme.extras
     val px44 = with(LocalDensity.current) { 44.dp.roundToPx() }
     val title = stringResource(R.string.local_title)
+    val searchHint = stringResource(R.string.localfiles_search_hint)
     val addFolder = rememberAddFolder()
+    val hasSongs = lib.loaded && lib.tracks.isNotEmpty()
+    fun closeSearch() {
+        searching = false
+        vm.setQuery("")
+    }
+    BackHandler(searching) { closeSearch() }
 
     SettingsScaffold(
-        title, contentPadding,
+        if (scrolled || searching) title else "", contentPadding,
+        listState = listState,
         actions = {
+            if (searching) ShadeIconButton(R.drawable.ic_close, stringResource(R.string.common_close_cd), ::closeSearch, tint = x.text1, size = 48.dp)
+            else if (hasSongs) ShadeIconButton(R.drawable.ic_search, searchHint, { searching = true }, tint = x.text1, size = 48.dp)
             ShadeIconButton(
-                R.drawable.ic_refresh, stringResource(R.string.localfiles_rescan),
-                { vm.rescan() }, tint = x.text1, size = 48.dp, enabled = !lib.scanning && folders.isNotEmpty(),
+                R.drawable.ic_settings, stringResource(R.string.settings_local_title),
+                { nav.navigate(Screen.Settings(SettingsSection.LocalMusic)) }, tint = x.text1, size = 48.dp,
+            )
+        },
+        header = {
+            if (searching) SearchField(
+                query, vm::setQuery, Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                hint = searchHint, autoFocus = query.isEmpty(),
             )
         },
     ) {
-        // Add folder + permission.
-        item(key = "add") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SecondaryButton(stringResource(R.string.local_add_folder), addFolder, icon = R.drawable.ic_plus)
-            }
+        if (!searching) item(key = "title") {
+            PageTitle(
+                title, Modifier.padding(bottom = 10.dp),
+                subtitle = if (hasSongs) pluralStringResource(R.plurals.localfiles_songs, lib.tracks.size, lib.tracks.size) + " · " +
+                    pluralStringResource(R.plurals.localfiles_folder_count, folders.size, folders.size) else null,
+            )
         }
-        item(key = "permission") { AudioPermissionRow() }
-        // Folders.
-        if (folders.isNotEmpty()) {
-            item(key = "g_folders") { SettingsGroupHeader(stringResource(R.string.localfiles_folders, folders.size)) }
-            items(folders, key = { "f:" + it.folder }) { f -> LocalFolderItem(f) { confirmRemove = f } }
-        }
-        // Scanning.
         if (lib.scanning) item(key = "scanning") { ScanProgress(lib) }
         if (!lib.loaded) {
             item(key = "loading") { TrackListSkeleton() }
             return@SettingsScaffold
         }
-        if (folders.isEmpty() && lib.tracks.isEmpty()) {
-            item(key = "empty") {
-                EmptyState(
-                    R.drawable.ic_folder, stringResource(R.string.localfiles_empty_title), stringResource(R.string.localfiles_empty_body),
-                    actionLabel = stringResource(R.string.local_add_folder), onAction = addFolder, actionIcon = R.drawable.ic_plus,
-                )
-            }
-            return@SettingsScaffold
-        }
         if (lib.tracks.isEmpty()) {
-            item(key = "none") {
-                if (lib.scanning) TrackListSkeleton()
-                else EmptyState(R.drawable.ic_music_note, stringResource(R.string.localfiles_no_songs_title), stringResource(R.string.localfiles_no_songs_body))
+            if (folders.isEmpty()) {
+                item(key = "empty") {
+                    EmptyState(
+                        R.drawable.ic_folder, stringResource(R.string.localfiles_empty_title), stringResource(R.string.localfiles_empty_body),
+                        actionLabel = stringResource(R.string.local_add_folder), onAction = addFolder, actionIcon = R.drawable.ic_plus,
+                    )
+                }
+            } else {
+                item(key = "none") {
+                    if (lib.scanning) TrackListSkeleton()
+                    else EmptyState(R.drawable.ic_music_note, stringResource(R.string.localfiles_no_songs_title), stringResource(R.string.localfiles_no_songs_body))
+                }
             }
+            item(key = "permission") { AudioPermissionRow() }
             return@SettingsScaffold
         }
-        if (lib.capped) item(key = "capped") { com.app.shadetube.ui.settings.SettingsNote(stringResource(R.string.localfiles_capped), icon = R.drawable.ic_warning) }
-        // Tabs + search.
+        if (lib.capped) item(key = "capped") { SettingsNote(stringResource(R.string.localfiles_capped), icon = R.drawable.ic_warning) }
         item(key = "tabs") {
-            Spacer(Modifier.height(8.dp))
-            SegmentedPill(
-                listOf(stringResource(R.string.local_tab_songs), stringResource(R.string.local_tab_albums), stringResource(R.string.local_tab_artists)),
-                tab, { tab = it }, Modifier.padding(horizontal = 20.dp),
+            ChipTabs(
+                listOf(
+                    stringResource(R.string.local_tab_songs), stringResource(R.string.local_tab_albums),
+                    stringResource(R.string.local_tab_artists), stringResource(R.string.local_tab_folders),
+                ),
+                tab.ordinal, { tab = LocalTab.entries[it] },
             )
-            Spacer(Modifier.height(12.dp))
-            SearchField(query, vm::setQuery, Modifier.padding(horizontal = 20.dp), hint = stringResource(R.string.localfiles_search_hint))
-            Spacer(Modifier.height(8.dp))
         }
-        when (LocalTab.entries[tab]) {
-            LocalTab.Songs -> {
-                item(key = "songs_head") {
-                    ListHead(pluralStringResource(R.plurals.localfiles_songs, content.songs.size, content.songs.size)) {
-                        if (content.songs.isNotEmpty()) vm.playSongs(content.songs, 0, title)
-                    }
-                }
-                itemsIndexed(content.songs, key = { _, s -> "s:" + s.track.id }) { i, s ->
-                    TrackRow(
-                        track = s.track,
-                        isCurrent = currentId == s.track.id,
-                        isPlaying = playing,
-                        trailing = { if (s.format.isNotEmpty()) MonoTag(s.format, Modifier.padding(end = 4.dp)) },
-                        onClick = { vm.playSongs(content.songs, i, title) },
-                        onMore = { nav.showTrackMenu(listOf(s.track)) },
-                    )
-                }
-            }
-            LocalTab.Albums, LocalTab.Artists -> {
-                val album = tab == LocalTab.Albums.ordinal
-                val groups = if (album) content.albums else content.artists
-                val shown = groups.take(LocalGroups.MAX_CARDS)
-                item(key = "groups_head") {
-                    ListHead(
-                        pluralStringResource(if (album) R.plurals.localfiles_albums else R.plurals.localfiles_artists, groups.size, groups.size),
-                    ) { vm.playGroups(shown, album, title) }
-                }
-                items(shown, key = { (if (album) "al:" else "ar:") + it.key }) { g ->
-                    val count = g.trackIndices.size
-                    TrackRow(
-                        title = g.title,
-                        subtitle = listOfNotNull(
-                            g.artist.takeIf { it.isNotEmpty() },
-                            g.year.takeIf { it > 0 }?.toString(),
-                            pluralStringResource(R.plurals.localfiles_songs, count, count),
-                        ).joinToString(" · "),
-                        artworkUrl = g.images.pick(px44)?.url,
-                        artworkKind = if (album) ArtworkKind.Album else ArtworkKind.Artist,
-                        onClick = { openGroup = g to album },
-                    )
-                }
-                if (groups.size > shown.size) {
-                    item(key = "more") { com.app.shadetube.ui.settings.SettingsNote(stringResource(R.string.localfiles_narrow_search, groups.size - shown.size)) }
-                }
-            }
-        }
-        val empty = when (LocalTab.entries[tab]) {
-            LocalTab.Songs -> content.songs.isEmpty()
-            LocalTab.Albums -> content.albums.isEmpty()
-            LocalTab.Artists -> content.artists.isEmpty()
-        }
-        if (empty && query.isNotBlank()) {
-            item(key = "noresult") {
+        val groups = content.groups(tab)
+        val empty = if (tab == LocalTab.Songs) content.songs.isEmpty() else groups.isEmpty()
+        if (empty) {
+            if (query.isNotBlank()) item(key = "noresult") {
                 Text(
                     stringResource(R.string.search_no_results, query),
                     Modifier.fillMaxWidth().padding(20.dp), style = MaterialTheme.typography.bodyMedium, color = x.text2,
                 )
             }
+            return@SettingsScaffold
+        }
+        item(key = "head") {
+            val n = groups.size
+            SongListHeader(
+                when (tab) {
+                    LocalTab.Songs -> songSortLabel(sort)
+                    LocalTab.Albums -> pluralStringResource(R.plurals.localfiles_albums, n, n)
+                    LocalTab.Artists -> pluralStringResource(R.plurals.localfiles_artists, n, n)
+                    LocalTab.Folders -> pluralStringResource(R.plurals.localfiles_folder_count, n, n)
+                },
+                onShuffle = { vm.playAll(content, tab, true, title) },
+                onPlay = { vm.playAll(content, tab, false, title) },
+                onSort = if (tab == LocalTab.Songs) ({ sortSheet = true }) else null,
+            )
+        }
+        if (tab == LocalTab.Songs) {
+            itemsIndexed(content.songs, key = { _, s -> "s:" + s.track.id }) { i, s ->
+                TrackRow(
+                    track = s.track,
+                    isCurrent = currentId == s.track.id,
+                    isPlaying = playing,
+                    tag = s.format.ifEmpty { null },
+                    onClick = { vm.playSong(content.songs, i, title) },
+                    onMore = { nav.showTrackMenu(listOf(s.track)) },
+                )
+            }
+        } else {
+            val shown = groups.take(LocalGroups.MAX_CARDS)
+            items(shown, key = { tab.name + ":" + it.key }) { g ->
+                val unavailable = tab == LocalTab.Folders && folders.any { it.folder == g.key && it.unavailable }
+                TrackRow(
+                    title = g.title,
+                    subtitle = if (unavailable) stringResource(R.string.localfiles_folder_unavailable) else groupLine(g),
+                    artworkUrl = g.images.pick(px44)?.url,
+                    artworkKind = if (tab == LocalTab.Artists) ArtworkKind.Artist else ArtworkKind.Album,
+                    leading = if (tab == LocalTab.Folders) ({ FolderTile(unavailable) }) else null,
+                    trailing = { ShadeIcon(R.drawable.ic_chevron_right, null, Modifier.padding(end = 8.dp), tint = x.text3, size = 20.dp) },
+                    onClick = { openGroup = g to tab },
+                )
+            }
+            if (groups.size > shown.size) {
+                item(key = "more") { SettingsNote(stringResource(R.string.localfiles_narrow_search, groups.size - shown.size)) }
+            }
         }
     }
 
-    confirmRemove?.let { f -> RemoveFolderDialog(f) { confirmRemove = null } }
-    openGroup?.let { (g, album) ->
+    if (sortSheet) SongSortSheet(sort, vm::setSort) { sortSheet = false }
+    openGroup?.let { (g, kind) ->
         GroupSheet(
-            group = g, album = album,
+            group = g, numbered = kind == LocalTab.Albums,
             tracks = remember(g) { vm.groupTracks(g) },
             currentId = currentId, playing = playing,
-            onPlay = { i, shuffle -> vm.playGroup(g, album, i, shuffle) },
+            onPlay = { i, shuffle -> vm.playGroup(g, kind, i, shuffle) },
             onMore = { t -> nav.showTrackMenu(listOf(t)) },
             onDismiss = { openGroup = null },
         )
     }
 }
 
+/** "Artist (or folder location) · year · 12 songs". */
 @Composable
-private fun ListHead(text: String, onPlay: () -> Unit) {
+private fun groupLine(g: LocalGroup): String = listOfNotNull(
+    g.artist.takeIf { it.isNotEmpty() },
+    g.year.takeIf { it > 0 }?.toString(),
+    pluralStringResource(R.plurals.localfiles_songs, g.trackIndices.size, g.trackIndices.size),
+).joinToString(" · ")
+
+@Composable
+private fun FolderTile(unavailable: Boolean) {
     val x = ShadeTheme.extras
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f), style = ShadeMono.small, color = x.text2)
-        ShadeTextButton(stringResource(R.string.action_play), onPlay)
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(x.surface2), contentAlignment = Alignment.Center) {
+        ShadeIcon(if (unavailable) R.drawable.ic_warning else R.drawable.ic_folder, null, tint = x.text2)
     }
 }
 
-/** An album / artist of the local library: Play / Shuffle and its songs. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** An album / artist / folder of the local library: Play / Shuffle and its songs. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GroupSheet(
     group: LocalGroup,
-    album: Boolean,
-    tracks: List<com.app.shadetube.catalog.Track>,
+    numbered: Boolean,
+    tracks: List<Track>,
     currentId: String?,
     playing: Boolean,
     onPlay: (Int, Boolean) -> Unit,
-    onMore: (com.app.shadetube.catalog.Track) -> Unit,
+    onMore: (Track) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sub = listOfNotNull(
-        group.artist.takeIf { it.isNotEmpty() },
-        group.year.takeIf { it > 0 }?.toString(),
-        pluralStringResource(R.plurals.localfiles_songs, tracks.size, tracks.size),
-    ).joinToString(" · ")
     ShadeBottomSheet(onDismissRequest = onDismiss) {
-        SheetHeader(group.title, subtitle = sub)
-        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SheetHeader(group.title, subtitle = groupLine(group))
+        if (tracks.isNotEmpty()) Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PrimaryButton(stringResource(R.string.action_play), { onPlay(0, false); onDismiss() }, Modifier.weight(1f), icon = R.drawable.ic_play)
             SecondaryButton(stringResource(R.string.action_shuffle), { onPlay(0, true); onDismiss() }, Modifier.weight(1f), icon = R.drawable.ic_shuffle)
         }
@@ -243,12 +261,11 @@ private fun GroupSheet(
                 TrackRow(
                     track = t,
                     isCurrent = currentId == t.id, isPlaying = playing,
-                    showArtwork = !album,
+                    showArtwork = !numbered,
                     onClick = { onPlay(i, false); onDismiss() },
                     onMore = { onMore(t) },
                 )
             }
         }
-        Spacer(Modifier.width(1.dp))
     }
 }

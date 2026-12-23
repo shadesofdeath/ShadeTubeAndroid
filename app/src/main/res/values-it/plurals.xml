@@ -60,6 +60,11 @@
         <item quantity="many">%d artisti</item>
         <item quantity="other">%d artisti</item>
     </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d cartella</item>
+        <item quantity="many">%d cartelle</item>
+        <item quantity="other">%d cartelle</item>
+    </plurals>
     <plurals name="profile_songs">
         <item quantity="one">%d brano</item>
         <item quantity="many">%d brani</item>

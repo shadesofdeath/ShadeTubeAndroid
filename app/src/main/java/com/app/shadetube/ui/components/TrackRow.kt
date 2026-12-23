@@ -66,6 +66,7 @@ private const val DISABLED_ALPHA = 0.38f
  * - [dragging] (queue reorder): surface3, 20dp corners, elevation 6, scale 1.02;
  * - ![enabled] (blocked / unplayable): text3 texts, cover at 38 %, not clickable;
  * - swipe-to-delete: wrap in [SwipeToDeleteBox]; loading: [TrackRowSkeleton].
+ * [tag] is a small mono tag before the subtitle (file format).
  * [leading] replaces the cover (album track numbers: `TrackNumber(n)`); [trailing] is appended at the end (queue drag
  * handle).
  */
@@ -82,6 +83,7 @@ fun TrackRow(
     suggested: Boolean = false,
     downloaded: Boolean = false,
     explicit: Boolean = false,
+    tag: String? = null,
     enabled: Boolean = true,
     dragging: Boolean = false,
     artworkKind: ArtworkKind = ArtworkKind.Track,
@@ -157,6 +159,10 @@ fun TrackRow(
                     )
                     Spacer(Modifier.width(4.dp))
                 }
+                if (tag != null) {
+                    MonoTag(tag)
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     subtitle, style = MaterialTheme.typography.bodySmall, color = if (enabled) x.text2 else x.text3,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -203,6 +209,7 @@ fun TrackRow(
     isPlaying: Boolean = false,
     downloaded: Boolean = false,
     blocked: Boolean = false,
+    tag: String? = null,
     dragging: Boolean = false,
     showArtwork: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(start = 20.dp, end = 8.dp),
@@ -226,6 +233,7 @@ fun TrackRow(
         suggested = track.recommended,
         downloaded = downloaded,
         explicit = track.explicitContent,
+        tag = tag,
         enabled = track.playable && !blocked,
         dragging = dragging,
         contentPadding = contentPadding,

@@ -8,6 +8,12 @@
 - Radio and Podcasts are separate screens. The download progress ring moved from Library to More.
 - Removed the Downloads, Local and Podcasts shortcuts from Library; they are in More.
 
+### Local files and Downloads
+
+- New **Local files** screen: the songs come first, with a Folders tab, sorting, Shuffle and search.
+- New **Downloads** screen: running and failed downloads share one card, and songs and collections have their own tabs.
+- Downloads can be sorted, shuffled and searched.
+
 ### Settings
 
 - **Downloads** and **Local files** in Settings now hold only options. Open the songs from More.

@@ -3,10 +3,8 @@
 <resources>
     <string name="downloads_cancel_cd">İndirmeyi iptal et</string>
     <string name="downloads_queued">Sırada</string>
-    <string name="downloads_more_queued">%1$d şarkı daha göster</string>
     <string name="downloads_failed">Başarısız indirmeler</string>
     <string name="downloads_retry_all">Tümünü tekrar dene</string>
-    <string name="downloads_finished">İndirilen şarkılar</string>
     <string name="downloads_swipe_hint">Silmek için bir şarkıyı sola kaydır.</string>
     <string name="downloads_syncing">Senkronlanıyor…</string>
     <string name="downloads_delete_title">İndirilen silinsin mi?</string>
@@ -32,9 +30,7 @@
     <string name="downloads_stop_sync_choice">İndirilmiş şarkılar ne olsun? Tutarsan kendi indirmelerin olarak kalırlar.</string>
     <string name="downloads_stop_sync_delete">Şarkıları sil</string>
     <string name="downloads_stop_sync_keep">Şarkıları tut</string>
-    <string name="downloads_storage_synced">Senkron: %1$s</string>
     <string name="downloads_storage_free">Boş: %1$s</string>
-    <string name="downloads_storage_cap">Sınır: senkron ayarı</string>
     <string name="downloads_wait_offline">Çevrimdışısın; indirmeler bağlantı gelince başlar.</string>
     <string name="downloads_wait_wifi">Yalnızca Wi-Fi açık; indirmeler Wi-Fi\'ye bağlanınca başlar.</string>
     <string name="downloads_wait_paused">Senkron duraklatıldı.</string>

@@ -188,12 +188,10 @@
     <string name="podcast_mark_unplayed">Marcar como não jogado</string>
     <string name="downloads_title">Downloads</string>
     <string name="downloads_active">Transferências activas</string>
-    <string name="downloads_collections">Colecções off-line</string>
     <string name="downloads_sync_now">Sincronizar agora</string>
     <string name="downloads_pause">Pausar</string>
     <string name="downloads_retry">Tentar novamente</string>
     <string name="downloads_excluded">Canções excluídas</string>
-    <string name="downloads_storage">Espaço usado</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Sem downloads ainda</string>
     <string name="downloads_empty_body">Faça uma lista de reprodução \"Offline\" e ela aparecerá aqui.</string>
@@ -202,6 +200,11 @@
     <string name="local_tab_songs">Músicas</string>
     <string name="local_tab_albums">Álbuns</string>
     <string name="local_tab_artists">Artistas</string>
+    <string name="sort_recently_added">Adicionadas recentemente</string>
+    <string name="local_tab_folders">Pastas</string>
+    <string name="downloads_tab_collections">Coleções</string>
+    <string name="downloads_no_collections">Nenhuma coleção off-line ainda</string>
+    <string name="downloads_search_hint">Buscar nos downloads</string>
     <string name="local_scanning">Analisando...</string>
     <string name="stats_title">Estatísticas</string>
     <string name="stats_range_7d">7 dias</string>
@@ -462,10 +465,8 @@
     <string name="collection_save_as_playlist">Gravar como uma lista de reprodução</string>
     <string name="downloads_cancel_cd">Cancelar a transferência</string>
     <string name="downloads_queued">Na fila</string>
-    <string name="downloads_more_queued">Mostrar mais %1$d</string>
     <string name="downloads_failed">Transferências Falhadas</string>
     <string name="downloads_retry_all">Repetir tudo</string>
-    <string name="downloads_finished">Canções transferidas</string>
     <string name="downloads_swipe_hint">Deslize uma música para deletá- la.</string>
     <string name="downloads_syncing">Sincronização...</string>
     <string name="downloads_delete_title">Apagar a transferência?</string>
@@ -491,9 +492,7 @@
     <string name="downloads_stop_sync_choice">E as músicas baixadas? Se você as mantém, elas permanecem como suas próprias downloads.</string>
     <string name="downloads_stop_sync_delete">Apagar músicas</string>
     <string name="downloads_stop_sync_keep">Manter as músicas</string>
-    <string name="downloads_storage_synced">Sincronizado: %1$s</string>
     <string name="downloads_storage_free">Grátis: %1$s</string>
-    <string name="downloads_storage_cap">Limite: configuração da sincronização</string>
     <string name="downloads_wait_offline">Você está offline; os downloads começam quando você está de volta online.</string>
     <string name="downloads_wait_wifi">Wi-Fi somente está ligado; os downloads começam em Wi-Fi.</string>
     <string name="downloads_wait_paused">A sincronização está pausada.</string>
@@ -566,7 +565,6 @@
     <string name="library_empty_history_body">As músicas que você ouve estão listadas aqui.</string>
     <string name="library_empty_folder_title">Esta pasta está vazia</string>
     <string name="library_empty_folder_body">Você pode adicionar listas de reprodução a esta pasta em Spotify.</string>
-    <string name="localfiles_rescan">Verificar novamente</string>
     <string name="localfiles_folders">Pastas (%1$d)</string>
     <string name="localfiles_folder_covered">Esta pasta já está dentro de uma pasta listada.</string>
     <string name="localfiles_folder_unavailable">Não alcançável na última varredura</string>

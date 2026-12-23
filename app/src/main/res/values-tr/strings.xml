@@ -218,12 +218,10 @@
     <!-- İndirilenler -->
     <string name="downloads_title">İndirilenler</string>
     <string name="downloads_active">Aktif indirmeler</string>
-    <string name="downloads_collections">Çevrimdışı koleksiyonlar</string>
     <string name="downloads_sync_now">Şimdi senkronla</string>
     <string name="downloads_pause">Duraklat</string>
     <string name="downloads_retry">Tekrar dene</string>
     <string name="downloads_excluded">Hariç tutulan şarkılar</string>
-    <string name="downloads_storage">Depolama kullanımı</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">Henüz indirme yok</string>
     <string name="downloads_empty_body">Bir listeyi \"Çevrimdışı\" yap; burada görünür.</string>
@@ -234,6 +232,11 @@
     <string name="local_tab_songs">Şarkılar</string>
     <string name="local_tab_albums">Albümler</string>
     <string name="local_tab_artists">Sanatçılar</string>
+    <string name="sort_recently_added">Son eklenenler</string>
+    <string name="local_tab_folders">Klasörler</string>
+    <string name="downloads_tab_collections">Koleksiyonlar</string>
+    <string name="downloads_no_collections">Henüz çevrimdışı koleksiyon yok</string>
+    <string name="downloads_search_hint">İndirilenlerde ara</string>
     <string name="local_scanning">Taranıyor…</string>
 
     <!-- İstatistikler -->

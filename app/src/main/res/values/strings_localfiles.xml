@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Owned by ui/localfiles (docs/UI.md). English (default). -->
 <resources>
-    <string name="localfiles_rescan">Rescan</string>
     <string name="localfiles_folders">Folders (%1$d)</string>
     <string name="localfiles_folder_covered">This folder is already inside a listed folder.</string>
     <string name="localfiles_folder_unavailable">Not reachable in the last scan</string>

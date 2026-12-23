@@ -219,12 +219,10 @@
     <!-- Downloads -->
     <string name="downloads_title">Downloads</string>
     <string name="downloads_active">Active downloads</string>
-    <string name="downloads_collections">Offline collections</string>
     <string name="downloads_sync_now">Sync now</string>
     <string name="downloads_pause">Pause</string>
     <string name="downloads_retry">Try again</string>
     <string name="downloads_excluded">Excluded songs</string>
-    <string name="downloads_storage">Storage used</string>
     <string name="downloads_storage_value">%1$s / %2$s</string>
     <string name="downloads_empty_title">No downloads yet</string>
     <string name="downloads_empty_body">Make a playlist \"Offline\" and it will show up here.</string>
@@ -235,6 +233,11 @@
     <string name="local_tab_songs">Songs</string>
     <string name="local_tab_albums">Albums</string>
     <string name="local_tab_artists">Artists</string>
+    <string name="sort_recently_added">Recently added</string>
+    <string name="local_tab_folders">Folders</string>
+    <string name="downloads_tab_collections">Collections</string>
+    <string name="downloads_no_collections">No offline collections yet</string>
+    <string name="downloads_search_hint">Search downloads</string>
     <string name="local_scanning">Scanning…</string>
 
     <!-- Stats -->

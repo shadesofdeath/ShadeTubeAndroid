@@ -84,6 +84,9 @@ data class Settings(
     /** Local music folders (Android: SAF tree URIs or absolute paths). */
     val localFolders: List<String> = emptyList(),
     val expandedFolders: List<String> = emptyList(),
+    /** Sort of the Local files / Downloads song lists (a library.TrackSort name); "" = the list's default. */
+    val localSort: String = "",
+    val downloadsSort: String = "",
     // Updates (GitHub releases)
     val updateCheck: Boolean = true,
     val lastUpdateCheck: Long = 0,
@@ -132,6 +135,8 @@ data class Settings(
         "altSourceInstance" to altSourceInstance,
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
+        "localSort" to localSort,
+        "downloadsSort" to downloadsSort,
         "updateCheck" to updateCheck,
         "lastUpdateCheck" to lastUpdateCheck,
         "skippedVersion" to skippedVersion,
@@ -196,6 +201,8 @@ data class Settings(
                 altSourceInstance = j.str("altSourceInstance", d.altSourceInstance),
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),
+                localSort = j.str("localSort", d.localSort),
+                downloadsSort = j.str("downloadsSort", d.downloadsSort),
                 updateCheck = j.bool("updateCheck", d.updateCheck),
                 lastUpdateCheck = j.long("lastUpdateCheck", d.lastUpdateCheck),
                 skippedVersion = j.str("skippedVersion", d.skippedVersion),

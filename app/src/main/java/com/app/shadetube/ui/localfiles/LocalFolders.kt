@@ -30,6 +30,7 @@ import com.app.shadetube.AppGraph
 import com.app.shadetube.R
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.SettingsStore
+import com.app.shadetube.localfiles.LocalGroups
 import com.app.shadetube.localfiles.LocalLibraryState
 import com.app.shadetube.localfiles.LocalPaths
 import com.app.shadetube.localfiles.LocalPlatform
@@ -54,7 +55,7 @@ object LocalFolders {
     val rows: Flow<List<LocalFolderRow>>
         get() = combine(SettingsStore.flow.map { it.localFolders }, AppGraph.localLibrary.flow) { list, st ->
             list.map { f ->
-                val location = runCatching { LocalPaths.canonical(f) }.getOrDefault(f).ifEmpty { f }
+                val location = LocalGroups.locationOf(f)
                 LocalFolderRow(
                     folder = f,
                     name = LocalPaths.nameOf(location).ifEmpty { location },

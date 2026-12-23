@@ -3,10 +3,8 @@
 <resources>
     <string name="downloads_cancel_cd">Annuler le téléchargement</string>
     <string name="downloads_queued">En attente</string>
-    <string name="downloads_more_queued">Afficher %1$d de plus</string>
     <string name="downloads_failed">Téléchargements échoués</string>
     <string name="downloads_retry_all">Tout réessayer</string>
-    <string name="downloads_finished">Titres téléchargés</string>
     <string name="downloads_swipe_hint">Balayez un titre vers la gauche pour le supprimer.</string>
     <string name="downloads_syncing">Synchronisation…</string>
     <string name="downloads_delete_title">Supprimer le téléchargement ?</string>
@@ -32,9 +30,7 @@
     <string name="downloads_stop_sync_choice">Et les titres téléchargés ? Si vous les gardez, ils restent comme vos propres téléchargements.</string>
     <string name="downloads_stop_sync_delete">Supprimer les titres</string>
     <string name="downloads_stop_sync_keep">Garder les titres</string>
-    <string name="downloads_storage_synced">Synchronisé : %1$s</string>
     <string name="downloads_storage_free">Libre : %1$s</string>
-    <string name="downloads_storage_cap">Limite : réglage de synchronisation</string>
     <string name="downloads_wait_offline">Vous êtes hors connexion ; les téléchargements reprendront une fois reconnecté.</string>
     <string name="downloads_wait_wifi">« Wi-Fi uniquement » est activé ; les téléchargements démarreront en Wi-Fi.</string>
     <string name="downloads_wait_paused">La synchronisation est suspendue.</string>

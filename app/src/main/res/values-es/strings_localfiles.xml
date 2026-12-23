@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Owned by ui/localfiles (docs/UI.md). Spanish. -->
 <resources>
-    <string name="localfiles_rescan">Volver a escanear</string>
     <string name="localfiles_folders">Carpetas (%1$d)</string>
     <string name="localfiles_folder_covered">Esta carpeta ya está dentro de una carpeta de la lista.</string>
     <string name="localfiles_folder_unavailable">No accesible en el último escaneo</string>
