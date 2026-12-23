@@ -1,11 +1,15 @@
 package com.app.shadetube.ui.nowplaying
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.app.shadetube.ui.theme.PillShape
 import androidx.compose.foundation.layout.size
@@ -138,7 +142,27 @@ private fun ToggleIcon(@DrawableRes icon: Int, cd: String, state: String, active
     }
 }
 
-/** Secondary tool: a 48dp icon; [value] ("1.5×", "20 min") beside it while active. A dot marks an active one without value. */
+/** One rounded background (40dp, inside the 48dp touch height) behind the source / speed / sleep / info tools. */
+@Composable
+internal fun ToolGroup(content: @Composable RowScope.() -> Unit) {
+    val color = ShadeTheme.extras.surface2
+    Row(
+        Modifier
+            .drawBehind {
+                val inset = 4.dp.toPx()
+                val h = size.height - 2 * inset
+                drawRoundRect(color, Offset(0f, inset), Size(size.width, h), CornerRadius(h / 2))
+            }
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/**
+ * Secondary tool: a 48dp icon; [value] ("1.5×", "20 min") beside it while active. A dot marks an active one without
+ * value. [warning]: amber with a dot at the top (doubtful source).
+ */
 @Composable
 internal fun ToolButton(
     @DrawableRes icon: Int,
@@ -146,11 +170,12 @@ internal fun ToolButton(
     active: Boolean = false,
     value: String? = null,
     state: String? = value,
+    warning: Boolean = false,
+    tint: Color = ShadeTheme.extras.text2,
     onClick: () -> Unit,
 ) {
     val accent = ShadeTheme.accent
-    val x = ShadeTheme.extras
-    val color = if (active) accent.accent else x.text2
+    val color = when { warning -> ShadeTheme.extras.warning; active -> accent.accent; else -> tint }
     Row(
         Modifier
             .heightIn(min = 48.dp)
@@ -166,15 +191,18 @@ internal fun ToolButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            ShadeIcon(icon, null, tint = color, size = 22.dp)
+            ShadeIcon(icon, null, tint = color, size = 20.dp)
+            if (warning) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(7.dp).clip(CircleShape).background(color))
+            }
             if (active && value == null) {
                 Box(Modifier.align(Alignment.BottomCenter).offset(y = 8.dp).size(4.dp).clip(CircleShape).background(accent.accent))
             }
         }
         if (value != null) {
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(5.dp))
             Text(
-                value, Modifier.widthIn(max = 64.dp).clearAndSetSemantics { },
+                value, Modifier.widthIn(max = 52.dp).clearAndSetSemantics { },
                 style = ShadeMono.medium.copy(fontSize = 12.sp), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -195,61 +223,14 @@ internal fun OutputButton(name: String, headphones: Boolean, onClick: () -> Unit
                 contentDescription = cd
                 stateDescription = name
             }
-            .padding(horizontal = 12.dp),
+            .padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShadeIcon(if (headphones) R.drawable.ic_headphones else R.drawable.ic_speaker, null, tint = x.text2, size = 22.dp)
-        Spacer(Modifier.width(8.dp))
+        ShadeIcon(if (headphones) R.drawable.ic_headphones else R.drawable.ic_speaker, null, tint = x.text2, size = 18.dp)
+        Spacer(Modifier.width(6.dp))
         Text(
             name, Modifier.clearAndSetSemantics { },
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/**
- * The audio source between the seek bar's times: a 28dp pill in a 48dp touch target. Amber when the match is doubtful;
- * [onClick] null = information only (files, podcasts).
- */
-@Composable
-internal fun SourceChip(text: String, doubtful: Boolean, onClick: (() -> Unit)?) {
-    val x = ShadeTheme.extras
-    val color = if (doubtful) x.warning else x.text2
-    val label = stringResource(R.string.source_title)
-    Box(
-        Modifier
-            .padding(horizontal = 8.dp)
-            .then(
-                if (onClick == null) Modifier
-                else Modifier
-                    .wrapContentHeight(unbounded = true)
-                    .height(48.dp)
-                    .clip(PillShape)
-                    .clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            Modifier
-                .heightIn(min = 28.dp)
-                .clip(PillShape)
-                .background(x.surface2)
-                .then(if (doubtful) Modifier.border(1.dp, x.warning.copy(alpha = 0.5f), PillShape) else Modifier)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (doubtful) {
-                ShadeIcon(R.drawable.ic_swap_source, null, tint = color, size = 14.dp)
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(
-                text, Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            if (onClick != null && !doubtful) {
-                Spacer(Modifier.width(4.dp))
-                ShadeIcon(R.drawable.ic_chevron_right, null, tint = color, size = 14.dp)
-            }
-        }
     }
 }

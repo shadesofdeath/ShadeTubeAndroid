@@ -10,8 +10,11 @@
 
 ### Now playing
 
-- The audio source is a small label between the two times. Tap it to choose another version; it turns amber when the
-  match is doubtful. It replaces the **Wrong match?** button.
+- The audio source, speed, sleep timer and info icons are grouped. The source icon replaces the **Wrong match?** button
+  and turns amber when the match is doubtful.
+- The bar at the bottom shows the next song, which opens the queue, and a **Lyrics** button.
+- New shuffle, repeat and share icons.
+- Share sends a local song as a file, and works for podcasts and radio stations.
 - Text stays readable on light and grey covers.
 - The audio output shows its name, and speed and the sleep timer show their value when active.
 - The large cover is always loaded at full size.

@@ -35,13 +35,16 @@ object TrackLinks {
         return WebLinks.recording(id)
     }
 
-    /** The system share sheet with "Title — Artist\nurl"; false when there is no link. */
-    fun share(context: Context, track: Track, url: String = url(track)): Boolean {
-        if (url.isEmpty()) return false
+    /**
+     * The system share sheet with "Title — Artist\nurl"; false when there is no link, unless [linkOptional] (then only the
+     * names are shared).
+     */
+    fun share(context: Context, track: Track, url: String = url(track), linkOptional: Boolean = false): Boolean {
+        if (url.isEmpty() && !linkOptional) return false
         val text = buildString {
             append(track.name)
             if (track.artistLine.isNotEmpty()) append(" — ").append(track.artistLine)
-            append('\n').append(url)
+            if (url.isNotEmpty()) append('\n').append(url)
         }
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         val chooser = Intent.createChooser(send, context.getString(R.string.sheets_share_title))

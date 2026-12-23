@@ -363,5 +363,6 @@ class PlayQueue(
         shuffle = shuffle,
         repeat = repeat,
         generation = generation,
+        nextOrderIndex = upcomingSlot(),
     )
 }

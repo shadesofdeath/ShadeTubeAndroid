@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.content.Context
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -109,6 +110,9 @@ import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.TrackMenuContext
 import com.app.shadetube.ui.sheets.SheetMessages
 import com.app.shadetube.ui.sheets.TrackLinks
+import com.app.shadetube.ui.sheets.sheetScope
+import com.app.shadetube.localfiles.LocalShare
+import kotlinx.coroutines.launch
 import com.app.shadetube.ui.theme.ShadeMotion
 import com.app.shadetube.ui.theme.ShadeRadius
 import com.app.shadetube.ui.theme.ShadeTextStyles
@@ -119,8 +123,8 @@ import kotlin.math.roundToInt
 /**
  * Şimdi Çalıyor (hi-fi part1/part2, REDLINES): full screen over the shell, the cover shared with the mini player
  * ([coverModifier]). Blurred-cover backdrop with the accent glow, context top bar, 348 cover (fits the height), title /
- * artist / like, seek bar with the buffered band (live: "Canlı" + the station's current song), transport (the audio
- * source chip sits between the times), output / speed / sleep / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
+ * artist / like, seek bar with the buffered band (live: "Canlı" + the station's current song), transport, output /
+ * source, speed, sleep, info in one group / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
  * pill that pulls up the panel sheet (the cover then moves into a compact header). Predictive back slides it down.
  */
 @Composable
@@ -137,12 +141,13 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
     val sheet = remember {
         PanelSheetState(scope) { if (reduceNow) tween(ShadeMotion.SHORT) else ShadeMotion.emphasizedTween(ShadeMotion.MEDIUM) }
     }
-    var tab by rememberSaveable { mutableIntStateOf(1) }
+    // Tablets / unfolded foldables: two columns with the panel tabs always showing (SCREENS #26).
+    val twoPane = LocalWindowLayout.current.twoPaneNowPlaying
+    // Phones open the panel from the "next song" bar, so the queue comes first; the always open one starts with lyrics.
+    var tab by rememberSaveable { mutableIntStateOf(if (twoPane) 1 else 0) }
     var karaoke by rememberSaveable { mutableStateOf(false) }
     val live by player.isLiveFlow.collectAsStateWithLifecycle()
     val kind = itemKindOf(t, live)
-    // Tablets / unfolded foldables: two columns with the panel tabs always showing (SCREENS #26).
-    val twoPane = LocalWindowLayout.current.twoPaneNowPlaying
     val bigPx = with(LocalDensity.current) { (if (twoPane) 480.dp else 348.dp).roundToPx() }
     val bigUrl = remember(t.album.images, bigPx) { t.album.images.urlFor(bigPx) }
 
@@ -199,7 +204,8 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             }
             return@BoxWithConstraints
         }
-        val collapsedVisible = 92.dp + navBottom
+        val barHeight = nextUpBarHeight()
+        val collapsedVisible = PANEL_HANDLE + barHeight + 4.dp + navBottom
         val expandedTop = statusTop + 48.dp + 72.dp
         val height = maxHeight
         val collapsedTopPx = with(density) { (height - collapsedVisible).toPx() }
@@ -245,7 +251,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                 .height(height - expandedTop)
                 .offset { IntOffset(0, sheetTop.roundToInt()) }
                 .clip(ShadeRadius.sheet)
-                .background(x.surface1.copy(alpha = (1f - f).coerceIn(0f, 1f))),
+                .background(x.surface1),
         ) {
             Column(
                 Modifier
@@ -259,19 +265,32 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             ) {
                 SheetDragHandle()
                 Spacer(Modifier.height(4.dp))
-                SegmentedPill(
-                    options = listOf(
-                        stringResource(R.string.player_tab_queue),
-                        stringResource(R.string.player_tab_lyrics),
-                        stringResource(R.string.player_tab_related),
-                    ),
-                    selectedIndex = tab,
-                    onSelect = { i ->
-                        if (i == tab && sheet.isExpanded) sheet.collapse() else { tab = i; sheet.expand() }
-                    },
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-                Spacer(Modifier.height(20.dp))
+                // closed: what plays next + Lyrics; the tabs fade in while the panel opens
+                Box(Modifier.fillMaxWidth().height(barHeight), contentAlignment = Alignment.Center) {
+                    if (f > 0.5f) {
+                        val lyrics by lyricsVm.state.collectAsStateWithLifecycle()
+                        NextUpBar(
+                            ctx, lyricsButton(kind, lyrics),
+                            onQueue = { tab = 0; sheet.expand() },
+                            onLyrics = { tab = 1; sheet.expand() },
+                            modifier = Modifier.graphicsLayer { alpha = 2f * f - 1f },
+                        )
+                    } else {
+                        SegmentedPill(
+                            options = listOf(
+                                stringResource(R.string.player_tab_queue),
+                                stringResource(R.string.player_tab_lyrics),
+                                stringResource(R.string.player_tab_related),
+                            ),
+                            selectedIndex = tab,
+                            onSelect = { i ->
+                                if (i == tab && sheet.isExpanded) sheet.collapse() else { tab = i; sheet.expand() }
+                            },
+                            modifier = Modifier.padding(horizontal = 20.dp).graphicsLayer { alpha = 1f - 2f * f },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
             }
             if (f < 0.995f) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -495,17 +514,8 @@ private fun FullPlayer(
             }
         }
         Spacer(Modifier.height(8.dp))
-        val chip = NowPlayingTexts.chipKind(source, status, kind)
-        if (station) LiveRow(liveTitle, status) else SeekSection {
-            if (chip != null) {
-                SourceChip(
-                    NowPlayingTexts.chip(res, chip, source, status, kind, downloaded),
-                    doubtful = chip == SourceChipKind.Doubtful,
-                    onClick = if (chip == SourceChipKind.Info) null else ({ nav.showSourcePicker(t) }),
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
+        if (station) LiveRow(liveTitle, status) else SeekSection()
+        Spacer(Modifier.height(16.dp))
         TransportRow(
             isPlaying = isPlaying,
             shuffle = shuffle,
@@ -518,32 +528,43 @@ private fun FullPlayer(
             onRepeat = { player.cycleRepeat() },
         )
         Spacer(Modifier.height(12.dp))
-        // tools: the output by name, then icons (with their value while active)
+        // tools: the output by name · source, speed, sleep, info in one group · share
+        val sourceState = NowPlayingTexts.sourceState(source, status, kind)
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 OutputButton(output.first, headphones = output.second, onClick = {
                     if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed))
                 })
             }
-            if (!station) {
-                val value = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
-                ToolButton(
-                    R.drawable.ic_speed, stringResource(R.string.player_speed), active = speed != 1f,
-                    value = value.takeIf { speed != 1f }, state = value,
-                ) { speedSheet = true }
-            }
-            val remaining = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
-            ToolButton(
-                R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = remaining,
-                state = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else remaining,
-            ) { sleepSheet = true }
-            if (kind == ItemKind.Episode) {
-                ToolButton(R.drawable.ic_info, stringResource(R.string.np_notes)) { nav.navigate(Screen.PodcastEpisode(t.id)) }
-            } else {
-                ToolButton(R.drawable.ic_share, stringResource(R.string.player_share)) {
-                    val url = TrackLinks.url(t, source.match?.videoId)
-                    if (!TrackLinks.share(context, t, url)) nav.message(res.getString(R.string.np_share_none))
+            ToolGroup {
+                if (sourceState != null && sourceState != SourceState.Info) {
+                    ToolButton(
+                        R.drawable.ic_swap_source, stringResource(R.string.source_title),
+                        state = NowPlayingTexts.sourceText(res, sourceState, source, status, kind, downloaded),
+                        warning = sourceState == SourceState.Doubtful,
+                    ) { nav.showSourcePicker(t) }
                 }
+                if (!station) {
+                    val value = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
+                    ToolButton(
+                        R.drawable.ic_speed, stringResource(R.string.player_speed), active = speed != 1f,
+                        value = value.takeIf { speed != 1f }, state = value,
+                    ) { speedSheet = true }
+                }
+                val remaining = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
+                ToolButton(
+                    R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = remaining,
+                    state = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else remaining,
+                ) { sleepSheet = true }
+                if (kind == ItemKind.Episode) {
+                    ToolButton(R.drawable.ic_info, stringResource(R.string.np_notes)) { nav.navigate(Screen.PodcastEpisode(t.id)) }
+                } else if (sourceState == SourceState.Info) {
+                    val format = NowPlayingTexts.sourceText(res, sourceState, source, status, kind, downloaded)
+                    ToolButton(R.drawable.ic_info, stringResource(R.string.np_source_info), state = format) { nav.message(format) }
+                }
+            }
+            ToolButton(R.drawable.ic_share, stringResource(R.string.player_share), tint = x.text1) {
+                sharePlaying(context, t, kind, source.match?.videoId) { nav.message(it) }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -587,9 +608,36 @@ private fun FullPlayer(
 
 private val MIN_COVER = 200.dp
 
-/** Seek bar with the buffered band; position ticks recompose only this. [between]: the source chip. */
+/** The panel's drag handle with its paddings. */
+private val PANEL_HANDLE = 28.dp
+
+/**
+ * Share of the playing item: a local file as a file, a station with its homepage, a song with its link. An episode is
+ * shared by name only: the audio address of a private feed can hold the listener's own access key.
+ */
+private fun sharePlaying(context: Context, t: Track, kind: ItemKind, videoId: String?, message: (String) -> Unit) {
+    val res = context.resources
+    if (kind == ItemKind.LocalFile) {
+        sheetScope.launch {
+            val r = LocalShare.share(context, listOf(t), res.getString(R.string.menu_share_file)) {
+                message(res.getString(R.string.share_file_preparing))
+            }
+            SheetMessages.shareFile(res, r)?.let(message)
+        }
+        return
+    }
+    val url = when (kind) {
+        ItemKind.Station -> AppGraph.internetRadio.stationFor(t.id)?.homepage.orEmpty()
+        ItemKind.Episode -> ""
+        else -> TrackLinks.url(t, videoId)
+    }
+    val nameOnly = kind == ItemKind.Station || kind == ItemKind.Episode
+    if (!TrackLinks.share(context, t, url, linkOptional = nameOnly)) message(res.getString(R.string.np_share_none))
+}
+
+/** Seek bar with the buffered band; position ticks recompose only this. */
 @Composable
-private fun SeekSection(between: @Composable () -> Unit) {
+private fun SeekSection() {
     val player = AppGraph.player
     val pos by player.position.collectAsStateWithLifecycle()
     SeekBar(
@@ -598,7 +646,6 @@ private fun SeekSection(between: @Composable () -> Unit) {
         onSeek = player::seek,
         bufferedMs = (pos.bufferedFraction * pos.durationMs).toLong(),
         modifier = Modifier.padding(horizontal = 32.dp),
-        between = between,
     )
 }
 

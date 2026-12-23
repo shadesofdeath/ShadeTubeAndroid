@@ -100,7 +100,11 @@ data class QueueSnapshot(
     val repeat: RepeatMode = RepeatMode.Off,
     /** Bumped by playContext / replaceUpcoming (C++ queueGeneration). */
     val generation: Long = 0,
+    /** Order index of the item that plays after the current one, by the player's own rules; -1 = none / not known yet. */
+    val nextOrderIndex: Int = -1,
 ) {
+    val next: Track? get() = order.getOrNull(nextOrderIndex)?.let { items.getOrNull(it) }
+
     val current: Track? get() = order.getOrNull(currentOrderIndex)?.let { items.getOrNull(it) }
 
     /** Tracks in play order. */

@@ -605,7 +605,8 @@
     <string name="np_source_manual_plain">YouTube · выбрано вручную</string>
     <string name="np_source_youtube_score">YouTube · совпадение %1$d%%</string>
     <string name="np_source_resolving">Поиск источника…</string>
-    <string name="np_source_youtube">YouTube · %1$d кбит/с</string>
+    <string name="np_source_info">Сведения об аудио</string>
+    <string name="np_open_queue">Открыть очередь</string>
     <string name="np_source_doubtful">Не та версия?</string>
     <string name="np_source_choose">Выбрать версию</string>
     <string name="np_source_playing">Сейчас играет: %1$s</string>

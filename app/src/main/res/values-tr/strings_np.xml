@@ -27,7 +27,8 @@
     <string name="np_source_manual_plain">YouTube · elle seçildi</string>
     <string name="np_source_youtube_score">YouTube · %%%1$d eşleşme</string>
     <string name="np_source_resolving">Kaynak aranıyor…</string>
-    <string name="np_source_youtube">YouTube · %1$d kbps</string>
+    <string name="np_source_info">Ses ayrıntıları</string>
+    <string name="np_open_queue">Sırayı aç</string>
     <string name="np_source_doubtful">Yanlış sürüm mü?</string>
     <string name="np_source_choose">Sürüm seç</string>
     <string name="np_source_playing">Şu an çalan: %1$s</string>

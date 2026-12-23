@@ -184,4 +184,22 @@ class PlayQueueTest {
         assertEquals(5000, q.current!!.durationMs)
         assertNull(queue().current)
     }
+
+    @Test
+    fun snapshotKnowsWhatPlaysNext() {
+        fun PlayQueue.next() = snapshot(PlayContext(), 0).next?.id
+        val q = queue(setOf("b"))
+        assertNull(q.next()) // empty
+        q.reset(listOf(T("a"), T("b"), T("c")), 0)
+        assertEquals("c", q.next()) // blocked "b" is passed over
+        q.repeat = RepeatMode.One
+        assertEquals("a", q.next())
+        q.repeat = RepeatMode.Off
+        q.pos = 2
+        assertNull(q.next()) // the end
+        q.repeat = RepeatMode.All
+        assertEquals("a", q.next())
+        q.shuffle = true
+        assertNull(q.next()) // the order is drawn again on wrap
+    }
 }

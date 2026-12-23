@@ -27,7 +27,8 @@
     <string name="np_source_manual_plain">YouTube · choisi manuellement</string>
     <string name="np_source_youtube_score">YouTube · correspondance %1$d %%</string>
     <string name="np_source_resolving">Recherche d\'une source…</string>
-    <string name="np_source_youtube">YouTube · %1$d kbps</string>
+    <string name="np_source_info">Détails audio</string>
+    <string name="np_open_queue">Ouvrir la file d\'attente</string>
     <string name="np_source_doubtful">Mauvaise version ?</string>
     <string name="np_source_choose">Choisir la version</string>
     <string name="np_source_playing">En cours : %1$s</string>

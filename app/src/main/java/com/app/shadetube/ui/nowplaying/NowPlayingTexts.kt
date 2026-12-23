@@ -9,33 +9,35 @@ import com.app.shadetube.playback.Status
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** What the chip between the seek bar's times says. All but [Info] open the source picker. */
-internal enum class SourceChipKind { Normal, Doubtful, Searching, Choose, Info }
+/** State of the tools' source icon. All but [Info] (files: shows the format) open the source picker. */
+internal enum class SourceState { Normal, Doubtful, Searching, Choose, Info }
 
-/** Texts of the Now Playing top bar and source chip. */
+/** Texts of the Now Playing top bar and audio source. */
 internal object NowPlayingTexts {
     /** Below this match score the song may be the wrong version (same limit as the source picker's colours). */
     private const val DOUBTFUL_BELOW = 70
 
-    /** Kind of the source chip; null = none (live radio). */
-    fun chipKind(src: CurrentSource, status: Status, kind: ItemKind): SourceChipKind? {
-        if (kind == ItemKind.Station || src.live) return null
-        if (src.local || src.direct || kind == ItemKind.Episode) return SourceChipKind.Info
+    /** null = no source icon (live radio, podcasts). */
+    fun sourceState(src: CurrentSource, status: Status, kind: ItemKind): SourceState? {
+        if (kind == ItemKind.Station || src.live || src.direct || kind == ItemKind.Episode) return null
+        if (src.local) return SourceState.Info
         val m = src.match
         return when {
-            m == null -> if (status == Status.Resolving || status == Status.Buffering) SourceChipKind.Searching else SourceChipKind.Choose
-            !m.manual && m.score.roundToInt() < DOUBTFUL_BELOW -> SourceChipKind.Doubtful
-            else -> SourceChipKind.Normal
+            m == null -> if (status == Status.Resolving || status == Status.Buffering) SourceState.Searching else SourceState.Choose
+            !m.manual && m.score.roundToInt() < DOUBTFUL_BELOW -> SourceState.Doubtful
+            else -> SourceState.Normal
         }
     }
 
-    /** Short text of the source chip; the full one ([source]) is in the source picker. */
-    fun chip(res: Resources, chip: SourceChipKind, src: CurrentSource, status: Status, kind: ItemKind, downloaded: Boolean): String = when (chip) {
-        SourceChipKind.Normal -> if (src.bitrateKbps > 0) res.getString(R.string.np_source_youtube, src.bitrateKbps) else "YouTube"
-        SourceChipKind.Doubtful -> res.getString(R.string.np_source_doubtful)
-        SourceChipKind.Searching -> res.getString(R.string.np_source_resolving)
-        SourceChipKind.Choose -> res.getString(R.string.np_source_choose)
-        SourceChipKind.Info -> source(res, src, status, kind, downloaded).orEmpty()
+    /** What TalkBack reads on the source icon, and the message of [SourceState.Info]. */
+    fun sourceText(res: Resources, state: SourceState, src: CurrentSource, status: Status, kind: ItemKind, downloaded: Boolean): String {
+        val full = source(res, src, status, kind, downloaded).orEmpty()
+        return when (state) {
+            SourceState.Normal, SourceState.Info -> full
+            SourceState.Doubtful -> res.getString(R.string.np_source_doubtful) + " " + full
+            SourceState.Searching -> res.getString(R.string.np_source_resolving)
+            SourceState.Choose -> res.getString(R.string.np_source_choose)
+        }
     }
 
     /** (overline, name) of the playing context ("ÇALMA LİSTESİNDEN" / "Gece Sürüşü"). */
