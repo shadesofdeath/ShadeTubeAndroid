@@ -331,7 +331,22 @@ object Mp4Tags {
      */
     fun write(file: File, tags: Tags): WriteResult {
         val tmp = File(file.path + ".tagtmp")
-        val result: WriteResult
+        val result = rewriteMoov(file, tmp) { rebuildMoov(it, buildMeta(tags)) }
+        if (!tmp.renameTo(file)) {
+            file.delete()
+            if (!tmp.renameTo(file)) {
+                tmp.delete()
+                throw IOException("mp4: could not replace ${file.name}")
+            }
+        }
+        return result
+    }
+
+    /**
+     * Writes [file] to [tmp] with its moov box replaced by what [change] makes of it; every offset that points behind
+     * the moov is patched. [strict]: refuse a fragment that can't be patched instead of copying it as it is.
+     */
+    fun rewriteMoov(file: File, tmp: File, strict: Boolean = false, change: (ByteArray) -> ByteArray): WriteResult {
         RandomAccessFile(file, "r").use { f ->
             val boxes = topLevel(f)
             val moovBox = boxes.singleOrNull { it.type == "moov" } ?: throw IOException("mp4: no (single) moov box")
@@ -340,7 +355,7 @@ object Mp4Tags {
             val oldMoov = ByteArray(moovBox.size.toInt())
             f.seek(moovBox.offset)
             f.readFully(oldMoov)
-            val newMoov = rebuildMoov(oldMoov, buildMeta(tags))
+            val newMoov = change(oldMoov)
             val delta = newMoov.size.toLong() - oldMoov.size
             val mediaAfter = boxes.any { (it.type == "mdat" || it.type == "moof") && it.offset > moovBox.offset }
             var patched = 0
@@ -354,7 +369,9 @@ object Mp4Tags {
                 out.write(newMoov)
                 for (b in boxes) {
                     if (b.offset <= moovBox.offset) continue
-                    if (delta != 0L && (b.type == "moof" || b.type == "mfra") && b.size <= 16L * 1024 * 1024) {
+                    val fragment = delta != 0L && (b.type == "moof" || b.type == "mfra")
+                    if (strict && fragment && (b.size > 16L * 1024 * 1024 || b.headerSize != 8)) throw IOException("mp4: unusual ${b.type} box")
+                    if (fragment && b.size <= 16L * 1024 * 1024) {
                         val bytes = ByteArray(b.size.toInt())
                         f.seek(b.offset)
                         f.readFully(bytes)
@@ -367,18 +384,12 @@ object Mp4Tags {
                         copyRange(f, b.offset, b.end, out)
                     }
                 }
+                // Bytes after the last box (too few for one of their own).
+                boxes.last().let { if (it.end < f.length()) copyRange(f, it.end, f.length(), out) }
                 out.fd.sync()
             }
-            result = WriteResult(delta, patched, mediaAfter)
+            return WriteResult(delta, patched, mediaAfter)
         }
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            if (!tmp.renameTo(file)) {
-                tmp.delete()
-                throw IOException("mp4: could not replace ${file.name}")
-            }
-        }
-        return result
     }
 
     private fun copyRange(f: RandomAccessFile, from: Long, to: Long, out: RandomAccessFile) {

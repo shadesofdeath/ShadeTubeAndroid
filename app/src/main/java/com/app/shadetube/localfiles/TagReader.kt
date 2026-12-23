@@ -1,5 +1,6 @@
 package com.app.shadetube.localfiles
 
+import com.app.shadetube.localfiles.tags.Genres
 import com.app.shadetube.lyrics.LocalLyrics
 import java.io.File
 import java.io.IOException
@@ -47,6 +48,8 @@ data class LocalTags(
     val durationMs: Int = 0,
     /** Embedded picture (front cover preferred), null = none. */
     val picture: ByteArray? = null,
+    /** Several genres are joined with "; ". */
+    val genre: String = "",
 ) {
     fun merge(other: LocalTags): LocalTags = LocalTags(
         title = title.ifEmpty { other.title },
@@ -58,11 +61,12 @@ data class LocalTags(
         year = if (year > 0) year else other.year,
         durationMs = if (durationMs > 0) durationMs else other.durationMs,
         picture = picture ?: other.picture,
+        genre = genre.ifEmpty { other.genre },
     )
 
     override fun equals(other: Any?): Boolean = other is LocalTags && title == other.title && artists == other.artists &&
         albumArtist == other.albumArtist && album == other.album && discNumber == other.discNumber &&
-        trackNumber == other.trackNumber && year == other.year && durationMs == other.durationMs &&
+        trackNumber == other.trackNumber && year == other.year && durationMs == other.durationMs && genre == other.genre &&
         (picture?.contentEquals(other.picture ?: ByteArray(0)) ?: (other.picture == null))
 
     override fun hashCode(): Int = title.hashCode() * 31 + artists.hashCode()
@@ -75,7 +79,7 @@ data class LocalTags(
  *  - ID3v2.2 / 2.3 / 2.4 (text frames, APIC / PIC; whole-tag and per-frame unsynchronisation) and ID3v1 at the end;
  *  - FLAC STREAMINFO (duration), VORBIS_COMMENT, PICTURE;
  *  - Ogg Vorbis / Opus comments (incl. METADATA_BLOCK_PICTURE) and the last page's granule (duration);
- *  - MP4 / M4A `moov/mvhd` (duration) and `moov/udta/meta/ilst` (©nam ©ART aART ©alb trkn disk ©day covr);
+ *  - MP4 / M4A `moov/mvhd` (duration) and `moov/udta/meta/ilst` (©nam ©ART aART ©alb trkn disk ©day ©gen covr);
  *  - WAV `fmt ` / `data` (duration), LIST/INFO and an embedded "id3 " chunk;
  *  - MP3 duration from the Xing / Info / VBRI header, else the bitrate (CBR).
  * Multi-valued artists ("A; B", or v2.4 / Vorbis multiple values) are split and de-duplicated like the C++
@@ -131,7 +135,7 @@ object TagReader {
         for (k in 7 downTo 0) v = (v shl 8) or u8(b, i + k).toLong()
         return v
     }
-    private fun syncsafe(b: ByteArray, i: Int): Long =
+    internal fun syncsafe(b: ByteArray, i: Int): Long =
         ((u8(b, i) and 0x7F).toLong() shl 21) or ((u8(b, i + 1) and 0x7F).toLong() shl 14) or
             ((u8(b, i + 2) and 0x7F).toLong() shl 7) or (u8(b, i + 3) and 0x7F).toLong()
 
@@ -207,7 +211,7 @@ object TagReader {
     }
 
     /** The values of a text frame body (v2.4 separates several with NUL; every value of UTF-16 has its own BOM). */
-    private fun textValues(d: ByteArray): List<String> {
+    internal fun textValues(d: ByteArray): List<String> {
         if (d.isEmpty()) return emptyList()
         val enc = u8(d, 0)
         if (enc > 3) return emptyList()
@@ -229,7 +233,7 @@ object TagReader {
     }
 
     /** APIC (v2.3 / 2.4) or PIC (v2.2): (picture type, image bytes). */
-    private fun pictureFrame(d: ByteArray, v22: Boolean): Pair<Int, ByteArray>? {
+    internal fun pictureFrame(d: ByteArray, v22: Boolean): Pair<Int, ByteArray>? {
         if (d.size < 4) return null
         val enc = u8(d, 0)
         var p = 1
@@ -251,6 +255,22 @@ object TagReader {
         }
         if (p >= d.size) return null
         return type to d.copyOfRange(p, d.size)
+    }
+
+    /**
+     * The size of a v2.4 frame: syncsafe by the specification, but some taggers (old iTunes) wrote plain numbers. Those
+     * count when only they lead to another frame, the padding or the end of the tag.
+     */
+    private fun size24(src: ByteSource, frameHead: ByteArray, data: Long, tagEnd: Long): Long {
+        val size = syncsafe(frameHead, 4)
+        val plain = be32(frameHead, 4)
+        fun fits(n: Long): Boolean {
+            if (data + n > tagEnd) return false
+            if (tagEnd - data - n < 10) return true
+            val next = src.read(data + n, 4)
+            return next.size == 4 && (next[0].toInt() == 0 || next.all { it in 'A'.code..'Z'.code || it in '0'.code..'9'.code })
+        }
+        return if (plain != size && !fits(size) && fits(plain)) plain else size
     }
 
     private fun id3v2(file: ByteSource, wantPicture: Boolean): LocalTags {
@@ -283,6 +303,8 @@ object TagReader {
         var track = 0
         var disc = 0
         var year = 0
+        var originalYear = 0
+        var genre = ""
         var lengthMs = 0
         var picture: ByteArray? = null
         var pictureType = -1
@@ -290,7 +312,7 @@ object TagReader {
             val fh = src.read(pos, headLen)
             if (fh.size < headLen || fh[0].toInt() == 0) break // padding
             val id = String(fh, 0, if (ver == 2) 3 else 4, Charsets.ISO_8859_1)
-            val size = when (ver) { 2 -> be24(fh, 3).toLong(); 4 -> syncsafe(fh, 4); else -> be32(fh, 4) }
+            val size = when (ver) { 2 -> be24(fh, 3).toLong(); 4 -> size24(src, fh, pos + headLen, tagEnd); else -> be32(fh, 4) }
             val fmt = if (ver == 2) 0 else u8(fh, 9)
             val data = pos + headLen
             if (size <= 0 || data + size > tagEnd) break
@@ -327,16 +349,18 @@ object TagReader {
                 "TALB", "TAL" -> if (album.isEmpty()) album = values[0]
                 "TRCK", "TRK" -> if (track == 0) track = minOf(leadingNumber(values[0], 4), 9999)
                 "TPOS", "TPA" -> if (disc == 0) disc = minOf(leadingNumber(values[0]), 999)
-                "TYER", "TYE", "TDRC", "TDOR", "TORY" -> if (year == 0) year = yearOf(values[0])
+                "TYER", "TYE", "TDRC" -> if (year == 0) year = yearOf(values[0])
+                "TDOR", "TORY" -> if (originalYear == 0) originalYear = yearOf(values[0]) // only when the release has no year
+                "TCON", "TCO" -> if (genre.isEmpty()) genre = Genres.fromId3(values)
                 "TLEN", "TLE" -> if (lengthMs == 0) lengthMs = values[0].trim().toLongOrNull()?.coerceIn(0, Int.MAX_VALUE.toLong())?.toInt() ?: 0
             }
         }
-        return LocalTags(title, artists, albumArtist, album, disc, track, year, lengthMs, picture)
+        return LocalTags(title, artists, albumArtist, album, disc, track, if (year > 0) year else originalYear, lengthMs, picture, genre)
     }
 
     private val TEXT_FRAMES = setOf(
-        "TIT2", "TPE1", "TPE2", "TALB", "TRCK", "TPOS", "TYER", "TDRC", "TDOR", "TORY", "TLEN",
-        "TT2", "TP1", "TP2", "TAL", "TRK", "TPA", "TYE", "TLE",
+        "TIT2", "TPE1", "TPE2", "TALB", "TRCK", "TPOS", "TYER", "TDRC", "TDOR", "TORY", "TLEN", "TCON",
+        "TT2", "TP1", "TP2", "TAL", "TRK", "TPA", "TYE", "TLE", "TCO",
     )
 
     /** ID3v1 at the end of the file ("TAG" + 30 title, 30 artist, 30 album, 4 year, 30 comment / v1.1 track). */
@@ -356,6 +380,7 @@ object TagReader {
             album = field(63, 30),
             year = yearOf(field(93, 4)),
             trackNumber = if (b[125].toInt() == 0 && b[126].toInt() != 0) u8(b, 126) else 0,
+            genre = Genres.name(u8(b, 127)),
         )
     }
 
@@ -386,6 +411,7 @@ object TagReader {
                 year = yearOf(first("DATE", "YEAR", "ORIGINALDATE")),
                 durationMs = durationMs,
                 picture = picture,
+                genre = splitValues(all("GENRE")).joinToString("; "),
             )
         }
     }
@@ -418,7 +444,7 @@ object TagReader {
     }
 
     /** A FLAC PICTURE block: (picture type, image bytes). */
-    private fun flacPicture(b: ByteArray): Pair<Int, ByteArray>? {
+    internal fun flacPicture(b: ByteArray): Pair<Int, ByteArray>? {
         if (b.size < 32) return null
         val type = be32(b, 0).toInt()
         var i = 4
@@ -586,6 +612,8 @@ object TagReader {
         var track = 0
         var disc = 0
         var year = 0
+        val genres = ArrayList<String>()
+        var genreNumber = ""
         var picture: ByteArray? = null
         for (item in children(src, ilst.content, ilst.end)) {
             val isCover = item.type == "covr"
@@ -605,14 +633,17 @@ object TagReader {
                     "trkn" -> if (track == 0 && v.size >= 4) track = minOf(be16(v, 2), 9999)
                     "disk" -> if (disc == 0 && v.size >= 4) disc = minOf(be16(v, 2), 999)
                     "©day" -> if (year == 0) year = yearOf(text())
+                    "©gen" -> genres += text()
+                    "gnre" -> if (v.size >= 2) genreNumber = Genres.name(be16(v, 0) - 1)
                     "covr" -> if (picture == null) picture = v
                 }
             }
         }
-        return LocalTags(title, splitValues(artists), albumArtist, album, disc, track, year, durationMs, picture)
+        val genre = splitValues(genres).joinToString("; ").ifEmpty { genreNumber }
+        return LocalTags(title, splitValues(artists), albumArtist, album, disc, track, year, durationMs, picture, genre)
     }
 
-    private val MP4_ITEMS = setOf("©nam", "©ART", "aART", "©alb", "trkn", "disk", "©day", "covr")
+    private val MP4_ITEMS = setOf("©nam", "©ART", "aART", "©alb", "trkn", "disk", "©day", "©gen", "gnre", "covr")
 
     // ---- WAV ------------------------------------------------------------------------------------------------------
     private fun wav(src: ByteSource, wantPicture: Boolean): LocalTags {
@@ -658,6 +689,7 @@ object TagReader {
             album = v["IPRD"] ?: "",
             trackNumber = leadingNumber(v["ITRK"] ?: v["IPRT"] ?: "", 4),
             year = yearOf(v["ICRD"] ?: ""),
+            genre = v["IGNR"] ?: "",
         )
     }
 
