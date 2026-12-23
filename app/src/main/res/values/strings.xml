@@ -131,14 +131,13 @@
     <string name="player_playing_from_album">Playing from album</string>
     <string name="player_playing_from_radio">Artist radio</string>
     <string name="player_source_badge">YouTube · %1$d kbps · %2$d%% match</string>
-    <string name="player_wrong_match">Wrong match?</string>
     <string name="player_speed">Speed</string>
     <string name="player_speed_value">%1$s×</string>
     <string name="player_sleep_timer">Sleep timer</string>
     <string name="player_sleep_remaining">%1$d min</string>
     <string name="player_sleep_end_of_track">End of track</string>
     <string name="player_output">Output device</string>
-    <string name="player_output_phone">Phone</string>
+    <string name="player_output_phone">This phone</string>
     <string name="player_output_headphones">Headphones</string>
     <string name="player_share">Share</string>
     <string name="player_tab_queue">Up next</string>

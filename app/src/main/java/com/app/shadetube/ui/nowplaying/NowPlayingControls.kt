@@ -1,7 +1,13 @@
 package com.app.shadetube.ui.nowplaying
 
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.app.shadetube.ui.theme.PillShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.DrawableRes
@@ -15,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +32,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,9 +44,8 @@ import com.app.shadetube.ui.components.ShadeIcon
 import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.theme.ShadeMono
 import com.app.shadetube.ui.theme.ShadeTheme
-import java.util.Locale
 
-/** Top bar 48: chevron-down 48 · centered overline 11 + 13/600 context name · more 48. */
+/** Top bar 48: chevron-down 48 · centered overline 12 + 13/600 context name · more 48. */
 @Composable
 internal fun NowPlayingTopBar(overline: String, name: String, onCollapse: () -> Unit, onMore: (() -> Unit)?, modifier: Modifier = Modifier) {
     val x = ShadeTheme.extras
@@ -50,8 +53,8 @@ internal fun NowPlayingTopBar(overline: String, name: String, onCollapse: () -> 
         ShadeIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_collapse_cd), onCollapse, tint = x.text1, size = 48.dp)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                overline.uppercase(LocalConfiguration.current.locales[0] ?: Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.8.sp),
+                overline,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp),
                 color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (name.isNotEmpty()) {
@@ -135,54 +138,118 @@ private fun ToggleIcon(@DrawableRes icon: Int, cd: String, state: String, active
     }
 }
 
-/** Secondary tool (REDLINES y=714): 56 wide, 22 icon + 10 label (mono for values), accent when active. */
+/** Secondary tool: a 48dp icon; [value] ("1.5×", "20 min") beside it while active. A dot marks an active one without value. */
 @Composable
 internal fun ToolButton(
     @DrawableRes icon: Int,
-    label: String,
     contentDescription: String,
-    active: Boolean,
-    mono: Boolean,
-    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    value: String? = null,
+    state: String? = value,
     onClick: () -> Unit,
 ) {
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
     val color = if (active) accent.accent else x.text2
-    Column(
-        modifier
-            .width(64.dp)
-            .clip(RoundedCornerShape(12.dp))
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .widthIn(min = 48.dp)
+            .clip(PillShape)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { this.contentDescription = contentDescription }
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .semantics(mergeDescendants = true) {
+                this.contentDescription = contentDescription
+                if (state != null) stateDescription = state
+            }
+            .padding(horizontal = if (value != null) 8.dp else 0.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ShadeIcon(icon, null, tint = color, size = 22.dp)
-        Spacer(Modifier.height(4.dp))
+        Box(contentAlignment = Alignment.Center) {
+            ShadeIcon(icon, null, tint = color, size = 22.dp)
+            if (active && value == null) {
+                Box(Modifier.align(Alignment.BottomCenter).offset(y = 8.dp).size(4.dp).clip(CircleShape).background(accent.accent))
+            }
+        }
+        if (value != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                value, Modifier.widthIn(max = 64.dp).clearAndSetSemantics { },
+                style = ShadeMono.medium.copy(fontSize = 12.sp), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Where the sound comes out, by name ("This phone", "Galaxy Buds"); opens the system's output switcher. */
+@Composable
+internal fun OutputButton(name: String, headphones: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val x = ShadeTheme.extras
+    val cd = stringResource(R.string.player_output)
+    Row(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(PillShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = cd
+                stateDescription = name
+            }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ShadeIcon(if (headphones) R.drawable.ic_headphones else R.drawable.ic_speaker, null, tint = x.text2, size = 22.dp)
+        Spacer(Modifier.width(8.dp))
         Text(
-            label,
-            style = if (mono) ShadeMono.small.copy(fontSize = 10.sp) else MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-            color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            name, Modifier.clearAndSetSemantics { },
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp), color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-/** "Yanlış eşleşme?" text button (12/600 accent, 48 hit). */
+/**
+ * The audio source between the seek bar's times: a 28dp pill in a 48dp touch target. Amber when the match is doubtful;
+ * [onClick] null = information only (files, podcasts).
+ */
 @Composable
-internal fun WrongMatchButton(onClick: () -> Unit) {
+internal fun SourceChip(text: String, doubtful: Boolean, onClick: (() -> Unit)?) {
+    val x = ShadeTheme.extras
+    val color = if (doubtful) x.warning else x.text2
+    val label = stringResource(R.string.source_title)
     Box(
         Modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 8.dp)
+            .then(
+                if (onClick == null) Modifier
+                else Modifier
+                    .wrapContentHeight(unbounded = true)
+                    .height(48.dp)
+                    .clip(PillShape)
+                    .clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            stringResource(R.string.player_wrong_match),
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-            color = ShadeTheme.accent.accent, maxLines = 1,
-        )
+        Row(
+            Modifier
+                .heightIn(min = 28.dp)
+                .clip(PillShape)
+                .background(x.surface2)
+                .then(if (doubtful) Modifier.border(1.dp, x.warning.copy(alpha = 0.5f), PillShape) else Modifier)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (doubtful) {
+                ShadeIcon(R.drawable.ic_swap_source, null, tint = color, size = 14.dp)
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                text, Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (onClick != null && !doubtful) {
+                Spacer(Modifier.width(4.dp))
+                ShadeIcon(R.drawable.ic_chevron_right, null, tint = color, size = 14.dp)
+            }
+        }
     }
 }

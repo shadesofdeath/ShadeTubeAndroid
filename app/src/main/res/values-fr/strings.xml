@@ -128,14 +128,13 @@
     <string name="player_playing_from_album">Lecture depuis l\'album</string>
     <string name="player_playing_from_radio">Radio de l\'artiste</string>
     <string name="player_source_badge">YouTube · %1$d kbps · correspondance %2$d %%</string>
-    <string name="player_wrong_match">Mauvaise correspondance ?</string>
     <string name="player_speed">Vitesse</string>
     <string name="player_speed_value">%1$s×</string>
     <string name="player_sleep_timer">Minuteur de veille</string>
     <string name="player_sleep_remaining">%1$d min</string>
     <string name="player_sleep_end_of_track">Fin du titre</string>
     <string name="player_output">Appareil de sortie</string>
-    <string name="player_output_phone">Téléphone</string>
+    <string name="player_output_phone">Ce téléphone</string>
     <string name="player_output_headphones">Écouteurs</string>
     <string name="player_share">Partager</string>
     <string name="player_tab_queue">À suivre</string>

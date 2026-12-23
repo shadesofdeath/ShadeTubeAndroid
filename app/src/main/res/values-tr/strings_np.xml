@@ -27,9 +27,11 @@
     <string name="np_source_manual_plain">YouTube · elle seçildi</string>
     <string name="np_source_youtube_score">YouTube · %%%1$d eşleşme</string>
     <string name="np_source_resolving">Kaynak aranıyor…</string>
+    <string name="np_source_youtube">YouTube · %1$d kbps</string>
+    <string name="np_source_doubtful">Yanlış sürüm mü?</string>
+    <string name="np_source_choose">Sürüm seç</string>
+    <string name="np_source_playing">Şu an çalan: %1$s</string>
     <string name="np_speed_title">Oynatma hızı</string>
-    <string name="np_sleep_short">Uyku</string>
-    <string name="np_sleep_end_short">Şarkı sonu</string>
     <string name="np_sleep_at_end_active">Bu şarkı bitince duracak</string>
     <string name="np_sleep_left">%1$d dk kaldı</string>
     <string name="np_sleep_minutes">%1$d dakika</string>

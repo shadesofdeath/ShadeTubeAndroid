@@ -63,7 +63,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import com.app.shadetube.ui.theme.CoverBackdrop
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -96,7 +100,6 @@ import com.app.shadetube.ui.components.SeekBar
 import com.app.shadetube.ui.components.SegmentedPill
 import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.components.SheetDragHandle
-import com.app.shadetube.ui.components.SourceBadge
 import com.app.shadetube.ui.components.coverGlow
 import com.app.shadetube.ui.components.coverShadow
 import com.app.shadetube.ui.components.urlFor
@@ -116,8 +119,8 @@ import kotlin.math.roundToInt
 /**
  * Şimdi Çalıyor (hi-fi part1/part2, REDLINES): full screen over the shell, the cover shared with the mini player
  * ([coverModifier]). Blurred-cover backdrop with the accent glow, context top bar, 348 cover (fits the height), title /
- * artist / like, seek bar with the buffered band (live: "Canlı" + the station's current song), transport, the source
- * badge + "Yanlış eşleşme?", speed / sleep / output / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
+ * artist / like, seek bar with the buffered band (live: "Canlı" + the station's current song), transport (the audio
+ * source chip sits between the times), output / speed / sleep / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
  * pill that pulls up the panel sheet (the cover then moves into a compact header). Predictive back slides it down.
  */
 @Composable
@@ -138,10 +141,10 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
     var karaoke by rememberSaveable { mutableStateOf(false) }
     val live by player.isLiveFlow.collectAsStateWithLifecycle()
     val kind = itemKindOf(t, live)
-    val bigPx = with(LocalDensity.current) { 348.dp.roundToPx() }
-    val bigUrl = remember(t.album.images, bigPx) { t.album.images.urlFor(bigPx) }
     // Tablets / unfolded foldables: two columns with the panel tabs always showing (SCREENS #26).
     val twoPane = LocalWindowLayout.current.twoPaneNowPlaying
+    val bigPx = with(LocalDensity.current) { (if (twoPane) 480.dp else 348.dp).roundToPx() }
+    val bigUrl = remember(t.album.images, bigPx) { t.album.images.urlFor(bigPx) }
 
     LaunchedEffect(panelRequest) {
         when (panel) {
@@ -188,7 +191,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
         val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         if (twoPane) {
             TwoPaneNowPlaying(
-                t, kind, vm, lyricsVm, bigUrl, coverModifier, tab, onTab = { tab = it }, onClose = onClose,
+                t, kind, vm, lyricsVm, bigUrl, bigPx, coverModifier, tab, onTab = { tab = it }, onClose = onClose,
                 onKaraoke = { karaoke = true }, statusTop = statusTop, navBottom = navBottom,
             )
             AnimatedVisibility(karaoke, enter = fadeIn(tween(ShadeMotion.STANDARD)), exit = fadeOut(tween(ShadeMotion.STANDARD))) {
@@ -208,7 +211,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
 
         if (f > 0.02f) {
             FullPlayer(
-                t, kind, vm, bigUrl, coverModifier, landscape = maxWidth > maxHeight,
+                t, kind, vm, bigUrl, bigPx, coverModifier, landscape = maxWidth > maxHeight,
                 modifier =
                 Modifier
                     .fillMaxSize()
@@ -299,6 +302,7 @@ private fun TwoPaneNowPlaying(
     vm: NowPlayingViewModel,
     lyricsVm: LyricsViewModel,
     bigUrl: String?,
+    bigPx: Int,
     coverModifier: Modifier,
     tab: Int,
     onTab: (Int) -> Unit,
@@ -328,7 +332,7 @@ private fun TwoPaneNowPlaying(
         )
         Row(Modifier.weight(1f).fillMaxWidth().padding(bottom = navBottom + 20.dp)) {
             FullPlayer(
-                t, kind, vm, bigUrl, coverModifier,
+                t, kind, vm, bigUrl, bigPx, coverModifier,
                 modifier = Modifier.weight(0.45f).fillMaxHeight().padding(start = 8.dp),
                 maxCover = 480.dp,
             )
@@ -365,15 +369,27 @@ private fun TwoPaneNowPlaying(
 }
 
 /**
- * Backdrop: API 31+ the cover blurred 60dp at 1.2× under surface0 @70 %; always an accent glow from the top and a
- * fade to surface0 at the bottom (below API 31 the glow alone — the design's own fallback).
+ * Backdrop: API 31+ the cover blurred 60dp at 1.2× under surface0 @70 % or more ([CoverBackdrop]: as much as the text
+ * needs on this cover); always an accent glow from the top and a fade to surface0 at the bottom (below API 31 the glow
+ * alone — the design's own fallback).
  */
 @Composable
 internal fun NowPlayingBackdrop(url: String?, strong: Boolean = false) {
     val x = ShadeTheme.extras
     val accent = ShadeTheme.accent
+    val context = LocalContext.current.applicationContext
+    val blurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && url != null
+    // Keeps the last cover's tones while the next one loads, so the backdrop does not flash between songs.
+    var tones by remember { mutableStateOf(url?.let { CoverBackdrop.cachedTones(it) } ?: CoverBackdrop.UNKNOWN) }
+    LaunchedEffect(url) { if (url != null && blurred) tones = CoverBackdrop.tones(context, url) ?: CoverBackdrop.UNKNOWN }
+    val levels = remember(tones, blurred, x.surface0, x.text2, accent.glow, strong) {
+        CoverBackdrop.levels(if (blurred) tones else emptyList(), x.surface0, accent.glow, x.text2, if (strong) 0.78f else 0.70f)
+    }
+    val fade = tween<Float>(if (ShadeTheme.reduceMotion) ShadeMotion.SHORT else ShadeMotion.STANDARD)
+    val scrim by animateFloatAsState(levels.scrim, fade, label = "scrim")
+    val glow by animateFloatAsState(levels.glow, fade, label = "glow")
     Box(Modifier.fillMaxSize().background(x.surface0)) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && url != null) {
+        if (blurred) {
             Artwork(
                 url,
                 Modifier
@@ -383,13 +399,13 @@ internal fun NowPlayingBackdrop(url: String?, strong: Boolean = false) {
                 kind = ArtworkKind.Track,
                 shape = RectangleShape,
             )
-            Box(Modifier.fillMaxSize().background(x.surface0.copy(alpha = if (strong) 0.78f else 0.70f)))
+            Box(Modifier.fillMaxSize().drawBehind { drawRect(x.surface0.copy(alpha = scrim)) })
         }
         Box(
             Modifier.fillMaxSize().drawBehind {
                 drawRect(
                     Brush.radialGradient(
-                        listOf(accent.glow, Color.Transparent),
+                        listOf(accent.glow.copy(alpha = accent.glow.alpha * glow), Color.Transparent),
                         center = Offset(size.width / 2f, size.height * 0.28f),
                         radius = size.width * 1.1f,
                     ),
@@ -410,6 +426,7 @@ private fun FullPlayer(
     kind: ItemKind,
     vm: NowPlayingViewModel,
     bigUrl: String?,
+    bigPx: Int,
     coverModifier: Modifier,
     modifier: Modifier,
     landscape: Boolean = false,
@@ -455,6 +472,7 @@ private fun FullPlayer(
                         else -> ArtworkKind.Track
                     },
                     shape = ShadeRadius.coverLarge,
+                    decodePx = bigPx, // it grows from the mini player's 48dp cover
                 )
             }
         }
@@ -463,7 +481,7 @@ private fun FullPlayer(
         // title / artist · album / like
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(t.name, style = ShadeTextStyles.nowPlayingTitle, color = x.text1, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(t.name, style = ShadeTextStyles.nowPlayingTitle.copy(fontSize = 24.sp, lineHeight = 29.sp), color = x.text1, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val sub = if (station && liveTitle.isNotEmpty()) liveTitle else NowPlayingTexts.artistAlbum(t)
                 if (sub.isNotEmpty()) {
                     Text(
@@ -476,8 +494,18 @@ private fun FullPlayer(
                 LikeButton(liked, onToggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) } })
             }
         }
+        Spacer(Modifier.height(8.dp))
+        val chip = NowPlayingTexts.chipKind(source, status, kind)
+        if (station) LiveRow(liveTitle, status) else SeekSection {
+            if (chip != null) {
+                SourceChip(
+                    NowPlayingTexts.chip(res, chip, source, status, kind, downloaded),
+                    doubtful = chip == SourceChipKind.Doubtful,
+                    onClick = if (chip == SourceChipKind.Info) null else ({ nav.showSourcePicker(t) }),
+                )
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        if (station) LiveRow(liveTitle, status) else SeekSection()
         TransportRow(
             isPlaying = isPlaying,
             shuffle = shuffle,
@@ -489,52 +517,30 @@ private fun FullPlayer(
             onNext = player::next,
             onRepeat = { player.cycleRepeat() },
         )
-        Spacer(Modifier.height(4.dp))
-        // source badge + "Yanlış eşleşme?"
-        val badge = NowPlayingTexts.source(res, source, status, kind, downloaded)
-        val canPick = kind == ItemKind.Song && !source.local && !source.live && !source.direct
-        Row(
-            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (badge != null) SourceBadge(badge)
-            if (canPick) {
-                Spacer(Modifier.width(4.dp))
-                WrongMatchButton { nav.showSourcePicker(t) }
+        Spacer(Modifier.height(12.dp))
+        // tools: the output by name, then icons (with their value while active)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                OutputButton(output.first, headphones = output.second, onClick = {
+                    if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed))
+                })
             }
-        }
-        // secondary tools
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 32.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
             if (!station) {
+                val value = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
                 ToolButton(
-                    R.drawable.ic_speed, stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed)),
-                    stringResource(R.string.player_speed), active = speed != 1f, mono = true,
+                    R.drawable.ic_speed, stringResource(R.string.player_speed), active = speed != 1f,
+                    value = value.takeIf { speed != 1f }, state = value,
                 ) { speedSheet = true }
             }
-            val sleepLabel = when {
-                sleep > 0 -> stringResource(R.string.player_sleep_remaining, sleep.toInt())
-                sleep < 0 -> stringResource(R.string.np_sleep_end_short)
-                else -> stringResource(R.string.np_sleep_short)
-            }
-            ToolButton(R.drawable.ic_sleep_timer, sleepLabel, stringResource(R.string.player_sleep_timer), active = sleep != 0L, mono = sleep > 0) {
-                sleepSheet = true
-            }
+            val remaining = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
             ToolButton(
-                if (output.second) R.drawable.ic_headphones else R.drawable.ic_speaker, output.first,
-                stringResource(R.string.player_output), active = false, mono = false,
-            ) {
-                if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed))
-            }
+                R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = remaining,
+                state = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else remaining,
+            ) { sleepSheet = true }
             if (kind == ItemKind.Episode) {
-                ToolButton(R.drawable.ic_info, stringResource(R.string.np_notes), stringResource(R.string.np_notes), active = false, mono = false) {
-                    nav.navigate(Screen.PodcastEpisode(t.id))
-                }
+                ToolButton(R.drawable.ic_info, stringResource(R.string.np_notes)) { nav.navigate(Screen.PodcastEpisode(t.id)) }
             } else {
-                ToolButton(R.drawable.ic_share, stringResource(R.string.player_share), stringResource(R.string.player_share), active = false, mono = false) {
+                ToolButton(R.drawable.ic_share, stringResource(R.string.player_share)) {
                     val url = TrackLinks.url(t, source.match?.videoId)
                     if (!TrackLinks.share(context, t, url)) nav.message(res.getString(R.string.np_share_none))
                 }
@@ -552,20 +558,38 @@ private fun FullPlayer(
             ) { controls() }
         }
     } else {
-        Column(modifier) {
-            Spacer(Modifier.height(12.dp))
-            cover(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp))
-            Spacer(Modifier.height(24.dp))
-            controls()
+        // The cover takes what the controls leave, down to MIN_COVER; then (large text, small windows) the page scrolls.
+        BoxWithConstraints(modifier) {
+            val viewport = constraints.maxHeight
+            val scroll = rememberScrollState()
+            Layout(
+                contents = listOf(
+                    { cover(Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 12.dp, bottom = 20.dp)) },
+                    { Column(Modifier.fillMaxWidth()) { controls() } },
+                ),
+                modifier = Modifier.fillMaxWidth().verticalScroll(scroll, enabled = scroll.maxValue > 0),
+            ) { (coverBox, controlsBox), c ->
+                val width = c.maxWidth
+                val below = controlsBox.map { it.measure(Constraints.fixedWidth(width)) }
+                val belowHeight = below.sumOf { it.height }
+                val coverHeight = maxOf(viewport - belowHeight, (MIN_COVER + 32.dp).roundToPx())
+                val above = coverBox.map { it.measure(Constraints.fixed(width, coverHeight)) }
+                layout(width, coverHeight + belowHeight) {
+                    above.forEach { it.place(0, 0) }
+                    below.forEach { it.place(0, coverHeight) }
+                }
+            }
         }
     }
     if (speedSheet) SpeedSheet { speedSheet = false }
     if (sleepSheet) SleepSheet(sleep) { sleepSheet = false }
 }
 
-/** Seek bar with the buffered band; position ticks recompose only this. */
+private val MIN_COVER = 200.dp
+
+/** Seek bar with the buffered band; position ticks recompose only this. [between]: the source chip. */
 @Composable
-private fun SeekSection() {
+private fun SeekSection(between: @Composable () -> Unit) {
     val player = AppGraph.player
     val pos by player.position.collectAsStateWithLifecycle()
     SeekBar(
@@ -574,6 +598,7 @@ private fun SeekSection() {
         onSeek = player::seek,
         bufferedMs = (pos.bufferedFraction * pos.durationMs).toLong(),
         modifier = Modifier.padding(horizontal = 32.dp),
+        between = between,
     )
 }
 

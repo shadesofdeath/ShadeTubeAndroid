@@ -26,9 +26,11 @@
     <string name="np_source_manual_plain">YouTube · picked manually</string>
     <string name="np_source_youtube_score">YouTube · %1$d%% match</string>
     <string name="np_source_resolving">Finding a source…</string>
+    <string name="np_source_youtube">YouTube · %1$d kbps</string>
+    <string name="np_source_doubtful">Wrong version?</string>
+    <string name="np_source_choose">Choose version</string>
+    <string name="np_source_playing">Playing now: %1$s</string>
     <string name="np_speed_title">Playback speed</string>
-    <string name="np_sleep_short">Sleep</string>
-    <string name="np_sleep_end_short">Song end</string>
     <string name="np_sleep_at_end_active">Stops when this song ends</string>
     <string name="np_sleep_left">%1$d min left</string>
     <string name="np_sleep_minutes">%1$d minutes</string>

@@ -4,11 +4,13 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -39,7 +42,7 @@ import com.app.shadetube.ui.theme.ShadeTheme
  * buffered accent.progressTrack → played accent; thumb 12dp, 16dp while dragging (heartPop spring). Times below
  * (8dp gap) in mono 12 text2. Tap or drag to seek; [onSeek] fires once on release (the bar shows the dragged
  * position meanwhile; [onScrub] reports it live, e.g. for a lyrics preview). Accessible via progress semantics with
- * a setProgress action.
+ * a setProgress action. [between] goes between the two times (Now Playing: the source chip); the times row is then 40dp.
  */
 @Composable
 fun SeekBar(
@@ -51,6 +54,7 @@ fun SeekBar(
     enabled: Boolean = true,
     showTimes: Boolean = true,
     onScrub: ((Long?) -> Unit)? = null,
+    between: (@Composable () -> Unit)? = null,
 ) {
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
@@ -122,10 +126,14 @@ fun SeekBar(
         }
         if (showTimes) {
             // the 24dp touch strip already leaves the 8dp gap below the 4dp bar
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().heightIn(min = if (between != null) 40.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
                 val style = ShadeMono.medium.copy(fontSize = 12.sp)
                 Text(formatDuration(shownPos), style = style, color = x.text2)
-                Spacer(Modifier.weight(1f))
+                if (between != null) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { between() }
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
                 Text(formatDuration(dur), style = style, color = x.text2)
             }
         }

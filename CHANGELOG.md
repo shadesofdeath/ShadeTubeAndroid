@@ -8,6 +8,14 @@
 - Radio and Podcasts are separate screens. The download progress ring moved from Library to More.
 - Removed the Downloads, Local and Podcasts shortcuts from Library; they are in More.
 
+### Now playing
+
+- The audio source is a small label between the two times. Tap it to choose another version; it turns amber when the
+  match is doubtful. It replaces the **Wrong match?** button.
+- Text stays readable on light and grey covers.
+- The audio output shows its name, and speed and the sleep timer show their value when active.
+- The large cover is always loaded at full size.
+
 ### Local files and Downloads
 
 - New **Local files** screen: the songs come first, with a Folders tab, sorting, Shuffle and search.

@@ -54,6 +54,8 @@ these rules keep them from colliding.
   `SongSortSheet`.
 - Selecting songs (Local files): long press starts it; the top bar then shows the count and the actions, Back and the
   arrow end it, and rows are `selected` for TalkBack. Editing one song is `TagEditorScreen`, several `BatchTagScreen`.
+- Now Playing: text sits on the blurred cover, so its scrim comes from `ui/theme/CoverBackdrop.kt` (text2 stays at 4.5:1 on
+  any cover); do not hard-code one. Covers that take part in the shared element pass `decodePx` to `Artwork`.
 - Tab roots: hook the main list up with `ScrollToTopEffect(Tab.X, listState)` (`ui/nav/ScrollToTop.kt`) — re-tapping
   the selected tab at its root scrolls it to the top (deeper in the stack the tap pops to the root).
 
