@@ -80,7 +80,6 @@ import com.app.shadetube.ui.home.smartListTint
 import com.app.shadetube.ui.home.smartListTitle
 import com.app.shadetube.ui.home.stripKey
 import com.app.shadetube.ui.home.uiLocale
-import com.app.shadetube.ui.nav.BroadcastTab
 import com.app.shadetube.ui.nav.ExportRequest
 import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.Screen
@@ -121,9 +120,6 @@ fun LibraryScreen(contentPadding: PaddingValues, folderId: String) {
             onOpen = { nav.open(it.destination) },
             onLongPress = { c, title -> vm.openMenu(c, title) },
             onSmart = { nav.navigate(Screen.SmartList(it.id)) },
-            onDownloads = { nav.navigate(Screen.Downloads) },
-            onLocal = { nav.navigate(Screen.LocalFiles) },
-            onPodcasts = { nav.navigate(Screen.Broadcast(BroadcastTab.Podcasts)) },
             onPlayHistory = { tracks, i -> vm.playHistory(tracks, i, historyName) },
             onTrackMore = { nav.showTrackMenu(listOf(it), TrackMenuContext()) },
         ),
@@ -216,9 +212,6 @@ class LibraryActions(
     val onOpen: (Card) -> Unit = {},
     val onLongPress: (Card, String) -> Unit = { _, _ -> },
     val onSmart: (SmartList) -> Unit = {},
-    val onDownloads: () -> Unit = {},
-    val onLocal: () -> Unit = {},
-    val onPodcasts: () -> Unit = {},
     val onPlayHistory: (List<Track>, Int) -> Unit = { _, _ -> },
     val onTrackMore: (Track) -> Unit = {},
 )
@@ -290,24 +283,6 @@ private fun FilterChips(tab: LibraryTab, a: LibraryActions) {
         )
         items(tabs, key = { it.first.name }) { (t, label) ->
             ShadeFilterChip(stringResource(label), t == tab, { a.onTab(t) })
-        }
-        item(key = "downloads") {
-            ShadeFilterChip(
-                stringResource(R.string.library_filter_downloads), false, a.onDownloads,
-                leadingIcon = R.drawable.ic_downloaded, trailingIcon = R.drawable.ic_chevron_right,
-            )
-        }
-        item(key = "local") {
-            ShadeFilterChip(
-                stringResource(R.string.library_filter_local), false, a.onLocal,
-                leadingIcon = R.drawable.ic_folder, trailingIcon = R.drawable.ic_chevron_right,
-            )
-        }
-        item(key = "podcasts") {
-            ShadeFilterChip(
-                stringResource(R.string.library_filter_podcasts), false, a.onPodcasts,
-                leadingIcon = R.drawable.ic_podcast, trailingIcon = R.drawable.ic_chevron_right,
-            )
         }
     }
 }

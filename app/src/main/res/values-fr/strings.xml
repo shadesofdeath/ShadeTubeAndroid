@@ -5,7 +5,10 @@
     <string name="nav_home">Accueil</string>
     <string name="nav_search">Rechercher</string>
     <string name="nav_library">Bibliothèque</string>
-    <string name="nav_broadcast">Diffusions</string>
+    <string name="nav_more">Plus</string>
+    <string name="more_radio_sub">Stations en direct</string>
+    <string name="more_podcasts_sub">Émissions et épisodes</string>
+    <string name="more_settings_sub">Compte, son, téléchargements et fichiers locaux</string>
     <string name="nav_profile_cd">Profil, statistiques et paramètres</string>
     <string name="common_step_cd">Étape %1$d sur %2$d</string>
 
@@ -68,9 +71,6 @@
     <string name="library_filter_playlists">Playlists</string>
     <string name="library_filter_albums">Albums</string>
     <string name="library_filter_artists">Artistes</string>
-    <string name="library_filter_downloads">Téléchargements</string>
-    <string name="library_filter_local">Local</string>
-    <string name="library_filter_podcasts">Podcasts</string>
     <string name="library_sort">Trier</string>
     <string name="library_view_grid_cd">Affichage en grille</string>
     <string name="library_view_list_cd">Affichage en liste</string>

@@ -1,6 +1,7 @@
 package com.app.shadetube.ui.shell
 
 import android.net.Uri
+import androidx.navigation.NavBackStackEntry
 import com.app.shadetube.catalog.LIKED_SONGS_URI
 import com.app.shadetube.library.CollectionKind
 import com.app.shadetube.library.Destination
@@ -22,6 +23,9 @@ internal object Routes {
     fun root(tab: Tab) = "${tab.name}/root"
     fun detailPattern(tab: Tab) = "${tab.name}/s/{$ARG}"
     fun detail(tab: Tab, screen: Screen) = "${tab.name}/s/${Uri.encode(ScreenCodec.encode(screen))}"
+
+    /** The detail screen of a back stack entry; null for a tab root. */
+    fun screenOf(entry: NavBackStackEntry?): Screen? = entry?.arguments?.getString(ARG)?.let(ScreenCodec::decode)
 
     /** The decoded detail argument is an import screen. */
     fun isImport(code: String?): Boolean = code != null && ScreenCodec.decode(code) is Screen.Import

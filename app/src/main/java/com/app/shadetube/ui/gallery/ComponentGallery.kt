@@ -269,8 +269,8 @@ fun ComponentGallery(modifier: Modifier = Modifier) {
                 LogoMark(size = 48.dp, color = x.text1)
             }
         }
-        ShadeNavigationBar(ShadeTab.Library, {}, libraryProgress = 0.45f)
-        ShadeNavigationBar(ShadeTab.Home, {}, libraryBadge = true)
+        ShadeNavigationBar(ShadeTab.Library, {}, downloadProgress = 0.45f)
+        ShadeNavigationBar(ShadeTab.Home, {}, downloadBadge = true)
     }
 }
 

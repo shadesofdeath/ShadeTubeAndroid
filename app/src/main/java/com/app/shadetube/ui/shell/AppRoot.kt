@@ -48,6 +48,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +89,7 @@ import com.app.shadetube.ui.debug.DebugScreen
 import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.Tab
+import com.app.shadetube.ui.nav.isMoreDestination
 import com.app.shadetube.ui.nowplaying.NowPlayingScreen
 import com.app.shadetube.ui.onboarding.WelcomeScreen
 import com.app.shadetube.ui.sheets.AddToPlaylistSheet
@@ -100,9 +102,9 @@ import com.app.shadetube.ui.transfer.ExportSheet
 
 
 /**
- * The app shell: 4 tabs with their own back stacks (navigation-compose), the mini player above the nav bar, Now Playing
- * expanding from it (shared cover transition), the modal sheets, the snackbar host (Navigator.message + player /
- * sync notices), first-launch onboarding and files / playlists opened from other apps.
+ * The app shell: 3 tabs with their own back stacks (navigation-compose), the More menu, the mini player above the nav
+ * bar, Now Playing expanding from it (shared cover transition), the modal sheets, the snackbar host (Navigator.message
+ * + player / sync notices), first-launch onboarding and files / playlists opened from other apps.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -125,7 +127,14 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
 
     // Selected tab follows the back stack (system back across tabs, restored state).
     val entry by nav.currentBackStackEntryAsState()
-    LaunchedEffect(entry) { Routes.tabOf(entry?.destination?.route)?.let { shell.currentTab = it } }
+    LaunchedEffect(entry) {
+        Routes.tabOf(entry?.destination?.route)?.let {
+            shell.currentTab = it
+            shell.currentScreen = Routes.screenOf(entry)
+        }
+    }
+    val newDownload = rememberSaveable { mutableStateOf(false) }
+    NewDownloadEffect(shell, newDownload)
 
     ShellEffects(shell)
 
@@ -173,7 +182,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
 
                 if (rail) {
                     NavRail(
-                        shell, layout.compactHeight,
+                        shell, newDownload.value, layout.compactHeight,
                         footer = {
                             AnimatedVisibility(
                                 visible = hasTrack && !shell.nowPlayingOpen,
@@ -205,7 +214,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                                 coverModifier = sharedCover(this@SharedTransitionLayout, this, reduce),
                             )
                         }
-                        NavBar(shell)
+                        NavBar(shell, newDownload.value)
                     }
                 }
 
@@ -224,7 +233,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                     )
                 }
 
-                ShellSheets(shell)
+                ShellSheets(shell, newDownload.value)
 
                 if (shell.welcome) {
                     Box(Modifier.fillMaxSize().background(x.surface0)) {
@@ -369,20 +378,18 @@ private fun TabRoot(tab: Tab, shell: ShellState, contentPadding: PaddingValues) 
         Tab.Home -> ScreenContent(Screen.Home, contentPadding)
         Tab.Search -> ScreenContent(Screen.Search, contentPadding)
         Tab.Library -> ScreenContent(Screen.Library(), contentPadding)
-        Tab.Broadcast -> ScreenContent(Screen.Broadcast(shell.broadcastTab), contentPadding)
     }
 }
 
-/** Nav bar: Library shows the active download ring / a dot for downloads finished elsewhere; long-press = debug screen (debug builds). */
+/** Nav bar: More shows the active download ring / a dot for new downloads; long-press = debug screen (debug builds). */
 @Composable
-private fun NavBar(shell: ShellState) {
-    val (badge, progress) = libraryBadge(shell)
+private fun NavBar(shell: ShellState, newDownload: Boolean) {
     ShadeNavigationBar(
-        selected = ShadeTab.entries[shell.currentTab.ordinal],
-        onSelect = { shell.onTabSelected(Tab.entries[it.ordinal]) },
+        selected = selectedItem(shell),
+        onSelect = { onNavItem(shell, it) },
         modifier = debugLongPress(shell),
-        libraryBadge = badge,
-        libraryProgress = progress,
+        downloadBadge = newDownload,
+        downloadProgress = activeDownloadProgress(),
     )
 }
 
@@ -400,34 +407,53 @@ private fun debugLongPress(shell: ShellState): Modifier {
     }
 }
 
-/** Library tab badge shared by the bar and the rail: (new-download dot, active download progress or null). */
+private fun selectedItem(shell: ShellState): ShadeTab =
+    if (shell.currentScreen?.isMoreDestination == true) ShadeTab.More
+    else when (shell.currentTab) {
+        Tab.Home -> ShadeTab.Home
+        Tab.Search -> ShadeTab.Search
+        Tab.Library -> ShadeTab.Library
+    }
+
+private fun onNavItem(shell: ShellState, item: ShadeTab) = when (item) {
+    ShadeTab.Home -> shell.onTabSelected(Tab.Home)
+    ShadeTab.Search -> shell.onTabSelected(Tab.Search)
+    ShadeTab.Library -> shell.onTabSelected(Tab.Library)
+    ShadeTab.More -> shell.openMoreMenu()
+}
+
+/** Progress of the active download (0..1); null when nothing downloads. */
 @Composable
-private fun libraryBadge(shell: ShellState): Pair<Boolean, Float?> {
+internal fun activeDownloadProgress(): Float? {
     val dl by AppGraph.downloads.state.collectAsStateWithLifecycle()
-    val progress = if (dl.activeCount > 0) dl.items.firstOrNull { it.track.id == dl.activeId }?.progress ?: 0f else null
-    var badge by rememberSaveable { mutableStateOf(false) }
+    return if (dl.activeCount > 0) dl.items.firstOrNull { it.track.id == dl.activeId }?.progress ?: 0f else null
+}
+
+/** Sets [badge] when a download finishes while the Downloads screen is not showing; opening that screen clears it. */
+@Composable
+private fun NewDownloadEffect(shell: ShellState, badge: MutableState<Boolean>) {
+    val dl by AppGraph.downloads.state.collectAsStateWithLifecycle()
+    val showing = shell.currentScreen == Screen.Downloads
     var lastDone by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(dl.doneCount) {
-        if (lastDone >= 0 && dl.doneCount > lastDone && shell.currentTab != Tab.Library) badge = true
+        if (lastDone >= 0 && dl.doneCount > lastDone && !showing) badge.value = true
         lastDone = dl.doneCount
     }
-    LaunchedEffect(shell.currentTab) { if (shell.currentTab == Tab.Library) badge = false }
-    return badge to progress
+    LaunchedEffect(showing) { if (showing) badge.value = false }
 }
 
 /** Expanded windows: the navigation rail with the profile avatar on top and the vertical mini player at the bottom. */
 @Composable
-private fun NavRail(shell: ShellState, compact: Boolean, footer: @Composable () -> Unit) {
-    val (badge, progress) = libraryBadge(shell)
+private fun NavRail(shell: ShellState, newDownload: Boolean, compact: Boolean, footer: @Composable () -> Unit) {
     val profile by AppGraph.account.profile.collectAsStateWithLifecycle()
     val session by AppGraph.account.state.collectAsStateWithLifecycle()
     val loggedIn = session == SessionState.LoggedIn
     ShadeNavigationRail(
-        selected = ShadeTab.entries[shell.currentTab.ordinal],
-        onSelect = { shell.onTabSelected(Tab.entries[it.ordinal]) },
+        selected = selectedItem(shell),
+        onSelect = { onNavItem(shell, it) },
         modifier = debugLongPress(shell),
-        libraryBadge = badge,
-        libraryProgress = progress,
+        downloadBadge = newDownload,
+        downloadProgress = activeDownloadProgress(),
         compact = compact,
         // Short windows (landscape phones) drop the avatar: Home's header has it too.
         header = if (compact) null else ({
@@ -441,7 +467,7 @@ private fun NavRail(shell: ShellState, compact: Boolean, footer: @Composable () 
 }
 
 @Composable
-private fun ShellSheets(shell: ShellState) {
+private fun ShellSheets(shell: ShellState, newDownload: Boolean) {
     when (val s = shell.sheet) {
         null -> {}
         is ShellSheet.TrackMenu -> TrackMenuSheet(s.tracks, s.context, onDismiss = shell::dismissSheet)
@@ -449,5 +475,6 @@ private fun ShellSheets(shell: ShellState) {
         is ShellSheet.NewPlaylist -> NewPlaylistDialog(s.tracks, onDismiss = shell::dismissSheet)
         is ShellSheet.Export -> ExportSheet(s.request, onDismiss = shell::dismissSheet)
         is ShellSheet.SourcePicker -> SourcePickerSheet(s.track, onDismiss = shell::dismissSheet)
+        ShellSheet.More -> MoreSheet(newDownload, onOpen = shell::openFromMore, onDismiss = shell::dismissSheet)
     }
 }

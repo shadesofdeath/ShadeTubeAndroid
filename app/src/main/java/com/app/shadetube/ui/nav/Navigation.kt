@@ -17,7 +17,6 @@ sealed interface Screen {
     data object Home : Screen
     data object Search : Screen
     data class Library(val folderId: String = "") : Screen
-    data class Broadcast(val tab: BroadcastTab = BroadcastTab.Radio) : Screen
 
     // ---- browse (ui/home, ui/search, ui/library, ui/collection, ui/artist) ----
     /** Playlist / album / Liked Songs page. [autoplay] = opened from a card's play button (C++ "#play"). */
@@ -28,6 +27,8 @@ sealed interface Screen {
     data class HomeSection(val key: String) : Screen
 
     // ---- broadcast (ui/broadcast) ----
+    /** The Radio or the Podcasts page. */
+    data class Broadcast(val tab: BroadcastTab = BroadcastTab.Radio) : Screen
     data class RadioList(val kind: RadioListKind, val value: String = "", val title: String = "") : Screen
     /** A podcast show by feed URL or Apple id. */
     data class PodcastShow(val feedOrAppleId: String) : Screen
@@ -49,7 +50,19 @@ sealed interface Screen {
     data class Import(val pendingFromIntent: Boolean = false, val youtubeUrl: String = "") : Screen
 }
 
-enum class Tab { Home, Search, Library, Broadcast }
+/**
+ * Screens that belong to the nav bar's More menu: its item is highlighted while one shows, and they are closed when
+ * another tab or another More entry is chosen.
+ */
+val Screen.isMoreDestination: Boolean
+    get() = when (this) {
+        Screen.LocalFiles, Screen.Downloads, is Screen.Settings, Screen.Equalizer, Screen.Blocklist,
+        is Screen.Broadcast, is Screen.RadioList, is Screen.PodcastShow, is Screen.PodcastEpisode -> true
+        else -> false
+    }
+
+/** The tabs with a back stack of their own. The nav bar's 4th item, More, opens a menu instead. */
+enum class Tab { Home, Search, Library }
 enum class BroadcastTab { Radio, Podcasts }
 enum class RadioListKind { Top, Tag, Country, Favorites, Recent, Search }
 

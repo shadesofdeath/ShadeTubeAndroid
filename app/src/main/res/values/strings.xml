@@ -8,7 +8,10 @@
     <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
     <string name="nav_library">Library</string>
-    <string name="nav_broadcast">Broadcasts</string>
+    <string name="nav_more">More</string>
+    <string name="more_radio_sub">Live stations</string>
+    <string name="more_podcasts_sub">Shows and episodes</string>
+    <string name="more_settings_sub">Account, sound, downloads and local files</string>
     <string name="nav_profile_cd">Profile, stats and settings</string>
     <string name="common_step_cd">Step %1$d of %2$d</string>
 
@@ -71,9 +74,6 @@
     <string name="library_filter_playlists">Playlists</string>
     <string name="library_filter_albums">Albums</string>
     <string name="library_filter_artists">Artists</string>
-    <string name="library_filter_downloads">Downloads</string>
-    <string name="library_filter_local">Local</string>
-    <string name="library_filter_podcasts">Podcasts</string>
     <string name="library_sort">Sort</string>
     <string name="library_view_grid_cd">Grid view</string>
     <string name="library_view_list_cd">List view</string>

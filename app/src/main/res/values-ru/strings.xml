@@ -3,7 +3,10 @@
     <string name="nav_home">Главная</string>
     <string name="nav_search">Поиск</string>
     <string name="nav_library">Медиатека</string>
-    <string name="nav_broadcast">Эфир</string>
+    <string name="nav_more">Ещё</string>
+    <string name="more_radio_sub">Станции в прямом эфире</string>
+    <string name="more_podcasts_sub">Подкасты и выпуски</string>
+    <string name="more_settings_sub">Аккаунт, звук, загрузки и локальные файлы</string>
     <string name="nav_profile_cd">Профиль, статистика и настройки</string>
     <string name="common_step_cd">Шаг %1$d из %2$d</string>
     <string name="welcome_title">Ваша медиатека из Spotify, музыка с YouTube.</string>
@@ -58,9 +61,6 @@
     <string name="library_filter_playlists">Плейлисты</string>
     <string name="library_filter_albums">Альбомы</string>
     <string name="library_filter_artists">Исполнители</string>
-    <string name="library_filter_downloads">Загрузки</string>
-    <string name="library_filter_local">На устройстве</string>
-    <string name="library_filter_podcasts">Подкасты</string>
     <string name="library_sort">Сортировка</string>
     <string name="library_view_grid_cd">Сетка</string>
     <string name="library_view_list_cd">Список</string>

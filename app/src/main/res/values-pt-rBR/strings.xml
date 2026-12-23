@@ -3,7 +3,10 @@
     <string name="nav_home">Início</string>
     <string name="nav_search">Buscar</string>
     <string name="nav_library">Biblioteca</string>
-    <string name="nav_broadcast">Transmissões</string>
+    <string name="nav_more">Mais</string>
+    <string name="more_radio_sub">Estações ao vivo</string>
+    <string name="more_podcasts_sub">Programas e episódios</string>
+    <string name="more_settings_sub">Conta, som, downloads e arquivos locais</string>
     <string name="nav_profile_cd">Perfil, estatísticas e configurações</string>
     <string name="common_step_cd">Passo %1$d de %2$d</string>
     <string name="welcome_title">Sua biblioteca do Spotify, seu som do YouTube.</string>
@@ -58,9 +61,6 @@
     <string name="library_filter_playlists">Playlists</string>
     <string name="library_filter_albums">Álbuns</string>
     <string name="library_filter_artists">Artistas</string>
-    <string name="library_filter_downloads">Downloads</string>
-    <string name="library_filter_local">Local</string>
-    <string name="library_filter_podcasts">Podcasts</string>
     <string name="library_sort">Ordenar</string>
     <string name="library_view_grid_cd">Exibição em grade</string>
     <string name="library_view_list_cd">Exibição em lista</string>

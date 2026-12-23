@@ -3,7 +3,10 @@
     <string name="nav_home">Startseite</string>
     <string name="nav_search">Suche</string>
     <string name="nav_library">Bibliothek</string>
-    <string name="nav_broadcast">Sendungen</string>
+    <string name="nav_more">Mehr</string>
+    <string name="more_radio_sub">Live-Sender</string>
+    <string name="more_podcasts_sub">Sendungen und Folgen</string>
+    <string name="more_settings_sub">Konto, Klang, Downloads und lokale Dateien</string>
     <string name="nav_profile_cd">Profil, Statistiken und Einstellungen</string>
     <string name="common_step_cd">Schritt %1$d von %2$d</string>
     <string name="welcome_title">Deine Spotify-Bibliothek mit Musik von YouTube.</string>
@@ -58,9 +61,6 @@
     <string name="library_filter_playlists">Playlists</string>
     <string name="library_filter_albums">Alben</string>
     <string name="library_filter_artists">Künstler</string>
-    <string name="library_filter_downloads">Downloads</string>
-    <string name="library_filter_local">Lokal</string>
-    <string name="library_filter_podcasts">Podcasts</string>
     <string name="library_sort">Sortieren</string>
     <string name="library_view_grid_cd">Rasteransicht</string>
     <string name="library_view_list_cd">Listenansicht</string>

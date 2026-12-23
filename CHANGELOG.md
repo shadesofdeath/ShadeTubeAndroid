@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Navigation
+
+- The bottom bar now ends with **More**, a menu with Local files, Downloads, Radio, Podcasts and Settings.
+- Radio and Podcasts are separate screens. The download progress ring moved from Library to More.
+- Removed the Downloads, Local and Podcasts shortcuts from Library; they are in More.
+
 ### Languages
 
 - Added Italian, Brazilian Portuguese, German and Russian under Settings → Appearance → Language.

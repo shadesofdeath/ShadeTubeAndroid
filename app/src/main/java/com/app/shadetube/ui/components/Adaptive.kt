@@ -57,7 +57,7 @@ object AdaptiveWidths {
     /** Home: shelves stay horizontal inside it (SCREENS #26 "içerik max 1200"). */
     val Home = 1200.dp
 
-    /** Tab roots made of rows and grids (Search, Broadcast). */
+    /** Pages made of rows and grids (Search, Radio, Podcasts). */
     val Browse = 960.dp
 
     /** Detail pages (playlist / album / artist, settings, profile, stats...): one readable centered column. */
