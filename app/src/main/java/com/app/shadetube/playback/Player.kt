@@ -642,6 +642,44 @@ class Player(
         notifyChanged()
     }
 
+    // ---- edited local files ------------------------------------------------------------------------------------------
+
+    /** The local file being rewritten: nothing opens it until [resumeFile]. */
+    private var heldId = ""
+    private var heldLoad = false
+
+    /**
+     * Lets go of the file of [trackId], which is about to be rewritten. When it is the one playing, playback waits at its
+     * position (as if it were loading) and goes on after [resumeFile]; play, pause and seek meanwhile are remembered.
+     */
+    fun holdFile(trackId: String) {
+        heldId = trackId
+        heldLoad = false
+        if (prepared?.trackId == trackId) dropPrepared()
+        val loaded = currentTag != 0L && engine.currentTag == currentTag && statusValue != Status.Error && statusValue != Status.Idle
+        if (q.current?.id == trackId && currentLocal && loaded) {
+            startResolve(q.pos, positionMs(), statusValue != Status.Paused, false)
+            notifyChanged()
+        }
+    }
+
+    fun resumeFile() {
+        val id = heldId
+        heldId = ""
+        if (heldLoad && q.current?.id == id) startResolve(q.pos, maxOf(0L, pendingSeekMs), resolveAutoplay, false)
+        heldLoad = false
+    }
+
+    /** Local files have new tags: the queue (and the current track) shows them. Playback is not touched. */
+    fun refreshTracks(new: List<Track>) {
+        val byId = new.associateBy { it.id }
+        if (q.items.none { it.id in byId }) return
+        q.items.replaceAll { t -> byId[t.id]?.let(t::withTagsOf) ?: t }
+        startedTrack = startedTrack?.let { t -> byId[t.id]?.let(t::withTagsOf) ?: t }
+        notifyChanged()
+        saveSession()
+    }
+
     // ---- transport -----------------------------------------------------------------------------------------------------
 
     fun togglePause() {
@@ -916,6 +954,15 @@ class Player(
             return
         }
 
+        // Its file is being rewritten: resumeFile() opens it.
+        heldLoad = heldId.isNotEmpty() && track.id == heldId
+        if (heldLoad) {
+            currentLocal = true
+            stream = null
+            notifyChanged()
+            return
+        }
+
         // Offline: a downloaded track plays straight from its file — no YouTube match / stream.
         val local = localSourceFor(track.id)
         currentLocal = local != null
@@ -1042,7 +1089,7 @@ class Player(
         val track = q.trackAt(nextPos)
         if (liveStreams?.isLive(track) == true) return
         if (directStreams?.handles(track) == true) return // an episode opens when it starts
-        if (track.id == preloadFailed) return
+        if (track.id == preloadFailed || track.id == heldId) return
         // Downloads and local files: nothing to resolve, the engine prepares them straight from disk.
         val local = localSourceFor(track.id)
         if (local != null) {

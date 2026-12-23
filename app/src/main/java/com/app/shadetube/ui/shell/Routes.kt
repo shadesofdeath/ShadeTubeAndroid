@@ -63,6 +63,7 @@ internal object ScreenCodec {
         Screen.Blocklist -> join("Blocklist")
         Screen.Downloads -> join("Downloads")
         Screen.LocalFiles -> join("LocalFiles")
+        is Screen.TagEditor -> join("TagEditor", s.trackId)
         Screen.Welcome -> join("Welcome")
         is Screen.Import -> join("Import", s.pendingFromIntent, s.youtubeUrl)
     }
@@ -90,6 +91,7 @@ internal object ScreenCodec {
             "Blocklist" -> Screen.Blocklist
             "Downloads" -> Screen.Downloads
             "LocalFiles" -> Screen.LocalFiles
+            "TagEditor" -> Screen.TagEditor(a(1))
             "Welcome" -> Screen.Welcome
             "Import" -> Screen.Import(a(1).toBoolean(), a(2))
             else -> null

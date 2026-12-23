@@ -61,6 +61,7 @@ import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.SettingsSection
 import com.app.shadetube.ui.settings.SettingsNote
+import com.app.shadetube.ui.settings.SettingsRow
 import com.app.shadetube.ui.settings.SettingsScaffold
 import com.app.shadetube.ui.theme.ShadeTheme
 
@@ -93,6 +94,8 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
         vm.setQuery("")
     }
     BackHandler(searching) { closeSearch() }
+    val pending by vm.pendingRestores.collectAsStateWithLifecycle()
+    WriteAccessPrompts(vm.writeAccess)
 
     SettingsScaffold(
         if (scrolled || searching) title else "", contentPadding,
@@ -117,6 +120,12 @@ fun LocalFilesScreen(contentPadding: PaddingValues) {
                 title, Modifier.padding(bottom = 10.dp),
                 subtitle = if (hasSongs) pluralStringResource(R.plurals.localfiles_songs, lib.tracks.size, lib.tracks.size) + " · " +
                     pluralStringResource(R.plurals.localfiles_folder_count, folders.size, folders.size) else null,
+            )
+        }
+        if (pending.isNotEmpty()) item(key = "restore") {
+            SettingsRow(
+                stringResource(R.string.tags_restore_title), icon = R.drawable.ic_warning,
+                subtitle = stringResource(R.string.tags_restore_body), chevron = true, onClick = vm::restore,
             )
         }
         if (lib.scanning) item(key = "scanning") { ScanProgress(lib) }

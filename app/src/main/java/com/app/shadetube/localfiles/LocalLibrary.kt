@@ -26,6 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 /** What the Yerel dosyalar page and settings rows show (port of LocalLibrary's getters). */
@@ -157,7 +158,10 @@ class LocalLibrary(
     /** One scan; false when it was cancelled. */
     private suspend fun runScan(): Boolean {
         val folders = readFolders().map { LocalPaths.normalizeFolder(it) }.filter { it.isNotEmpty() }
-        val before = state.value.entries
+        val before = synchronized(editLock) {
+            edited.clear()
+            state.value.entries
+        }
         state.update { it.copy(scanning = true, scanDone = 0, scanTotal = 0) }
         // Progress: at most ~8 UI updates per second (plus the last one).
         val lastPost = AtomicLong(0)
@@ -169,10 +173,13 @@ class LocalLibrary(
         })
         val job = scope.async(AppDispatchers.low) {
             val r = LocalScanner.scan(o, before, listerFactory(), tagSource)
-            val meta = IndexMeta(Time.nowUnix(), folders, r.second.capped)
-            if (!LocalIndex.save(indexFile, r.first, meta)) Log.w(TAG, "could not write ${indexFile.name}")
-            // Covers of files the scan didn't see (capped / a folder that couldn't be listed) may still be in use.
-            if (!r.second.capped && !r.second.incomplete) LocalIndex.pruneCovers(coverDir, r.first)
+            synchronized(editLock) {
+                val entries = withEdits(r.first)
+                val meta = IndexMeta(Time.nowUnix(), folders, r.second.capped)
+                if (!LocalIndex.save(indexFile, entries, meta)) Log.w(TAG, "could not write ${indexFile.name}")
+                // Covers of files the scan didn't see (capped / a folder that couldn't be listed) may still be in use.
+                if (!r.second.capped && !r.second.incomplete) LocalIndex.pruneCovers(coverDir, entries)
+            }
             r
         }
         running = job
@@ -193,10 +200,38 @@ class LocalLibrary(
         }
         val (entries, stats) = result
         state.update { it.copy(lastStats = stats, lastScanAt = Time.nowUnix(), scannedFolders = folders) }
-        apply(entries, before)
+        synchronized(editLock) { apply(withEdits(entries), previous = state.value.entries) }
         state.update { it.copy(scanning = false) }
         return true
     }
+
+    // ---- edited tags ----------------------------------------------------------------------------------------------
+    private val editLock = Any()
+
+    /** By lower-cased path: edited since the running scan began, which may have read the file before the edit. */
+    private val edited = HashMap<String, LocalEntry>()
+
+    private fun withEdits(entries: List<LocalEntry>): List<LocalEntry> =
+        if (edited.isEmpty()) entries
+        else LocalScanner.sortEntries(entries.map { edited[it.path.lowercase(Locale.ROOT)] ?: it })
+
+    /**
+     * Takes over a file whose tags the app has just changed, without a scan: [entry] replaces the one with its path.
+     * false = the library doesn't have the file. Blocking (writes the index).
+     */
+    fun updateEntry(entry: LocalEntry): Boolean = synchronized(editLock) {
+        val key = entry.path.lowercase(Locale.ROOT)
+        val s = state.value
+        if (s.entries.none { it.path.lowercase(Locale.ROOT) == key }) return false
+        edited[key] = entry
+        val entries = LocalScanner.sortEntries(s.entries.map { if (it.path.lowercase(Locale.ROOT) == key) entry else it })
+        apply(entries, previous = null)
+        if (!LocalIndex.save(indexFile, entries, IndexMeta(s.lastScanAt, s.scannedFolders, s.capped))) Log.w(TAG, "could not write ${indexFile.name}")
+        true
+    }
+
+    /** Reads one file of the library or of the opened ones again, the cover included; null when it is unreachable. */
+    fun readAgain(file: FoundFile, covers: File = coverDir): LocalEntry? = LocalScanner.readEntry(file, tagSource, covers)
 
     /**
      * Only what the folders listed NOW cover: an index or a scan from before a folder was removed must not bring its
@@ -208,9 +243,7 @@ class LocalLibrary(
         else newEntries.filter { e -> roots.any { LocalPaths.isUnder(e.path, it) } }
         val prev = previous ?: state.value.entries
         val changed = prev.size != entries.size || entries.indices.any { i ->
-            val a = entries[i]
-            val b = prev[i]
-            a.path != b.path || a.size != b.size || a.mtime != b.mtime || a.cover != b.cover
+            entries[i] != prev[i]
         } || (previous == null && !state.value.loaded)
         if (!changed) return
         val tracks = entries.map { LocalFormats.toTrack(it) }

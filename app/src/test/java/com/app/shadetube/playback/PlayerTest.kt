@@ -443,6 +443,54 @@ class PlayerTest {
         assertEquals("", Player.localMimeType(""))
     }
 
+    @Test
+    fun aFileBeingRewrittenIsLetGoAndContinues() {
+        player.playContext(listOf(T("a"), T("b")), 0, PlayContext("t", "T"))
+        run()
+        engine.pos = 700
+        val opened = engine.opened.size
+        val plays = started.size
+
+        player.holdFile("a")
+        run()
+        assertEquals(0L, engine.currentTag) // the engine has closed it
+        assertEquals(700L, player.positionMs())
+        player.play() // tapping play meanwhile doesn't open it
+        run()
+        assertEquals(opened, engine.opened.size)
+        player.refreshTracks(listOf(T("a").copy(name = "New name")))
+        player.resumeFile()
+        run()
+        assertEquals(opened + 1, engine.opened.size)
+        assertEquals(700L, engine.lastStartMs)
+        assertEquals(Status.Playing, player.statusNow)
+        assertEquals("New name", engine.opened.last().track.name)
+        assertEquals(plays, started.size) // not a new play
+
+        // Paused stays paused.
+        player.pause()
+        run()
+        player.holdFile("a")
+        player.resumeFile()
+        run()
+        assertEquals(Status.Paused, player.statusNow)
+
+        // Another song's file: nothing is interrupted.
+        val n = engine.opened.size
+        player.holdFile("b")
+        player.resumeFile()
+        run()
+        assertEquals(n, engine.opened.size)
+
+        // Skipped to another song meanwhile: the held one isn't opened afterwards.
+        player.holdFile("a")
+        player.next()
+        run()
+        player.resumeFile()
+        run()
+        assertEquals("b", engine.opened.last().track.id)
+    }
+
     // ---- fakes -----------------------------------------------------------------------------------------------------
 
     private class FakeEngine(val scope: CoroutineScope) : Engine {

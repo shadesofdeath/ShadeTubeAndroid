@@ -13,6 +13,8 @@
 - New **Local files** screen: the songs come first, with a Folders tab, sorting, Shuffle and search.
 - New **Downloads** screen: running and failed downloads share one card, and songs and collections have their own tabs.
 - Downloads can be sorted, shuffled and searched.
+- **Edit tags** in a local song's menu changes the title, artists, album, track, disc, year, genre and cover inside MP3,
+  M4A, FLAC, OGG and Opus files. The original is backed up until the new version is checked.
 - **Share file** in a local song's menu sends the audio file to another app.
 
 ### Settings

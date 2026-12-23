@@ -403,6 +403,26 @@ class UserLibrary(
         touch()
     }
 
+    /**
+     * The tags of local files were edited: the copies of these songs (by id) in Liked Songs, the playlists and the
+     * history show the new ones.
+     */
+    fun refreshTracks(new: List<Track>) {
+        val byId = new.associateBy { it.id }
+        fun List<Track>.refreshed(): List<Track> = if (none { it.id in byId }) this else map { t -> byId[t.id]?.let(t::withTagsOf) ?: t }
+        synchronized(lock) {
+            val s = _state.value
+            val lists = s.playlistTracks.mapValues { it.value.refreshed() }
+            _state.value = s.copy(
+                liked = s.liked.refreshed(),
+                playlistTracks = lists,
+                playlists = s.playlists.map { p -> lists[p.id]?.takeIf { it !== s.playlistTracks[p.id] }?.let { withMeta(p, it) } ?: p },
+            )
+            _history.value = _history.value.map { h -> byId[h.track.id]?.let { h.copy(track = h.track.withTagsOf(it)) } ?: h }
+        }
+        touch()
+    }
+
     // ---- Listening history -----------------------------------------------------------------------------------------
 
     fun recordPlay(t: Track) {

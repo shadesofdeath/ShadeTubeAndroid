@@ -1,6 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sheets (ui/sheets): song menu, add to playlist, new playlist, source picker. Owner: shell & player. -->
 <resources>
+    <string name="menu_edit_tags">Etiketleri düzenle</string>
+    <string name="tags_save">Kaydet</string>
+    <string name="tags_saving">Kaydediliyor…</string>
+    <string name="tags_title">Başlık</string>
+    <string name="tags_artists">Sanatçılar</string>
+    <string name="tags_artists_note">Birden fazla sanatçıyı ; ile ayır</string>
+    <string name="tags_album">Albüm</string>
+    <string name="tags_album_artist">Albüm sanatçısı</string>
+    <string name="tags_track">Parça</string>
+    <string name="tags_disc">Disk</string>
+    <string name="tags_year">Yıl</string>
+    <string name="tags_genre">Tür</string>
+    <string name="tags_year_invalid">Yılı dört haneli gir</string>
+    <string name="tags_cover">Kapak</string>
+    <string name="tags_cover_pick">Resim seç</string>
+    <string name="tags_cover_remove">Kapağı kaldır</string>
+    <string name="tags_cover_folder">Klasördeki resim</string>
+    <string name="tags_cover_none">Dosyada kapak yok</string>
+    <string name="tags_cover_failed">Bu resim kullanılamadı</string>
+    <string name="tags_saved">Etiketler kaydedildi</string>
+    <string name="tags_unchanged">Değiştirilecek bir şey yok</string>
+    <string name="tags_changed_meanwhile">Dosya bu arada değişti. Alanları kontrol edip yeniden kaydet.</string>
+    <string name="tags_unsupported">Bu dosya biçiminin etiketleri düzenlenemez. MP3, M4A, FLAC, OGG ve Opus dosyalarını düzenleyebilirsin.</string>
+    <string name="tags_damaged">Bu dosya hasarlı, etiketleri güvenle düzenlenemez.</string>
+    <string name="tags_unreadable">ShadeTube bu dosyayı şu anda okuyamıyor. Klasör veya hafıza kartı eksik olabilir.</string>
+    <string name="tags_not_allowed">ShadeTube\'un bu dosyayı değiştirme izni yok. Hiçbir şey değiştirilmedi.</string>
+    <string name="tags_no_space">Bu dosyayı güvenle düzenlemek için yeterli boş alan yok</string>
+    <string name="tags_failed">Etiketler kaydedilemedi. Dosya önceki hâlinde.</string>
+    <string name="tags_restore_pending">Kaydetme yarıda kesildi. ShadeTube orijinalin bir kopyasını saklıyor ve geri yükleyecek.</string>
+    <string name="tags_discard_title">Değişiklikler silinsin mi?</string>
+    <string name="tags_discard_body">Etiketlerdeki değişikliklerin kaydedilmedi.</string>
+    <string name="tags_discard_confirm">Sil</string>
+    <string name="tags_folder_title">İzin gerekiyor</string>
+    <string name="tags_folder_body">ShadeTube bu klasörü şimdilik yalnızca okuyabiliyor. Şarkılarının değiştirilmesine izin vermek için sonraki ekranda aynı klasörü yeniden seç.</string>
+    <string name="tags_folder_confirm">Klasör seç</string>
+    <string name="tags_restore_title">Yarıda kalan şarkıyı geri yükle</string>
+    <string name="tags_restore_body">Etiketlerin kaydedilmesi yarıda kesildi. Orijinal dosyayı geri yüklemek için dokun.</string>
     <string name="menu_share_file">Dosyayı paylaş</string>
     <string name="share_file_preparing">Dosya hazırlanıyor…</string>
     <string name="share_file_gone">Bu dosya artık kullanılamıyor</string>

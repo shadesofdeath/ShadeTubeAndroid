@@ -60,6 +60,7 @@ import java.util.Locale
  * Text field in the ShadeTube look: 52 high, 12 corners, [containerColor] (default surface1; surface3 on a surface2
  * dialog) with a 1dp border ([borderColor], default outlineVariant) that turns accent.outline when focused
  * ([focusHighlight]); optional 24 leading icon text2, hint text3, clear button when not empty ([clearable]).
+ * [label] names the empty field for TalkBack when the hint alone doesn't.
  * [mono] = ShadeMono.medium text (keys, URLs), [password] hides the text, [keyboardType] Uri also turns autocorrect off.
  */
 @Composable
@@ -68,6 +69,7 @@ fun ShadeTextField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     hint: String = "",
+    label: String = "",
     @DrawableRes leadingIcon: Int? = null,
     enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
@@ -113,7 +115,7 @@ fun ShadeTextField(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth().semantics { if (value.isEmpty()) contentDescription = hint },
+                modifier = Modifier.fillMaxWidth().semantics { if (value.isEmpty()) contentDescription = listOf(label, hint).filter { it.isNotEmpty() }.joinToString(", ") },
                 enabled = enabled,
                 singleLine = singleLine,
                 textStyle = textStyle,

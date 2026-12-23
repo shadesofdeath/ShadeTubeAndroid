@@ -25,10 +25,11 @@ object TagEditor {
     private class Layout(val format: Format, /** Length of the ID3v2 tag in front (0 = none). */ val id3: Long)
 
     /** null = tags of this file can't be edited (WAV, raw AAC, something else). */
-    fun formatOf(file: File): Format? = RandomAccessFile(file, "r").use { layout(it)?.format }
+    fun formatOf(file: File): Format? = RandomAccessFile(file, "r").use { formatOf(ChannelSource(it.channel)) }
 
-    private fun layout(f: RandomAccessFile): Layout? {
-        val src = ChannelSource(f.channel)
+    fun formatOf(src: ChannelSource): Format? = layout(src)?.format
+
+    private fun layout(src: ChannelSource): Layout? {
         val id3 = TagReader.id3Size(src)
         if (id3 > src.size) throw DamagedFileException("ID3 tag longer than the file")
         val m = src.read(id3, 12)
@@ -53,7 +54,7 @@ object TagEditor {
         val e = edit.normalized()
         try {
             RandomAccessFile(source, "r").use { f ->
-                val layout = layout(f) ?: throw UnsupportedTagsException("no format with editable tags")
+                val layout = layout(ChannelSource(f.channel)) ?: throw UnsupportedTagsException("no format with editable tags")
                 if (layout.format == Format.Mp4) {
                     Mp4Tags.rewriteMoov(source, out, strict = true) { Mp4Editor.editMoov(it, e) }
                 } else {
@@ -175,7 +176,7 @@ object TagEditor {
             override fun write(b: Int) = md.update(b.toByte())
             override fun write(b: ByteArray, off: Int, len: Int) = md.update(b, off, len)
         }
-        val layout = layout(f) ?: throw UnsupportedTagsException("no format with editable tags")
+        val layout = layout(ChannelSource(f.channel)) ?: throw UnsupportedTagsException("no format with editable tags")
         when (layout.format) {
             Format.Mp3 -> copy(f, layout.id3, v1Start(f, layout.id3), sink)
             Format.Flac -> {

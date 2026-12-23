@@ -126,6 +126,10 @@ class SafeFileWriter(private val dir: File, private val freeSpace: (File) -> Lon
         }
     }
 
+    /** The files whose backup still waits to be put back. */
+    @Synchronized
+    fun pendingKeys(): List<String> = jobs().mapNotNull { journalOf(it)?.key }
+
     /** true = the job is done and gone. */
     private fun finish(job: File, file: EditableFile): Boolean {
         val j = journalOf(job) ?: return false

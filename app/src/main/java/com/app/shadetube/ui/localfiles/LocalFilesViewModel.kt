@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 enum class LocalTab { Songs, Albums, Artists, Folders }
 
@@ -104,6 +105,24 @@ class LocalFilesViewModel : ViewModel() {
     /** A tapped song: the shown list plays from it. */
     fun playSong(songs: List<LocalSong>, index: Int, name: String) =
         AppGraph.playerControls.playContext(songs.map { it.track }, index, LocalGroups.SONGS_CONTEXT, name)
+
+    /** Songs whose tag edit was interrupted: their backup still has to be put back. */
+    val pendingRestores: StateFlow<List<String>> = AppGraph.tagEdits.pending
+    val writeAccess = WriteAccessFlow()
+    private var restoring = false
+
+    fun restore() {
+        if (restoring) return
+        restoring = true
+        viewModelScope.launch {
+            try {
+                for (key in pendingRestores.value) writeAccess.obtain(key)
+                AppGraph.tagEdits.recover()
+            } finally {
+                restoring = false
+            }
+        }
+    }
 
     fun groupTracks(group: LocalGroup): List<Track> = LocalGroups.tracksOf(listOf(group), libraryState.value.tracks)
 

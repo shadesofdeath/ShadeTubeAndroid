@@ -1,6 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ui/sheets. Spanish. -->
 <resources>
+    <string name="menu_edit_tags">Editar etiquetas</string>
+    <string name="tags_save">Guardar</string>
+    <string name="tags_saving">Guardando…</string>
+    <string name="tags_title">Título</string>
+    <string name="tags_artists">Artistas</string>
+    <string name="tags_artists_note">Separa varios artistas con ;</string>
+    <string name="tags_album">Álbum</string>
+    <string name="tags_album_artist">Artista del álbum</string>
+    <string name="tags_track">Pista</string>
+    <string name="tags_disc">Disco</string>
+    <string name="tags_year">Año</string>
+    <string name="tags_genre">Género</string>
+    <string name="tags_year_invalid">Escribe el año con cuatro cifras</string>
+    <string name="tags_cover">Portada</string>
+    <string name="tags_cover_pick">Elegir imagen</string>
+    <string name="tags_cover_remove">Quitar portada</string>
+    <string name="tags_cover_folder">Imagen de la carpeta</string>
+    <string name="tags_cover_none">El archivo no tiene portada</string>
+    <string name="tags_cover_failed">No se pudo usar esta imagen</string>
+    <string name="tags_saved">Etiquetas guardadas</string>
+    <string name="tags_unchanged">No hay nada que cambiar</string>
+    <string name="tags_changed_meanwhile">El archivo cambió mientras tanto. Revisa los campos y guarda de nuevo.</string>
+    <string name="tags_unsupported">Las etiquetas de este formato no se pueden editar. Puedes editar archivos MP3, M4A, FLAC, OGG y Opus.</string>
+    <string name="tags_damaged">Este archivo está dañado y sus etiquetas no se pueden editar de forma segura.</string>
+    <string name="tags_unreadable">ShadeTube no puede leer este archivo ahora. Puede que falte la carpeta o la tarjeta de memoria.</string>
+    <string name="tags_not_allowed">ShadeTube no tiene permiso para cambiar este archivo. No se cambió nada.</string>
+    <string name="tags_no_space">No hay espacio suficiente para editar este archivo de forma segura</string>
+    <string name="tags_failed">No se pudieron guardar las etiquetas. El archivo sigue como antes.</string>
+    <string name="tags_restore_pending">Se interrumpió el guardado. ShadeTube conserva una copia del original y la restaurará.</string>
+    <string name="tags_discard_title">¿Descartar los cambios?</string>
+    <string name="tags_discard_body">Los cambios en las etiquetas no se han guardado.</string>
+    <string name="tags_discard_confirm">Descartar</string>
+    <string name="tags_folder_title">Se necesita permiso</string>
+    <string name="tags_folder_body">Hasta ahora ShadeTube solo puede leer esta carpeta. Elige la misma carpeta en la pantalla siguiente para permitir cambios en sus canciones.</string>
+    <string name="tags_folder_confirm">Elegir carpeta</string>
+    <string name="tags_restore_title">Restaurar canción interrumpida</string>
+    <string name="tags_restore_body">Se interrumpió el guardado de etiquetas. Toca para restaurar el archivo original.</string>
     <string name="menu_share_file">Compartir archivo</string>
     <string name="share_file_preparing">Preparando el archivo…</string>
     <string name="share_file_gone">Este archivo ya no está disponible</string>

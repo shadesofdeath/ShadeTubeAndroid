@@ -38,6 +38,7 @@ import com.app.shadetube.app.statsCatalogSearch
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.Log
 import com.app.shadetube.core.SettingsStore
+import com.app.shadetube.core.Paths
 import com.app.shadetube.core.appScope
 import com.app.shadetube.downloads.DownloadManager
 import com.app.shadetube.downloads.DownloadNotificationLabels
@@ -69,6 +70,7 @@ import com.app.shadetube.localfiles.LocalFormats
 import com.app.shadetube.localfiles.LocalLibrary
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.localfiles.OpenedFiles
+import com.app.shadetube.localfiles.tags.LocalTagEdits
 import com.app.shadetube.lyrics.LyricsService
 import com.app.shadetube.musicbrainz.MusicBrainz
 import com.app.shadetube.playback.EndReason
@@ -157,6 +159,8 @@ object AppGraph {
     lateinit var openedFiles: OpenedFiles
         private set
     lateinit var localFiles: LocalFileResolver
+        private set
+    lateinit var tagEdits: LocalTagEdits
         private set
 
     // ---- Library ----------------------------------------------------------------------------------------------------
@@ -293,6 +297,7 @@ object AppGraph {
             ),
         )
         playerControls = AppPlayerControls { playback.player }
+        tagEdits = LocalTagEdits(ctx, Paths.file("tag-edits"), localLibrary, openedFiles, localFiles, library, { playback.player }, appScope)
         enhancer = AppCollectionEnhancer({ playback.smartShuffle }, recommender)
         artists = ArtistRepository(catalog, library, playerControls)
         collections = CollectionDeps(account, library, catalog, playerControls, enhancer)
@@ -388,6 +393,7 @@ object AppGraph {
         network.start()
         localLibrary.start()
         appScope.launch(AppDispatchers.io) {
+            step("interrupted tag edits") { tagEdits.recover() }
             step("scrobbler") { scrobbler.load() }
             step("library") { library.load() }
             step("opened files") { openedFiles.load() }

@@ -1,6 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ui/sheets. French. -->
 <resources>
+    <string name="menu_edit_tags">Modifier les tags</string>
+    <string name="tags_save">Enregistrer</string>
+    <string name="tags_saving">Enregistrement…</string>
+    <string name="tags_title">Titre</string>
+    <string name="tags_artists">Artistes</string>
+    <string name="tags_artists_note">Séparez plusieurs artistes par ;</string>
+    <string name="tags_album">Album</string>
+    <string name="tags_album_artist">Artiste de l\'album</string>
+    <string name="tags_track">Piste</string>
+    <string name="tags_disc">Disque</string>
+    <string name="tags_year">Année</string>
+    <string name="tags_genre">Genre</string>
+    <string name="tags_year_invalid">Saisissez l\'année avec quatre chiffres</string>
+    <string name="tags_cover">Pochette</string>
+    <string name="tags_cover_pick">Choisir une image</string>
+    <string name="tags_cover_remove">Supprimer la pochette</string>
+    <string name="tags_cover_folder">Image du dossier</string>
+    <string name="tags_cover_none">Aucune pochette dans le fichier</string>
+    <string name="tags_cover_failed">Impossible d\'utiliser cette image</string>
+    <string name="tags_saved">Tags enregistrés</string>
+    <string name="tags_unchanged">Rien à modifier</string>
+    <string name="tags_changed_meanwhile">Le fichier a changé entre-temps. Vérifiez les champs et enregistrez de nouveau.</string>
+    <string name="tags_unsupported">Les tags de ce format ne peuvent pas être modifiés. Vous pouvez modifier les fichiers MP3, M4A, FLAC, OGG et Opus.</string>
+    <string name="tags_damaged">Ce fichier est endommagé : ses tags ne peuvent pas être modifiés sans risque.</string>
+    <string name="tags_unreadable">ShadeTube ne peut pas lire ce fichier pour le moment. Le dossier ou la carte mémoire est peut-être absent.</string>
+    <string name="tags_not_allowed">ShadeTube n\'a pas l\'autorisation de modifier ce fichier. Rien n\'a été modifié.</string>
+    <string name="tags_no_space">Espace insuffisant pour modifier ce fichier sans risque</string>
+    <string name="tags_failed">Impossible d\'enregistrer les tags. Le fichier est resté tel quel.</string>
+    <string name="tags_restore_pending">L\'enregistrement a été interrompu. ShadeTube garde une copie de l\'original et la restaurera.</string>
+    <string name="tags_discard_title">Abandonner les modifications ?</string>
+    <string name="tags_discard_body">Vos modifications des tags n\'ont pas été enregistrées.</string>
+    <string name="tags_discard_confirm">Abandonner</string>
+    <string name="tags_folder_title">Autorisation nécessaire</string>
+    <string name="tags_folder_body">Pour l\'instant, ShadeTube peut seulement lire ce dossier. Choisissez de nouveau le même dossier sur l\'écran suivant pour autoriser la modification de ses titres.</string>
+    <string name="tags_folder_confirm">Choisir le dossier</string>
+    <string name="tags_restore_title">Restaurer le titre interrompu</string>
+    <string name="tags_restore_body">L\'enregistrement des tags a été interrompu. Touchez pour restaurer le fichier d\'origine.</string>
     <string name="menu_share_file">Partager le fichier</string>
     <string name="share_file_preparing">Préparation du fichier…</string>
     <string name="share_file_gone">Ce fichier n\'est plus disponible</string>

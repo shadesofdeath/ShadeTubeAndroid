@@ -9,7 +9,7 @@ class MoreDestinationTest {
     @Test
     fun moreMenuEntriesAndTheirSubpagesBelongToMore() {
         listOf(
-            Screen.LocalFiles, Screen.Downloads,
+            Screen.LocalFiles, Screen.TagEditor("local:1"), Screen.Downloads,
             Screen.Broadcast(BroadcastTab.Radio), Screen.RadioList(RadioListKind.Top),
             Screen.Broadcast(BroadcastTab.Podcasts), Screen.PodcastShow("1"), Screen.PodcastEpisode("1"),
             Screen.Settings(), Screen.Settings(SettingsSection.Downloads), Screen.Equalizer, Screen.Blocklist,

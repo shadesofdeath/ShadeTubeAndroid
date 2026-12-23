@@ -43,6 +43,8 @@ sealed interface Screen {
     data object Blocklist : Screen
     data object Downloads : Screen
     data object LocalFiles : Screen
+    /** The tags and the cover of one local song. */
+    data class TagEditor(val trackId: String) : Screen
 
     // ---- flows (ui/onboarding, ui/transfer) ----
     data object Welcome : Screen
@@ -56,7 +58,7 @@ sealed interface Screen {
  */
 val Screen.isMoreDestination: Boolean
     get() = when (this) {
-        Screen.LocalFiles, Screen.Downloads, is Screen.Settings, Screen.Equalizer, Screen.Blocklist,
+        Screen.LocalFiles, is Screen.TagEditor, Screen.Downloads, is Screen.Settings, Screen.Equalizer, Screen.Blocklist,
         is Screen.Broadcast, is Screen.RadioList, is Screen.PodcastShow, is Screen.PodcastEpisode -> true
         else -> false
     }
