@@ -10,7 +10,7 @@ data class StreamFacts(
 ) {
     val lossless get() = codec == "FLAC" || codec == "ALAC"
     val badge: String? get() = when {
-        !lossless || bits == null || rate == null -> null
+        !lossless || bits == null || bits <= 0 || rate == null || rate <= 0 -> null
         bits >= 24 && rate > 48000 -> "Hi-Res Lossless"
         else -> "Lossless"
     }

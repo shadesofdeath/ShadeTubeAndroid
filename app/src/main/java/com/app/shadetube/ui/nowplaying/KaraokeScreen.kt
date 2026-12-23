@@ -168,16 +168,18 @@ private fun sungChars(line: LyricLine, endMs: Int, clock: Int): Float {
 }
 
 @Composable
-private fun KaraokeLine(line: LyricLine, endMs: Int, clock: () -> Int) {
+internal fun KaraokeLine(line: LyricLine, endMs: Int, compact: Boolean = false, clock: () -> Int) {
     val x = ShadeTheme.extras
     val accent = ShadeTheme.accent
-    val style = MaterialTheme.typography.displaySmall.merge(KARAOKE_STYLE)
+    val style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.displaySmall.merge(KARAOKE_STYLE)
+    val align = if (compact) TextAlign.Start else TextAlign.Center
+    val limit = if (compact) 2 else Int.MAX_VALUE
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val text = line.text.ifBlank { "♪" }
     Box {
-        Text(text, style = style, color = x.text3, textAlign = TextAlign.Center, onTextLayout = { layout = it })
+        Text(text, style = style, color = if (compact) androidx.compose.ui.graphics.Color.White.copy(alpha = .45f) else x.text3, maxLines = limit, textAlign = align, onTextLayout = { layout = it })
         Text(
-            text, style = style, color = accent.accent, textAlign = TextAlign.Center,
+            text, style = style, color = if (compact) androidx.compose.ui.graphics.Color.White else accent.accent, maxLines = limit, textAlign = align,
             modifier = Modifier.drawWithContent {
                 val l = layout ?: return@drawWithContent
                 val chars = sungChars(line, endMs, clock()).coerceIn(0f, text.length.toFloat())
@@ -187,6 +189,7 @@ private fun KaraokeLine(line: LyricLine, endMs: Int, clock: () -> Int) {
                 }
                 if (chars <= 0f) return@drawWithContent
                 val idx = floor(chars).toInt().coerceIn(0, text.length - 1)
+                if (idx >= l.getLineEnd(l.lineCount - 1)) { drawContent(); return@drawWithContent }
                 val ln = l.getLineForOffset(idx)
                 val x0 = l.getHorizontalPosition(idx, true)
                 val x1 = if (idx + 1 < l.getLineEnd(ln)) l.getHorizontalPosition(idx + 1, true) else l.getLineRight(ln)

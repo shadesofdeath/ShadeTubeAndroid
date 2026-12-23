@@ -81,13 +81,11 @@ internal fun NetworkChoices(s: Settings) {
 internal fun PlaybackSourceButton(source: CurrentSource, badge: String?) {
     val settings by SettingsStore.flow.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf(false) }
-    val providers = settings.audioSources.filter { it.enabled }
+    val providers = settings.audioSources.filter { it.enabled }.sortedByDescending { it.isMuzo }
     val active = source.addonName.ifBlank { if (source.match != null) "YouTube" else "Audio" }
-    TextButton(onClick = { menu = true }) {
-        Text("Quality ⌄", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
-    }
+    com.app.shadetube.ui.components.SheetMenuRow(com.app.shadetube.R.drawable.ic_equalizer, "Change quality", { menu = true })
     if (menu) {
-        val options = providers.flatMap { p -> listOf("Lossless", "High").map { "${p.name} · $it" } }
+        val options = providers.flatMap { p -> listOf("Lossless", "High").map { "${p.name} · $it" } } + if (settings.jioSaavn) listOf("JioSaavn · High") else emptyList()
         val title = when {
             source.addonName.isNotBlank() -> "$active · ${source.requestedTier} requested"
             providers.isEmpty() -> "Add a source in Settings → Sources"
@@ -95,6 +93,7 @@ internal fun PlaybackSourceButton(source: CurrentSource, badge: String?) {
         }
         Choices(title, options + "YouTube · Normal", -1, { menu = false }) { i ->
             if (i == options.size) AppGraph.player.switchSource(AudioQuality.Normal)
+            else if (i == providers.size * 2) AppGraph.player.switchSource(AudioQuality.High, com.app.shadetube.playback.AudioAddon.JIO)
             else AppGraph.player.switchSource(if (i % 2 == 0) AudioQuality.Lossless else AudioQuality.High, providers[i / 2].secret)
         }
     }
@@ -130,7 +129,8 @@ internal fun AddonsSection(vm: SettingsViewModel, contentPadding: PaddingValues)
                 health[source.secret] = "Search OK · ${android.os.SystemClock.elapsedRealtime() - start} ms"
             } catch (e: CancellationException) { throw e }
             catch (_: AudioAddon.AccessRequired) { health[source.secret] = "Access pass required" }
-            catch (_: Exception) { health[source.secret] = "Check failed" }
+            catch (e: AudioAddon.SourceFailure) { health[source.secret] = e.summary }
+            catch (_: Exception) { health[source.secret] = "Check link or manifest" }
         }
     }
 
@@ -170,6 +170,18 @@ internal fun AddonsSection(vm: SettingsViewModel, contentPadding: PaddingValues)
                 }
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${sources.size + 1}", color = muted, modifier = Modifier.width(24.dp))
+                    Column(Modifier.weight(1f).padding(10.dp)) {
+                        Text("JioSaavn · High", color = Color.White, fontSize = 17.sp)
+                        Text("Spotify songs · searches via saavn.sumit.co", color = muted, fontSize = 12.sp)
+                    }
+                    Switch(settings.jioSaavn, { value ->
+                        SettingsStore.update { it.copy(jioSaavn = value) }
+                        AppGraph.player.sourcesChanged()
+                    }, colors = SwitchDefaults.colors(checkedTrackColor = green, checkedThumbColor = Color.White))
+                }
+                HorizontalDivider(color = Color.White.copy(alpha = .1f))
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${sources.size + 2}", color = muted, modifier = Modifier.width(24.dp))
                     Icon(painterResource(R.drawable.ic_play), null, Modifier.size(20.dp), tint = Color.White)
                     Column(Modifier.weight(1f).padding(10.dp)) {
                         Text("YouTube", color = Color.White, fontSize = 17.sp)
@@ -231,7 +243,7 @@ internal fun AddonsSection(vm: SettingsViewModel, contentPadding: PaddingValues)
                     scope.launch {
                         try {
                             val source = AudioAddon.add(value)
-                            if (index < 0) save(sources + source)
+                            if (index < 0) save(if (source.isMuzo) listOf(source) + sources else sources + source)
                             else replace(index, source.copy(enabled = sources[index].enabled, tier = sources[index].tier))
                             message = ""
                             test(source)

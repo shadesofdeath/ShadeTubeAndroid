@@ -1,6 +1,5 @@
 package com.app.shadetube.ui.collection
 
-import android.util.Base64
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -42,6 +41,7 @@ internal fun PlaylistEditor(vm: CollectionViewModel, state: CollectionState, sma
         var name by remember { mutableStateOf(header.title) }
         var cover by remember { mutableStateOf<ByteArray?>(null) }
         var failure by remember { mutableStateOf(false) }
+        var coverError by remember { mutableStateOf("") }
         val scope = rememberCoroutineScope()
         val changed = remember(name, cover, order) {
             name.trim() != header.title || cover != null || order != rows.indices.toList()
@@ -85,7 +85,12 @@ internal fun PlaylistEditor(vm: CollectionViewModel, state: CollectionState, sma
                                 }
                                 if (name.trim() != header.title) check(session.renamePlaylist(vm.id, name.trim()))
                                 cover?.let {
-                                    check(session.api.uploadCover(vm.id, Base64.encode(it, Base64.NO_WRAP)) in 200..299)
+                                    val status = session.api.uploadCover(vm.id, it)
+                                    if (status !in 200..299) {
+                                        coverError = "Cover upload failed (HTTP $status). "
+                                        failure = true
+                                        return@launch
+                                    }
                                 }
                             } else {
                                 AppGraph.library.saveOrder(vm.id, rows, order)
@@ -102,7 +107,7 @@ internal fun PlaylistEditor(vm: CollectionViewModel, state: CollectionState, sma
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (failure) TextButton(onClick = { dismiss(); vm.retry() }) {
-            Text("Save incomplete. Some changes may have applied. Reload playlist")
+            Text(coverError + "Save incomplete. Some changes may have applied. Reload playlist")
         }
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (remote && state.owned) SpotifyCover(vm.id, draft = { cover = it }) {

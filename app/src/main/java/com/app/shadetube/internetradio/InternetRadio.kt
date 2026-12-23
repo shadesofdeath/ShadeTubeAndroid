@@ -47,7 +47,7 @@ object InternetRadio {
     private val initialized = AtomicBoolean(false)
     private var housekeeping: Job? = null
 
-    val userAgent: String get() = "Blank/${BuildConfig.VERSION_NAME} (+https://github.com/RealSujal/ShadeTubeAndroid)"
+    val userAgent: String get() = "Blank/${BuildConfig.VERSION_NAME} (+https://github.com/RealSujal/Blank)"
 
     /** Loads radio.json (blocking: one small file) and starts saving changes in the background. Idempotent. */
     fun init() {

@@ -949,7 +949,7 @@ class Player(
     }
 
     private fun startResolve(orderIndex: Int, startMs: Long, autoplay: Boolean, bypassStreamCache: Boolean,
-        requested: AudioQuality? = null, preferred: String? = null) {
+        requested: AudioQuality? = null, preferred: String? = null, retryAac: Boolean = false) {
         resolveJob?.cancel()
         val tag = ++tagCounter
         currentTag = tag
@@ -960,7 +960,12 @@ class Player(
         engine.stop() // release the previous track's buffers right away
 
         val track = q.trackAt(orderIndex)
-        fallbackReason = if (bypassStreamCache && activeAddon != null) "Stream failed or stalled" else ""
+        val tryJio = bypassStreamCache && activeAddon?.addonName?.let { it != "JioSaavn" } == true
+        fallbackReason = when {
+            !bypassStreamCache -> ""
+            activeAddon != null -> "Stream failed or stalled"
+            else -> fallbackReason
+        }
         activeAddon = null
         stream = null
 
@@ -1033,18 +1038,18 @@ class Player(
 
         val quality = requested ?: qualityProvider.quality()
         // When a fresh WebM URL also failed, try the AAC representation for this song only.
-        val webm = allowWebm && quality != AudioQuality.Normal && !(bypassStreamCache && retries > 0)
+        val webm = allowWebm && !retryAac && quality != AudioQuality.Normal && !(bypassStreamCache && retries > 0)
         val low = quality == AudioQuality.Normal
         resolveJob = scope.launch {
-            val sources = settings().audioSources
-            if (!bypassStreamCache && !low && sources.isNotEmpty()) {
+            val sources = AudioAddon.sources(settings(), track)
+            if ((!bypassStreamCache || tryJio) && !low && sources.isNotEmpty()) {
                 var reason = "Source timed out"
-                val hit = AudioAddon.first(sources, track, quality, preferred) { secret, song, tier ->
+                val hit = AudioAddon.first(sources, track, quality, if (tryJio) AudioAddon.JIO else preferred) { secret, song, tier ->
                     AudioAddon.resolveWithReason(secret, song, tier) { reason = it }
                 }
                 if (tag != currentTag) return@launch
                 if (hit == null && sources.any { it.enabled }) fallbackReason = reason
-                if (hit != null && settings().audioSources == sources) {
+                if (hit != null && AudioAddon.sources(settings(), track) == sources) {
                     val src = addonSource(hit, tag, track)
                     activeAddon = src
                     stream = null
@@ -1145,7 +1150,7 @@ class Player(
         val forTag = currentTag
         val forPos = q.pos
         prefetchJob = scope.launch {
-            val hit = AudioAddon.first(s.audioSources, track, quality)
+            val hit = AudioAddon.first(AudioAddon.sources(s, track), track, quality)
             val r = if (hit != null) null else try {
                 withContext(lowDispatcher) { resolver.resolve(track, webm, low) }
             } catch (e: CancellationException) {
@@ -1154,7 +1159,7 @@ class Player(
             if (prefetchTag != tag) return@launch
             prefetchTag = 0
             prefetchJob = null
-            if (settings().audioSources != s.audioSources || qualityProvider.quality() != quality) return@launch
+            if (settings().jioSaavn != s.jioSaavn || settings().audioSources != s.audioSources || qualityProvider.quality() != quality) return@launch
             val res = r?.getOrNull()
             if (currentTag != forTag || q.pos != forPos) return@launch
             // The queue may have changed meanwhile: keep it only if the same track still plays next.
@@ -1274,7 +1279,7 @@ class Player(
             scheduleErrorAdvance()
             return
         }
-        val at = engine.positionMs()
+        val at = pendingSeekMs.takeIf { it >= 0 } ?: engine.positionMs()
         if (activeAddon != null) {
             startResolve(q.pos, at, resolveAutoplay, bypassStreamCache = true)
             return
@@ -1304,7 +1309,9 @@ class Player(
         if (kind == EngineErrorKind.Network && retries < 2) {
             // Most likely an expired / throttled URL: fetch a fresh manifest and continue where we were.
             val keep = retries + 1
-            startResolve(q.pos, at, true, true)
+            // A rejected WebM URL needs a fresh representation. Keep the change local to this load.
+            val denied = message.startsWith("HTTP 403") && stream?.mimeType?.contains("webm") == true
+            startResolve(q.pos, at, resolveAutoplay, true, retryAac = denied)
             retries = keep
             return
         }

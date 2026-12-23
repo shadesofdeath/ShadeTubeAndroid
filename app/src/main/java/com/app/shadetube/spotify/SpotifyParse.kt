@@ -54,6 +54,7 @@ data class PlaylistTracks(
     val meta: Playlist? = null,
     /** Owner display name ("" when unknown / Liked Songs). */
     val ownerName: String = "",
+    val avatarUrl: String = "",
 )
 
 /**
@@ -355,7 +356,9 @@ object SpotifyParse {
             p = withOwnership(p, pv2, me)
             meta = p.copy(totalTracks = integer(at(pv2, "content"), "totalCount"), countKnown = isObj(at(pv2, "content")))
         }
-        val ownerName = str(at(at(pv2, "ownerV2"), "data"), "name").ifEmpty { str(at(pv2, "owner"), "name") }
+        val owner = at(at(pv2, "ownerV2"), "data")
+        val avatar = arr(at(at(owner, "avatar"), "sources")).map { str(it, "url") }.firstOrNull { it.startsWith("https://") }.orEmpty()
+        val ownerName = str(owner, "name").ifEmpty { str(at(pv2, "owner"), "name") }
 
         val content = at(pv2, "content")
         if (isObj(content)) {
@@ -377,9 +380,9 @@ object SpotifyParse {
                 // or the next page would repeat rows (and a duplicated row uid would be "removed" twice locally).
                 val raw = arr(items).size
                 val next = offset + raw
-                return PlaylistTracks(Page(out, total, offset, raw > 0 && next < total, next), meta, ownerName)
+                return PlaylistTracks(Page(out, total, offset, raw > 0 && next < total, next), meta, ownerName, avatar)
             }
-            return PlaylistTracks(Page(emptyList(), total, offset, offset < total), meta, ownerName)
+            return PlaylistTracks(Page(emptyList(), total, offset, offset < total), meta, ownerName, avatar)
         }
         if (isObj(at(at(data, "me"), "library"))) {
             // savedTracks-style shape (data.me.library.tracks)
@@ -390,9 +393,9 @@ object SpotifyParse {
                 val d = at(at(it, "track"), "data")
                 if (isObj(d)) out.add(trackFrom(d))
             }
-            return PlaylistTracks(Page(out, total, offset, offset + out.size < total), meta, ownerName)
+            return PlaylistTracks(Page(out, total, offset, offset + out.size < total), meta, ownerName, avatar)
         }
-        return PlaylistTracks(Page(emptyList(), 0, offset, false), meta, ownerName)
+        return PlaylistTracks(Page(emptyList(), 0, offset, false), meta, ownerName, avatar)
     }
 
     /** getAlbum `data` -> album + tracklist; null when there is no albumUnion. */
@@ -409,7 +412,15 @@ object SpotifyParse {
             val d = at(at(it, "item"), "data")
             if (isObj(d)) trackFrom(d) else null
         }
-        return SearchResults(artists = artists, albums = albums, tracks = tracks)
+        val playlists = arr(at(at(s, "playlists"), "items")).mapNotNull { hit ->
+            val wrapper = at(hit, "item") ?: hit
+            val row = at(wrapper, "data")
+            if (!str(row, "uri").startsWith("spotify:playlist:") || str(row, "name").isBlank() ||
+                str(row, "__typename") !in setOf("", "Playlist")) return@mapNotNull null
+            val playlist = playlistFrom(row)
+            playlist.copy(description = plainText(playlist.description), countKnown = false)
+        }.distinctBy { it.id }
+        return SearchResults(artists = artists, albums = albums, tracks = tracks, playlists = playlists)
     }
 
     /** queryArtistOverview `data` -> top tracks, popular releases (albums) and related artists. */

@@ -37,6 +37,7 @@ data class LyricsQuery(
     /** Asked after LRCLIB when it has nothing, or only unsynced lyrics (once per track and provider name). */
     val fallbackName: String = "",
     val fallback: LyricsProvider? = null,
+    val extraTimed: Boolean = false,
 )
 
 /**
@@ -192,6 +193,14 @@ class LyricsFetcher(
             }
             if (r.kind == ProviderResult.Kind.Found && r.lyrics.lines.isNotEmpty() && better(r.lyrics, best)) {
                 best = if (r.lyrics.source.isEmpty()) r.lyrics.copy(source = q.fallbackName) else r.lyrics
+            }
+        }
+        if (q.extraTimed && best?.synced != true && best?.instrumental != true && !entry.triedBy(TimedFallback.NAME)) {
+            val result = TimedFallback.fetch(q)
+            if (result.kind != ProviderResult.Kind.Failed) {
+                entry.tried += TimedFallback.NAME
+                changed = true
+                if (result.kind == ProviderResult.Kind.Found) best = result.lyrics
             }
         }
         if (changed) {

@@ -71,14 +71,12 @@ object StoryCard {
 
         val left = 96f
         val right = WIDTH - 96f
-        // Crescent mark (logo_mark geometry: circle(32,32,26) − circle(41,26,21) − dot(24,38,5) in a 64 box).
         val k = 96f / 64f
-        val ox = left
         val oy = 120f
-        val crescent = Path().apply { addCircle(ox + 32 * k, oy + 32 * k, 26 * k, Path.Direction.CW) }
-        crescent.op(Path().apply { addCircle(ox + 41 * k, oy + 26 * k, 21 * k, Path.Direction.CW) }, Path.Op.DIFFERENCE)
-        crescent.op(Path().apply { addCircle(ox + 24 * k, oy + 38 * k, 5 * k, Path.Direction.CW) }, Path.Op.DIFFERENCE)
-        c.drawPath(crescent, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent })
+        context.getDrawable(com.app.shadetube.R.drawable.logo_mark)?.apply {
+            setBounds(left.toInt(), 120, left.toInt() + 96, 216)
+            draw(c)
+        }
         val shade = paint(brico, 64f, TEXT1, 800, "'opsz' 64")
         val wordY = oy + 48 * k + 22f
         c.drawText("Blank", left + 120f, wordY, shade)

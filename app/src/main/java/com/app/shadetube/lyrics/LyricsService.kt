@@ -88,6 +88,7 @@ class LyricsService(
             album = track.album.name,
             durationSec = track.durationMs / 1000,
             audio = localFile,
+            extraTimed = track.durationMs > 0 && track.name.isNotBlank() && !track.artists.firstOrNull()?.name.isNullOrBlank() && track.id.startsWith("spotify:track:"),
             fallbackName = if (useSpotify) SOURCE_SPOTIFY else "",
             fallback = if (useSpotify) LyricsProvider { spotifyLyrics(source!!, track.id) } else null,
         )

@@ -354,7 +354,6 @@ private fun ArtistHero(page: ArtistPage, hero: ArtistHeroInfo) {
             hero.disambiguation.isNotEmpty() -> add(hero.disambiguation)
         }
     }.joinToString(" · ").uppercase(locale)
-        .replace("ListenBrainz".uppercase(locale), "LISTENBRAINZ") // brand: no Turkish dotted İ
     Box(Modifier.fillMaxWidth()) {
         // Backdrop: the picture blurred (API 31+), else the accent glow (README › Bulanık arka plan).
         Box(Modifier.matchParentSize().clipToBounds()) { // the 1.2× blurred picture must not spill onto the buttons

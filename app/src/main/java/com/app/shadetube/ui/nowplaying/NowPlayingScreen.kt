@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
@@ -111,6 +113,8 @@ import com.app.shadetube.ui.theme.ShadeRadius
 import com.app.shadetube.ui.theme.ShadeTextStyles
 import com.app.shadetube.ui.theme.ShadeTheme
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import com.app.shadetube.ui.components.SheetMenuRow
 import kotlin.math.roundToInt
 
 /**
@@ -227,7 +231,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             }
             return@BoxWithConstraints
         }
-        val collapsedVisible = 110.dp + navBottom
+        val collapsedVisible = (if (kind == ItemKind.Song) 86.dp else 110.dp) + navBottom
         val expandedTop = statusTop + 48.dp + 72.dp
         val height = maxHeight
         val collapsedTopPx = with(density) { (height - collapsedVisible).toPx() }
@@ -282,7 +286,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                 )))
             }
         } else Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            listOf(ShadeTheme.accent.accent.copy(alpha = .67f), Color(0xff121212)))))
+            listOf(com.app.shadetube.ui.theme.LocalArtworkColor.current.copy(alpha = .67f), Color(0xff121212)))))
 
         if (f > 0.02f) {
             FullPlayer(
@@ -316,7 +320,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
             if (immersive && f > .95f) "" else overline, if (immersive && f > .95f) "" else ctxName,
             onCollapse = { if (sheet.isExpanded) sheet.collapse() else onClose() },
             onMore = { if (kind == ItemKind.Song && f > .95f) toolsRequest++ else nav.showTrackMenu(listOf(t), TrackMenuContext(queueIndex = ctx.currentOrderIndex)) },
-            modifier = Modifier.padding(top = statusTop),
+            modifier = Modifier.padding(top = statusTop + 6.dp),
         )
 
         // ---- the panel sheet
@@ -339,8 +343,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                SheetDragHandle()
-                Spacer(Modifier.height(4.dp))
+                if (kind != ItemKind.Song || f < .96f) SheetDragHandle()
                 if (kind == ItemKind.Song && f > .96f) {
                     val context = LocalContext.current
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -355,7 +358,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
                         ShadeIconButton(R.drawable.ic_blank_queue, "Queue", { tab = 0; sheet.expand() }, tint = x.text1, size = 48.dp)
                     }
                     Text("Lyrics preview", Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                        .background(ShadeTheme.accent.container, RoundedCornerShape(16.dp))
+                        .background(Color.White.copy(alpha = .14f), RoundedCornerShape(16.dp))
                         .clickable { tab = 1; sheet.expand() }.padding(14.dp), color = x.text1)
                 } else SegmentedPill(
                     options = listOf(
@@ -537,16 +540,8 @@ private fun FullPlayer(
     val downloaded by vm.downloaded.collectAsStateWithLifecycle()
     val isPlaying = status == Status.Playing || status == Status.Buffering || status == Status.Resolving
     val station = kind == ItemKind.Station
-    var pendingId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
-    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null && pendingId.isNotEmpty()) runCatching {
-            context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            context.covers().edit().putString("clip:" + pendingId, uri.toString()).putString("mode", "Animated").apply()
-        }.onFailure { nav.message("Cannot open artwork") }
-    }
-    var toolsOpen by remember { mutableStateOf(false) }
+    val menuScope = rememberCoroutineScope()
+    var toolsOpen by remember(t.id) { mutableStateOf(false) }
     var handled by remember { mutableIntStateOf(toolsRequest) }
     androidx.compose.runtime.LaunchedEffect(toolsRequest) {
         if (handled != toolsRequest) { handled = toolsRequest; toolsOpen = true }
@@ -557,7 +552,7 @@ private fun FullPlayer(
 
     // The cover: fits the space it gets (portrait: the height left above the controls; landscape: the left column).
     val cover: @Composable (Modifier) -> Unit = { m ->
-        Box(m, contentAlignment = Alignment.Center) {
+        Box(m, contentAlignment = if (landscape) Alignment.Center else Alignment.TopCenter) {
             Box(
                 Modifier
                     .sizeIn(maxWidth = maxCover, maxHeight = maxCover)
@@ -585,24 +580,37 @@ private fun FullPlayer(
             Column(Modifier.weight(1f)) {
                 Text(t.name, Modifier.clickable(enabled = t.album.id.isNotBlank() && kind == ItemKind.Song) {
                     nav.navigate(Screen.Collection(com.app.shadetube.library.CollectionKind.Album, t.album.id))
-                }, style = ShadeTextStyles.nowPlayingTitle, color = x.text1, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }, style = ShadeTextStyles.nowPlayingTitle.copy(fontSize = 20.sp, lineHeight = 24.sp), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val sub = if (station && liveTitle.isNotEmpty()) liveTitle else if (kind == ItemKind.Song) t.artistLine else NowPlayingTexts.artistAlbum(t)
                 if (sub.isNotEmpty()) {
-                    Text(
-                        sub, Modifier.clickable(enabled = kind == ItemKind.Song && t.artists.any { it.id.isNotBlank() }) {
-                            t.artists.firstOrNull { it.id.isNotBlank() }?.let { nav.navigate(Screen.Artist(it.id)) }
-                        }, style = if (immersive && sub.length > 26) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = x.text2,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (t.explicitContent) {
+                            com.app.shadetube.ui.components.ShadeIcon(R.drawable.ic_explicit, androidx.compose.ui.res.stringResource(R.string.track_explicit_cd), tint = Color.White.copy(alpha = .68f), size = 16.dp)
+                            Spacer(Modifier.width(5.dp))
+                        }
+                        Text(
+                            sub, Modifier.clickable(enabled = kind == ItemKind.Song && t.artists.any { it.id.isNotBlank() }) {
+                                t.artists.firstOrNull { it.id.isNotBlank() }?.let { nav.navigate(Screen.Artist(it.id)) }
+                            }, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = .68f),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             if (canLike) {
-                val toggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) }; Unit }
-                if (immersive) ShadeIconButton(
-                    if (liked) R.drawable.ic_favorite_star_filled else R.drawable.ic_favorite_star,
-                    stringResource(if (liked) R.string.player_unlike_cd else R.string.player_like_cd),
-                    toggle, modifier = actionDisc, tint = x.text1, size = 44.dp, iconSize = 24.dp,
-                ) else LikeButton(liked, onToggle = toggle)
+                var picker by remember(t.id) { mutableStateOf(false) }
+                if (picker) com.app.shadetube.ui.sheets.SavedInSheet(t) { picker = false }
+                val toggle = { picker = true }
+                Box(Modifier.size(48.dp).clickable(onClick = toggle), contentAlignment = Alignment.Center) {
+                    val green = Color(0xff1ed760)
+                    val circle = androidx.compose.foundation.shape.CircleShape
+                    val disc = if (liked) Modifier.background(green, circle) else Modifier.border(2.dp, Color.White, circle)
+                    Box(disc.size(28.dp), contentAlignment = Alignment.Center) {
+                        com.app.shadetube.ui.components.ShadeIcon(if (liked) R.drawable.ic_check else R.drawable.ic_plus,
+                            "Saved in",
+                            tint = if (liked) Color.Black else Color.White, size = 19.dp)
+                    }
+                }
             }
             if (kind == ItemKind.Song && openLyrics == null) ShadeIconButton(R.drawable.ic_more_vertical, stringResource(R.string.common_more_cd),
                 { toolsOpen = true }, modifier = actionDisc, tint = x.text1, size = 44.dp)
@@ -629,17 +637,7 @@ private fun FullPlayer(
         val facts by player.facts.collectAsStateWithLifecycle()
         val canPick = kind == ItemKind.Song && !source.local && !source.live && !source.direct
 
-        val choices: @Composable () -> Unit = {
-            if (canPick) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                    com.app.shadetube.ui.settings.PlaybackSourceButton(source, badge)
-                }
-            } else if (badge != null && facts == null) SourceBadge(badge)
-            if (canPick && source.addonName.isEmpty()) {
-                Spacer(Modifier.width(4.dp))
-                WrongMatchButton { toolsOpen = false; nav.showSourcePicker(t) }
-            }
-        }
+
         transport()
 
         val tools: @Composable () -> Unit = { Row(
@@ -678,32 +676,75 @@ private fun FullPlayer(
             }
         } }
         if (kind != ItemKind.Song) tools()
-        else if (toolsOpen) androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { toolsOpen = false },
-            containerColor = x.surface1
-        ) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    Text(t.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(16.dp))
-                    tools()
-                    choices()
-                    androidx.compose.material3.TextButton(onClick = {
-                        toolsOpen = false
-                        nav.showTrackMenu(listOf(t), TrackMenuContext(queueIndex = player.queue.value.currentOrderIndex))
-                    }) { Text("Track options") }
-                    MediaVolume()
-                    androidx.compose.material3.TextButton(onClick = {
-                        toolsOpen = false
-                        pendingId = t.id
-                        picker.launch(arrayOf("video/*"))
-                    }) { Text("Choose animated artwork") }
-                    if (context.covers().contains("clip:" + t.id)) {
-                        androidx.compose.material3.TextButton(onClick = {
-                            context.covers().edit().remove("clip:" + t.id).apply()
-                            toolsOpen = false
-                        }) { Text("Remove animated artwork") }
+        else if (toolsOpen) {
+            val queue by player.queue.collectAsStateWithLifecycle()
+            val listId = queue.context.uri.takeIf { it.startsWith("playlist:") }?.removePrefix("playlist:")
+            val removable = listId != null && !t.recommended && if (listId.startsWith("spotify:")) {
+                t.uid.isNotBlank() && AppGraph.session.editablePlaylists().any { it.id == listId }
+            } else AppGraph.library.playlistTracks(listId)?.any { it.id == t.id } == true
+            var confirm by remember(t.id, listId) { mutableStateOf(false) }
+            if (confirm && listId != null) androidx.compose.material3.AlertDialog(
+                onDismissRequest = { confirm = false },
+                title = { Text("Remove from this playlist?") },
+                text = { Text(t.name + " · " + queue.context.name) },
+                dismissButton = { androidx.compose.material3.TextButton({ confirm = false }) { Text("Cancel") } },
+                confirmButton = { androidx.compose.material3.TextButton({
+                    confirm = false
+                    toolsOpen = false
+                    menuScope.launch {
+                        val removed = try {
+                            AppGraph.playlistActions.removeFromPlaylist(listId, listOf(t)) ==
+                                com.app.shadetube.library.RemoveTracksResult.Removed
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) { false }
+                        nav.message(if (removed) "Removed from playlist" else "Could not remove song")
                     }
+                }) { Text("Remove") } })
+            androidx.compose.material3.ModalBottomSheet(
+                onDismissRequest = { toolsOpen = false },
+                sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = x.surface1, contentColor = x.text1
+            ) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+                    Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Artwork(bigUrl, Modifier.size(48.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(t.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(listOf(t.artistLine, t.album.name).filter { it.isNotBlank() }.joinToString(" • "),
+                                fontSize = 13.sp, color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    androidx.compose.material3.HorizontalDivider(color = x.text2.copy(alpha = .2f))
+                    SheetMenuRow(R.drawable.ic_plus, "Add to playlist", {
+                        toolsOpen = false
+                        nav.showAddToPlaylist(listOf(t))
+                    })
+                    if (removable) SheetMenuRow(R.drawable.ic_minus, "Remove from this playlist", { confirm = true })
+                    SheetMenuRow(R.drawable.ic_add_to_queue, "Add to queue", {
+                        toolsOpen = false
+                        player.enqueue(listOf(t))
+                        nav.message(res.getString(R.string.snackbar_added_to_queue))
+                    })
+                    SheetMenuRow(R.drawable.ic_share, "Share", {
+                        toolsOpen = false
+                        if (!TrackLinks.share(context, t, TrackLinks.url(t, source.match?.videoId)))
+                            nav.message(res.getString(R.string.np_share_none))
+                    })
+                    if (t.album.id.isNotBlank()) SheetMenuRow(R.drawable.ic_album, "Go to album", {
+                        toolsOpen = false
+                        nav.navigate(Screen.Collection(com.app.shadetube.library.CollectionKind.Album, t.album.id))
+                    })
+                    t.artists.firstOrNull { it.id.isNotBlank() }?.let { artist ->
+                        SheetMenuRow(R.drawable.ic_artist, "Go to artist", {
+                            toolsOpen = false
+                            nav.navigate(Screen.Artist(artist.id))
+                        })
+                    }
+                    AudioInfoButton(facts, source, Modifier, t, details = true)
+                    if (canPick) com.app.shadetube.ui.settings.PlaybackSourceButton(source, badge)
                 }
+            }
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -718,7 +759,7 @@ private fun FullPlayer(
         }
     } else {
         Column(modifier) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(22.dp))
             if (immersive) Spacer(Modifier.weight(1f)) else cover(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp))
             if (openLyrics != null && !immersive && kind == ItemKind.Song) LyricPeek(t.id, openLyrics)
             Spacer(Modifier.height(16.dp))
@@ -747,15 +788,42 @@ private fun SeekSection() {
 private fun LyricPeek(id: String, open: () -> Unit) {
     val vm: LyricsViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
-    val loaded = (state as? LyricsUi.Loaded)?.takeIf { it.trackId == id } ?: return
-    val pos = AppGraph.player.position.collectAsStateWithLifecycle()
-    val index by remember(loaded) { androidx.compose.runtime.derivedStateOf {
-        com.app.shadetube.lyrics.activeLine(loaded.lyrics, pos.value.positionMs.toInt())
+    val loaded = (state as? LyricsUi.Loaded)?.takeIf { it.trackId == id }
+    val offset by vm.offsetMs.collectAsStateWithLifecycle()
+    val extra by AppGraph.sponsorBlock.extra.collectAsStateWithLifecycle()
+    val smooth = rememberSmoothPositionMs()
+    val index by remember(loaded, extra, offset) { androidx.compose.runtime.derivedStateOf {
+        if (loaded == null || !loaded.lyrics.synced) -1 else com.app.shadetube.lyrics.activeLine(
+            loaded.lyrics, com.app.shadetube.lyrics.LyricsTimeline.clockMs(smooth.value, extra, offset))
     } }
-    Text(loaded.lyrics.lines.getOrNull(index)?.text.orEmpty(),
-        Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = 24.dp, vertical = 10.dp),
-        color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 2, minLines = 2,
-        overflow = TextOverflow.Ellipsis)
+    val lines = loaded?.lyrics?.lines.orEmpty()
+    val reduce = ShadeTheme.reduceMotion
+    Box(Modifier.fillMaxWidth().clickable(onClick = open).padding(horizontal = 24.dp).height(74.dp),
+        contentAlignment = Alignment.CenterStart) {
+        androidx.compose.animation.AnimatedContent(targetState = index, label = "Synced lyrics",
+            transitionSpec = {
+                val duration = if (reduce) 0 else 280
+                androidx.compose.animation.ContentTransform(
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(duration)) +
+                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(duration)) { it / 2 },
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(duration)) +
+                        androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(duration)) { -it / 2 })
+            }) { i ->
+            Column(Modifier.fillMaxWidth()) {
+                val line = lines.getOrNull(i)
+                if (line != null && line.text.isNotBlank()) {
+                    if (reduce) Text(line.text, color = Color.White, maxLines = 2)
+                    else KaraokeLine(line, lineEndMs(lines, i), compact = true) {
+                        com.app.shadetube.lyrics.LyricsTimeline.clockMs(smooth.value, extra, offset)
+                    }
+                }
+                lines.getOrNull(i + 1)?.takeIf { loaded?.lyrics?.synced == true }?.let {
+                    Text(it.text, color = Color.White.copy(alpha = .48f), style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
 }
 
 /** Live station: "Canlı" + the current song (or "Bağlanıyor…" with an indeterminate bar). */

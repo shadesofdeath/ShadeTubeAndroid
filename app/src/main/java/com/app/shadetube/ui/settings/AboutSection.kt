@@ -44,7 +44,7 @@ import com.app.shadetube.ui.theme.ShadeTheme
 import com.app.shadetube.update.UpdateError
 import com.app.shadetube.update.UpdateState
 
-internal const val GITHUB_URL = "https://github.com/RealSujal/ShadeTubeAndroid"
+internal const val GITHUB_URL = "https://github.com/RealSujal/Blank"
 
 @Composable
 internal fun AboutSection(vm: SettingsViewModel, contentPadding: PaddingValues) {

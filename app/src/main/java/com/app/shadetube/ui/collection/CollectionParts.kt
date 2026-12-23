@@ -115,7 +115,7 @@ fun CollectionHero(
 
 /** Owner line: avatar 20 (initial) + 13/600 name + optional mono badge ("Spotify"). */
 @Composable
-fun OwnerLine(name: String, badge: String?, onClick: (() -> Unit)? = null) {
+fun OwnerLine(name: String, badge: String?, avatar: String? = "", onClick: (() -> Unit)? = null) {
     val x = ShadeTheme.extras
     Row(
         Modifier
@@ -125,16 +125,10 @@ fun OwnerLine(name: String, badge: String?, onClick: (() -> Unit)? = null) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (name.isNotEmpty()) {
-            Box(
-                Modifier.size(20.dp).clip(CircleShape).background(ShadeTheme.accent.accent),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    name.take(1).uppercase(uiLocale()), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = ShadeTheme.accent.onAccent,
-                )
+            if (avatar != null) {
+                com.app.shadetube.ui.components.ProfileAvatar(avatar, name, size = 20.dp)
+                Spacer(Modifier.width(6.dp))
             }
-            Spacer(Modifier.width(6.dp))
             Text(
                 name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
                 color = x.text1, maxLines = 1, overflow = TextOverflow.Ellipsis,

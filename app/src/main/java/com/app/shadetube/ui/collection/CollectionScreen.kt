@@ -326,9 +326,9 @@ fun CollectionContent(ui: CollectionUi, a: CollectionActions, contentPadding: Pa
     val s = ui.state
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    LoadMoreEffect(listState, a.onLoadMore)
+    if (s.loadingRows > 0 && s.filter.isEmpty()) LoadMoreEffect(listState, a.onLoadMore)
     Box(Modifier.fillMaxSize().background(x.surface0)) {
-        AccentWash(Modifier.fillMaxWidth().height(420.dp))
+
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             ShadeTopBar(
                 onNavigate = a.onBack,
@@ -442,7 +442,7 @@ private fun CollectionList(ui: CollectionUi, a: CollectionActions, listState: La
                 }
             }
         }
-        itemsIndexed(s.displayed, key = { i, t -> "r$i:" + t.uid.ifEmpty { t.id } }) { i, t ->
+        itemsIndexed(s.displayed, contentType = { _, _ -> "track" }, key = { i, t -> "r$i:" + t.uid.ifEmpty { t.id } }) { i, t ->
             val current = t.id.isNotEmpty() && t.id == ui.now.trackId
             TrackRow(
                 t,
@@ -459,7 +459,7 @@ private fun CollectionList(ui: CollectionUi, a: CollectionActions, listState: La
             )
         }
         if (s.loadingRows > 0 && s.filter.isEmpty()) {
-            items(s.loadingRows) { TrackRowSkeleton() }
+            items(s.loadingRows, contentType = { "loading" }) { TrackRowSkeleton() }
         }
         if (ui.kind == CollectionKind.Playlist && s.filter.isEmpty() && s.loadingRows == 0 && s.rows.isNotEmpty()) {
             item(key = "recommendations") { SongSuggestions(ui.id, s, a) }
@@ -485,9 +485,9 @@ private fun Hero(ui: CollectionUi, header: CollectionHeader, a: CollectionAction
     val count = pluralStringResource(R.plurals.home_songs_count, header.total, header.total)
     val total = if (s.totalMs > 0) totalDurationText(totalDuration(s.totalMs)) else null
     val badge = when (header.label) {
-        HeaderLabel.SpotifyPlaylist, HeaderLabel.SpotifyLiked -> "Spotify"
+        HeaderLabel.SpotifyPlaylist, HeaderLabel.SpotifyLiked -> null
         HeaderLabel.LocalLiked, is HeaderLabel.LocalPlaylist -> stringResource(R.string.collection_badge_local)
-        is HeaderLabel.Album -> if (CatalogSource.isSpotifyId(ui.id)) "Spotify" else "MusicBrainz"
+        is HeaderLabel.Album -> if (CatalogSource.isSpotifyId(ui.id)) null else "MusicBrainz"
     }
     val albumLabel = header.label as? HeaderLabel.Album
     val meta = when {
@@ -516,6 +516,12 @@ private fun Hero(ui: CollectionUi, header: CollectionHeader, a: CollectionAction
             } else {
                 OwnerLine(
                     ownerName, badge,
+                    avatar = when {
+                        albumLabel != null -> null
+                        s.owned && header.label == HeaderLabel.SpotifyPlaylist ->
+                            com.app.shadetube.AppGraph.session.profile.collectAsStateWithLifecycle().value.imageUrl.ifBlank { header.ownerAvatar }
+                        else -> header.ownerAvatar
+                    },
                     onClick = if (header.ownerArtistId.isNotEmpty()) ({ a.onOwner(header.ownerArtistId) }) else null,
                 )
             }

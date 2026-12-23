@@ -146,7 +146,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
             val collapsed = remember(entry, hasTrack, shell.nowPlayingOpen) { mutableStateOf(false) }
             val slide = androidx.compose.animation.core.animateFloatAsState(
                 if (collapsed.value && !reduce && !rail && hasTrack) 1f else 0f,
-                animationSpec = androidx.compose.animation.core.spring(dampingRatio = .91f, stiffness = 470f),
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 190),
                 label = "floating navigation"
             )
             val scroll = remember(collapsed) {
@@ -238,7 +238,7 @@ fun AppRoot(onSpotifyLogin: () -> Unit) {
                                 coverModifier = sharedCover(this@SharedTransitionLayout, this, reduce),
                             )
                         }
-                        NavBar(shell)
+                        Box(Modifier.graphicsLayer { alpha = 1f - slide.value }) { NavBar(shell) }
                     }
                 }
 

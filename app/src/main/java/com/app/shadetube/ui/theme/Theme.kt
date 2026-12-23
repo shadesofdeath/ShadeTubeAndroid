@@ -104,6 +104,7 @@ data class ShadeExtras(
     }
 }
 
+val LocalArtworkColor = androidx.compose.runtime.compositionLocalOf { Color(0xff1ed760) }
 val LocalShadeAccent = staticCompositionLocalOf { ShadeAccent.from(clampAccent(BrandAmber, true, ShadeDark.accentFallback), ShadeDark.surface1) }
 val LocalShadeExtras = staticCompositionLocalOf { ShadeExtras.dark() }
 
@@ -165,14 +166,11 @@ fun ShadeTubeThemeOf(
     content: @Composable () -> Unit,
 ) {
     val plain = if (darkTheme) ShadeExtras.dark() else ShadeExtras.light()
-    val extras = if (artworkAccent == null || artworkAccent == Color.Unspecified) plain else plain.copy(
-        surface0 = androidx.compose.ui.graphics.lerp(plain.surface0, artworkAccent, .09f),
-        surface1 = androidx.compose.ui.graphics.lerp(plain.surface1, artworkAccent, .13f),
-        surface2 = androidx.compose.ui.graphics.lerp(plain.surface2, artworkAccent, .16f))
+    val extras = plain
     val fallback = extras.accentFallback
     val dynamic = if (accentMode == AccentMode.System) dynamicAccentOrNull(darkTheme) else null
     val target = when (accentMode) {
-        AccentMode.Dynamic -> clampAccent(artworkAccent, darkTheme, fallback)
+        AccentMode.Dynamic -> artworkAccent ?: Color(0xff555555)
         AccentMode.Fixed -> clampAccent(fixedAccent, darkTheme, fallback)
         AccentMode.System -> clampAccent(dynamic, darkTheme, fallback)
     }
@@ -182,12 +180,14 @@ fun ShadeTubeThemeOf(
         animationSpec = if (reduceMotion) snap() else tween(ShadeMotion.ACCENT_SHIFT, easing = FastOutSlowInEasing),
         label = "accent",
     )
-    val accent = remember(animated, extras) { ShadeAccent.from(animated, extras.surface1) }
+    val control = if (accentMode == AccentMode.Dynamic) Color(0xff1ed760) else animated
+    val accent = remember(control, extras) { ShadeAccent.from(control, extras.surface1) }
     val scheme = remember(accent, extras) { colorScheme(accent, extras) }
 
     SystemBarsAppearance(darkTheme)
 
     CompositionLocalProvider(
+        LocalArtworkColor provides animated,
         LocalShadeAccent provides accent,
         LocalShadeExtras provides extras,
         LocalReduceMotion provides reduceMotion,

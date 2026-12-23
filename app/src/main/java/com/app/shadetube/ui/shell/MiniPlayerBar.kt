@@ -65,6 +65,7 @@ internal fun MiniPlayerBar(
         return
     }
     MiniPlayer(
+        explicit = t.explicitContent,
         title = t.name,
         artist = if (isStation && liveTitle.isNotEmpty()) liveTitle else t.artistLine,
         artworkUrl = url,

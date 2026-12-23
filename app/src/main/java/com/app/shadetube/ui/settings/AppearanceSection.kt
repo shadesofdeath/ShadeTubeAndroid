@@ -69,6 +69,17 @@ internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingVal
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.covers() }
     val mode = remember { androidx.compose.runtime.mutableStateOf(prefs.getString("mode", "Normal")) }
+    val current by com.app.shadetube.AppGraph.player.current.collectAsStateWithLifecycle()
+    var pending by remember { mutableStateOf("") }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null && pending.isNotBlank()) runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            prefs.edit().putString("clip:" + pending, uri.toString()).putString("mode", "Animated").apply()
+            mode.value = "Animated"
+        }.onFailure { android.widget.Toast.makeText(context, "Cannot open artwork", android.widget.Toast.LENGTH_SHORT).show() }
+    }
     val s by vm.settings.collectAsStateWithLifecycle()
     var languageDialog by remember { mutableStateOf(false) }
     val languageLabels = listOf(
@@ -87,10 +98,19 @@ internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingVal
                         prefs.edit().putString("mode", option).apply()
                     }
                 }, icon = R.drawable.ic_music_note, subtitle = when (option) {
-                    "Animated" -> "Use a video chosen in the song menu when available"
+                    "Animated" -> "Use a chosen video when available"
                     "Expanded" -> "Edge-to-edge cover"
                     else -> "Square cover"
                 })
+            }
+        }
+        current?.let { track ->
+            item(key = "clip") {
+                SettingsRow("Choose animated artwork", icon = R.drawable.ic_music_note, value = track.name,
+                    onClick = { pending = track.id; picker.launch(arrayOf("video/*")) })
+                if (prefs.contains("clip:" + track.id)) SettingsRow("Remove animated artwork", icon = R.drawable.ic_minus,
+                    onClick = { prefs.edit().remove("clip:" + track.id).apply(); mode.value = "Normal"
+                        prefs.edit().putString("mode", "Normal").apply() })
             }
         }
         item(key = "g_theme") { SettingsGroupHeader(stringResource(R.string.settings_theme)) }

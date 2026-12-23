@@ -65,7 +65,7 @@ internal object MbNet {
 
     data class Stats(val networkRequests: Int, val memoryHits: Int, val diskHits: Int)
 
-    const val USER_AGENT = "Blank/0.1 ( https://github.com/RealSujal/ShadeTubeAndroid )"
+    const val USER_AGENT = "Blank/0.1 ( https://github.com/RealSujal/Blank )"
     private const val LRU_MAX_ENTRIES = 200
     /** Approximated in UTF-16 chars (the C++ counts bytes). */
     private const val LRU_MAX_BYTES = 24L * 1024 * 1024

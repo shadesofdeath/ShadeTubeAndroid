@@ -217,7 +217,7 @@ fun TrackRow(
         subtitle = track.artistLine,
         artworkUrl = url,
         modifier = modifier,
-        duration = if (track.durationMs > 0) formatDuration(track.durationMs.toLong()) else null,
+        duration = remember(track.durationMs) { if (track.durationMs > 0) formatDuration(track.durationMs.toLong()) else null },
         isCurrent = isCurrent,
         isPlaying = isPlaying,
         suggested = track.recommended,
@@ -262,6 +262,7 @@ fun SwipeToDeleteBox(
     val x = ShadeTheme.extras
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
+    val delete = androidx.compose.runtime.rememberUpdatedState(onDelete)
     val release = ShadeMotion.orReduced(ShadeMotion.dragRelease<Float>())
     val removeCd = stringResource(R.string.track_remove_cd)
     BoxWithConstraints(
@@ -287,7 +288,7 @@ fun SwipeToDeleteBox(
                     onDragStopped = { velocity ->
                         if (-offset.value > width * 0.4f || velocity < -2000f) {
                             offset.animateTo(-width, tween(ShadeMotion.STANDARD, easing = ShadeMotion.standard))
-                            onDelete()
+                            delete.value()
                             offset.snapTo(0f)
                         } else {
                             offset.animateTo(0f, release)

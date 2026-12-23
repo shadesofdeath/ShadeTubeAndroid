@@ -130,14 +130,14 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
     val done = remember(downloads) { downloads.items.filter { it.state == DlState.Done }.mapTo(HashSet()) { it.track.id } }
     val isPlaying = status == Status.Playing || status == Status.Buffering
     val listState = rememberLazyListState()
-    val reorder = remember(listState) { ReorderState(listState) }
+    val reorder = remember(listState, snap) { ReorderState(listState) }
     var showRecent by rememberSaveable { mutableStateOf(false) }
 
     val pos = snap.currentOrderIndex
     val first = if (pos < 0) 0 else pos + 1
     val upcomingItems = remember(snap) { snap.order.drop(first) }
     if (reorder.draggingKey == null) reorder.order = upcomingItems
-    val shown = reorder.order
+    val shown = if (reorder.draggingKey == null) upcomingItems else reorder.order
     val scope = rememberCoroutineScope()
     var preview by remember(snap) { mutableStateOf<SmartOrder.Plan?>(null) }
     preview?.let { plan ->
@@ -244,7 +244,11 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
                     .graphicsLayer { translationY = if (dragging) reorder.offset else 0f }
                     .then(if (dragging) Modifier else Modifier.animateItem()),
             ) {
-                SwipeToDeleteBox(onDelete = { remove(orderPos, t) }, enabled = !dragging) {
+                SwipeToDeleteBox(onDelete = {
+                    val current = player.queue.value
+                    val at = current.order.indexOf(itemIndex)
+                    if (at > current.currentOrderIndex && current.items.getOrNull(itemIndex) == t) remove(at, t)
+                }, enabled = reorder.draggingKey == null) {
                     val strip = accent.container
                     TrackRow(
                         t,
@@ -265,7 +269,7 @@ internal fun QueuePanel(nestedScroll: NestedScrollConnection, bottomPadding: Dp)
                             Box(
                                 Modifier
                                     .size(40.dp, 48.dp)
-                                    .pointerInput(key) {
+                                    .pointerInput(key, reorder) {
                                         detectDragGestures(
                                             onDragStart = { reorder.start(key, itemIndex) },
                                             onDrag = { change, amount -> change.consume(); reorder.drag(amount.y) },

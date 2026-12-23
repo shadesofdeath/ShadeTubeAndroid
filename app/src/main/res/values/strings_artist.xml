@@ -7,7 +7,7 @@
     <string name="artist_show_more">Daha fazla göster</string>
     <string name="artist_show_less">Daha az göster</string>
     <string name="artist_plays">%1$s dinlenme</string>
-    <string name="artist_listens">%1$s dinleme · ListenBrainz</string>
+    <string name="artist_listens">%1$s dinleme</string>
     <string name="artist_no_popular">Bu sanatçı için popüler şarkı verisi yok</string>
     <string name="artist_only_spotify_follow">Yalnızca Spotify sanatçıları takip edilebilir</string>
 </resources>

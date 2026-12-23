@@ -280,6 +280,24 @@ class PlayerTest {
     }
 
     @Test
+    fun deniedWebmRefreshesAsAacWithoutResettingPosition() {
+        resolver.mime = "audio/webm"
+        player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
+        run()
+        engine.pos = 64000
+        engine.statePlaying = false
+        engine.fail(EngineErrorKind.Network, "HTTP 403 (ERROR_CODE_IO_BAD_HTTP_STATUS)")
+        run()
+        assertFalse(resolver.lastAllowWebm)
+        assertEquals(1, resolver.bypassCalls)
+        assertEquals(64000L, engine.lastStartMs)
+        engine.pos = 0
+        engine.fail(EngineErrorKind.Network)
+        run()
+        assertEquals(64000L, engine.lastStartMs)
+    }
+
+    @Test
     fun webmFallsBackToAac() {
         resolver.mime = "audio/webm"
         player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
@@ -529,8 +547,8 @@ class PlayerTest {
             }
         }
 
-        fun fail(kind: EngineErrorKind) {
-            listener?.onEngineError(kind, "boom", curTag)
+        fun fail(kind: EngineErrorKind, reason: String = "boom") {
+            listener?.onEngineError(kind, reason, curTag)
         }
 
         fun title(t: String, title: String) {

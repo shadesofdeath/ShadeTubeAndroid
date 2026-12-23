@@ -2,7 +2,6 @@ package com.app.shadetube.ui.collection
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -102,10 +101,11 @@ internal fun SpotifyCover(uri: String, draft: ((ByteArray) -> Unit)? = null, ori
             busy = true
             scope.launch {
                 try {
-                    when (AppGraph.session.api.uploadCover(uri, Base64.encode(bytes, Base64.NO_WRAP))) {
+                    when (val status = AppGraph.session.api.uploadCover(uri, bytes)) {
                         200, 202, 204 -> { accepted = bytes; preview = null; message("Spotify accepted the cover.") }
                         401, 403 -> message("Spotify denied access. Check playlist ownership and image upload permission.")
-                        else -> message("Spotify did not accept this cover.")
+                        429 -> message("Spotify is busy. Try again later.")
+                        else -> message("Spotify rejected the cover (HTTP $status).")
                     }
                 } catch (e: CancellationException) { throw e }
                 catch (_: Exception) { message("Could not confirm upload. Check Spotify before retrying.") }

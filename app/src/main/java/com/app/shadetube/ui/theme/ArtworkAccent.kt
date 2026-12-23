@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.palette.graphics.Palette
+import androidx.core.graphics.ColorUtils
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -24,17 +24,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Raw accent color of a cover (tokens.json → color.accentRule.extraction): Palette's Vibrant → DarkVibrant → Muted
- * swatch, skipping swatches that cover less than 8 % of the image. The result is *raw*: [ShadeTubeTheme] clamps it
- * ([clampAccent]: OKLCH lightness range per theme, neutral fallback below chroma 0.06).
- *
+ * Desktop-style dominant chromatic colour for player backgrounds.
  * Covers are decoded small (112 px, software bitmap) through Coil's singleton loader (so its memory/disk caches are
  * shared with the artwork on screen), off the main thread; results are memoized per URL in an LRU cache.
  */
 object ArtworkAccent {
-    const val MIN_COVERAGE = 0.08f
     private const val SAMPLE_PX = 112
-    private const val NONE = 0 // cache marker for "cover has no usable swatch" (alpha 0 never comes out of Palette)
+    private const val NONE = 0 // cache marker for "cover has no usable swatch"
 
     private val cache = LruCache<String, Int>(128)
 
@@ -49,7 +45,7 @@ object ArtworkAccent {
                 .data(url)
                 .size(SAMPLE_PX)
                 .precision(Precision.INEXACT)
-                .allowHardware(false) // Palette reads pixels
+                .allowHardware(false)
                 .build()
             val result = SingletonImageLoader.get(context).execute(request)
             (result as? SuccessResult)?.image?.toBitmap()
@@ -63,35 +59,39 @@ object ArtworkAccent {
         return argb?.let { Color(it) }
     }
 
-    /** Palette rule on an already decoded bitmap (ARGB int or null). */
     fun pick(bitmap: Bitmap): Int? {
-        val area = bitmap.width * bitmap.height
-        if (area <= 0) return null
-        val palette = Palette.from(bitmap)
-            .resizeBitmapArea(area) // keep the sample as is, so populations are fractions of `area`
-            .maximumColorCount(16)
-            .generate()
-        val total = area.toFloat()
-        val all = palette.swatches
-        // Coverage of a swatch = its hue family: Palette splits one colour area of the cover into several quantized
-        // boxes (16 here), so a single box rarely reaches 8 % even when that colour dominates the cover.
-        fun coverage(target: Palette.Swatch): Float {
-            val h = target.hsl
-            val family = all.filter { s ->
-                val o = s.hsl
-                val dh = abs(o[0] - h[0]).let { minOf(it, 360f - it) }
-                dh <= HUE_FAMILY && o[1] >= MIN_FAMILY_SAT
-            }
-            return (family.sumOf { it.population } .coerceAtLeast(target.population)) / total
+        val bins = arrayOfNulls<IntArray>(4096)
+        val w = minOf(bitmap.width, 48)
+        val h = minOf(bitmap.height, 48)
+        for (y in 0 until h) for (x in 0 until w) {
+            val pixel = bitmap.getPixel(x * bitmap.width / w, y * bitmap.height / h)
+            if ((pixel ushr 24) < 128) continue
+            val r = pixel shr 16 and 255
+            val g = pixel shr 8 and 255
+            val b = pixel and 255
+            val key = (r shr 4) * 256 + (g shr 4) * 16 + (b shr 4)
+            val bin = bins[key] ?: IntArray(4).also { bins[key] = it }
+            bin[0]++
+            bin[1] += r
+            bin[2] += g
+            bin[3] += b
         }
-        return listOf(palette.vibrantSwatch, palette.darkVibrantSwatch, palette.mutedSwatch)
-            .firstOrNull { it != null && coverage(it) >= MIN_COVERAGE }
-            ?.rgb
+        val hsl = FloatArray(3)
+        var best = 0f
+        var color: Int? = null
+        for (bin in bins) {
+            if (bin == null) continue
+            val n = bin[0]
+            ColorUtils.RGBToHSL(bin[1] / n, bin[2] / n, bin[3] / n, hsl)
+            val score = n * hsl[1] * hsl[1]
+            if (score <= best || hsl[2] !in .12f.. .92f || hsl[1] < .12f) continue
+            best = score
+            hsl[1] = maxOf(.55f, hsl[1])
+            hsl[2] = hsl[2].coerceIn(.55f, .8f)
+            color = ColorUtils.HSLToColor(hsl)
+        }
+        return color
     }
-
-    /** Hue distance (degrees) and minimum saturation of the swatches counted as the same colour as the candidate. */
-    private const val HUE_FAMILY = 24f
-    private const val MIN_FAMILY_SAT = 0.15f
 
     fun clear() = cache.evictAll()
 }

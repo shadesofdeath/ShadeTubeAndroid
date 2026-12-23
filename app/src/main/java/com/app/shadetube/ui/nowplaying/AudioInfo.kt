@@ -41,7 +41,8 @@ private fun WaveMark(ink: Color) {
 }
 
 @Composable
-internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifier: Modifier) {
+internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifier: Modifier,
+    track: com.app.shadetube.catalog.Track? = null, details: Boolean = false) {
     var open by remember { mutableStateOf(false) }
     val provider = when {
         source.addonName.isNotBlank() -> source.addonName
@@ -52,12 +53,13 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
         else -> "Audio"
     }
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = .68f)
-    Box(modifier.height(48.dp).clickable(role = Role.Button, onClickLabel = "Audio information") { open = true },
-        contentAlignment = Alignment.Center) {
-        val label = when (facts?.codec) {
-            "Opus", "AAC" -> "High"
-            else -> facts?.badge ?: facts?.codec ?: "Info"
-        }
+    if (details) {
+        com.app.shadetube.ui.components.SheetMenuRow(com.app.shadetube.R.drawable.ic_info,
+            "View song details", { open = true })
+    } else {
+        val label = facts?.badge ?: return
+        Box(modifier.clickable(role = Role.Button, onClickLabel = "Audio information") { open = true },
+            contentAlignment = Alignment.Center) {
         val chip = Modifier
         androidx.compose.animation.AnimatedContent(targetState = label, label = "stream quality") { quality ->
         Row(chip
@@ -70,6 +72,7 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
 
         }
     }
+    }
     if (!open) return
     Dialog(onDismissRequest = { open = false }) {
         Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -78,9 +81,20 @@ internal fun AudioInfoButton(facts: StreamFacts?, source: CurrentSource, modifie
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WaveMark(MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
-                    Text(facts?.badge ?: "Audio information", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text(if (details) "Song details" else facts?.badge ?: "Audio information", fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 }
                 HorizontalDivider()
+                track?.let { song ->
+                    InfoLine("Song", song.name)
+                    InfoLine("Artist", song.artistLine)
+                    if (song.album.name.isNotBlank()) InfoLine("Album", song.album.name)
+                    if (song.trackNumber > 0) InfoLine("Track", song.trackNumber.toString())
+                    val seconds = song.durationMs / 1000
+                    if (seconds > 0) InfoLine("Duration", "%d:%02d".format(seconds / 60, seconds % 60))
+                    InfoLine("Explicit", if (song.explicitContent) "Yes" else "No")
+                    if (song.id.startsWith("spotify:track:")) InfoLine("Spotify", song.id.substringAfterLast(':'))
+                    HorizontalDivider()
+                }
                 InfoLine("Source", provider)
                 if (provider == "YouTube" && source.fallback.isNotEmpty()) InfoLine("Fallback", source.fallback)
                 if (source.requestedTier.isNotBlank()) InfoLine("Requested", source.requestedTier.replaceFirstChar { it.uppercase() })

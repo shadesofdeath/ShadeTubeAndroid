@@ -9,6 +9,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AudioAddonTest {
+    @Test fun saavnOnlyAcceptsMatchingCdnStreams() {
+        val song = Track(id = "spotify:track:one", name = "Demo", artists = listOf(ArtistRef(name = "Band")), durationMs = 180000)
+        val raw = """{"data":{"results":[{"name":"Demo","duration":180,"artists":{"primary":[{"name":"Band"}]},"downloadUrl":[{"quality":"320kbps","url":"https://aac.saavncdn.com/test"}]}]}}"""
+        fun match(value: String) = AudioAddon.saavnMatch(parseJsonOrNull(value)!!, song)
+        assertNotNull(match(raw))
+        assertNull(match(raw.replace("Demo", "Demo Live")))
+        assertNull(match(raw.replace("aac.saavncdn.com", "example.org")))
+        assertNull(match(raw.replace("https:", "http:")))
+        val config = Settings(audioSources = listOf(AudioSource("test", "Muzo")))
+        assertEquals(listOf("Muzo", "JioSaavn"), AudioAddon.sources(config, song).map { it.name })
+        assertEquals(1, AudioAddon.sources(config.copy(jioSaavn = false), song).size)
+    }
+
+    @Test fun muzoStartsFirstButManualOrderingSurvivesReload() {
+        val other = AudioSource("other", "Other")
+        val muzo = AudioSource("example", "Muzo Data")
+        val old = com.app.shadetube.core.jsonOf("audioSources" to listOf(other.json(), muzo.json()))
+        val loaded = com.app.shadetube.core.Settings.fromJson(old)
+        assertEquals(listOf(muzo, other), loaded.audioSources)
+        val changed = loaded.copy(audioSources = listOf(other, muzo))
+        assertEquals(changed.audioSources, com.app.shadetube.core.Settings.fromJson(changed.toJson()).audioSources)
+    }
+
     private val track = Track(name = "Saza-E-Maut", artists = listOf(ArtistRef(name = "KR\$NA"), ArtistRef(name = "Raftaar")), durationMs = 180000)
     private fun row(title: String = track.name, artist: String = "KR\$NA & Raftaar", seconds: Int = 180, id: String = "ok") =
         jsonOf("title" to title, "artist" to artist, "duration" to seconds, "id" to id)

@@ -157,7 +157,7 @@ data class Release(
 )
 
 object Releases {
-    const val LATEST_URL = "https://api.github.com/repos/RealSujal/ShadeTubeAndroid/releases/latest"
+    const val LATEST_URL = "https://api.github.com/repos/RealSujal/Blank/releases/latest"
 
     private fun isHex(c: Char) = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 

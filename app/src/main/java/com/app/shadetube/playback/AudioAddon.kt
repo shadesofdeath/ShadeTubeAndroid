@@ -79,9 +79,41 @@ internal object AudioAddon {
     }
 
     suspend fun test(secret: String) = withContext(Dispatchers.IO) {
-        val url = manifestUrl(AddonSecret.open(secret)) ?: throw IOException()
+        val url = manifestUrl(AddonSecret.open(secret)) ?: throw SourceFailure("Check saved link")
         validate(url)
-        if (!read(endpoint(url, "search").addQueryParameter("q", "test").build())["tracks"].isArray) throw IOException()
+        if (!read(endpoint(url, "search").addQueryParameter("q", "Rhiannon Fleetwood Mac").build())["tracks"].isArray) throw SourceFailure("Invalid search response")
+    }
+
+    const val JIO = "builtin:jiosaavn"
+    fun sources(settings: com.app.shadetube.core.Settings, track: Track): List<AudioSource> {
+        val configured = settings.audioSources.sortedByDescending { it.isMuzo }
+        return if (settings.jioSaavn && track.id.startsWith("spotify:track:"))
+            configured + AudioSource(JIO, "JioSaavn", tier = "high") else configured
+    }
+
+    private suspend fun saavn(track: Track): DirectStream? {
+        if (track.name.isBlank() || track.artistLine.isBlank() || track.durationMs <= 0) return null
+        val url = "https://saavn.sumit.co/api/search/songs".toHttpUrlOrNull()!!.newBuilder()
+            .addQueryParameter("query", track.name + " " + track.artists.first().name)
+            .addQueryParameter("limit", "8").build()
+        return saavnMatch(request(url), track)
+    }
+
+    internal fun saavnMatch(json: JsonElement, track: Track): DirectStream? {
+        val rows = json["data"]["results"].arr.take(8)
+        val candidates = rows.mapIndexed { i, row ->
+            val artist = row["artists"]["primary"].arr.joinToString(", ") { it.str("name") }
+            com.app.shadetube.core.jsonOf("id" to i.toString(), "title" to row.str("name").replace("&amp;", "&"),
+                "artist" to artist, "duration" to row.long("duration"))
+        }
+        val i = bestId(candidates, track)?.toIntOrNull() ?: return null
+        val links = rows[i]["downloadUrl"].arr
+        for (tier in listOf("320kbps", "160kbps")) {
+            val raw = links.firstOrNull { it.str("quality") == tier }?.str("url") ?: continue
+            val url = publicHttps(raw) ?: continue
+            if (url.host == "aac.saavncdn.com" && url.port == 443) return DirectStream(url.toString())
+        }
+        return null
     }
 
     data class Hit(val audio: DirectStream, val provider: AudioSource, val tier: String)
@@ -94,7 +126,7 @@ internal object AudioAddon {
         if (active.isEmpty()) return null
         return withTimeoutOrNull(3600L) {
             for (source in active) {
-                val tier = if (preferred != null || source.tier == "auto") {
+                val tier = if (source.secret == JIO) "high" else if (preferred != null || source.tier == "auto") {
                     if (quality == AudioQuality.Lossless) "lossless" else "high"
                 } else source.tier
                 val budget = if (preferred != null || active.size == 1) 3400L else
@@ -114,8 +146,11 @@ internal object AudioAddon {
 
     suspend fun resolveWithReason(secret: String, track: Track, tier: String, report: (String) -> Unit): DirectStream? {
         try {
-            return withContext(Dispatchers.IO) { search(AddonSecret.open(secret), track, tier) }
+            return withContext(Dispatchers.IO) { if (secret == JIO) saavn(track) else search(AddonSecret.open(secret), track, tier) }
                 .also { if (it == null) report("No confident playable match") }
+        } catch (e: SourceFailure) {
+            report(e.summary)
+            return null
         } catch (_: AccessRequired) {
             report("Source denied access")
             return null
@@ -170,7 +205,9 @@ internal object AudioAddon {
     private fun endpoint(manifest: HttpUrl, path: String) = manifest.newBuilder()
         .encodedPath(manifest.encodedPath.substringBeforeLast('/') + "/" + path)
 
-    private class Retryable : IOException()
+    // Only local, fixed descriptions may reach the UI. Never use a URL or an exception message.
+    open class SourceFailure(val summary: String) : IOException()
+    private class Retryable(summary: String) : SourceFailure(summary)
 
     private suspend fun read(url: HttpUrl): JsonElement = try {
         request(url)
@@ -181,21 +218,27 @@ internal object AudioAddon {
 
     private suspend fun request(url: HttpUrl): JsonElement = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
         val call = client.newCall(okhttp3.Request.Builder().url(url).build())
-        call.timeout().timeout(2500, TimeUnit.MILLISECONDS)
+        call.timeout().timeout(3300, TimeUnit.MILLISECONDS)
         cont.invokeOnCancellation { call.cancel() }
         call.enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: IOException) {
-                cont.resumeWith(Result.failure(IOException("Source unavailable")))
+                val failure = when (e) {
+                    is UnknownHostException -> SourceFailure("Host unavailable")
+                    is javax.net.ssl.SSLException -> SourceFailure("Secure connection failed")
+                    is java.io.InterruptedIOException -> SourceFailure("Source timed out")
+                    else -> Retryable("Connection failed")
+                }
+                cont.resumeWith(Result.failure(failure))
             }
             override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                 cont.resumeWith(runCatching {
                     response.use {
                         if (it.code == 401 || it.code == 403) throw AccessRequired()
-                        if (it.code in 502..504 && it.header("Retry-After") == null) throw Retryable()
-                        if (!it.isSuccessful) throw IOException()
+                        if (it.code in 502..504 && it.header("Retry-After") == null) throw Retryable("Server HTTP ${it.code}")
+                        if (!it.isSuccessful) throw SourceFailure("Server HTTP ${it.code}")
                         val source = it.body.source()
-                        if (source.request(262145L)) throw IOException()
-                        parseJsonOrNull(source.readUtf8()) ?: throw IOException()
+                        if (source.request(262145L)) throw SourceFailure("Response too large")
+                        parseJsonOrNull(source.readUtf8()) ?: throw SourceFailure("Invalid source response")
                     }
                 })
             }

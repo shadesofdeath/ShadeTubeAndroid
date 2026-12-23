@@ -67,9 +67,9 @@ class RadioBrowserClient {
      */
     private class Unreachable(message: String) : RadioError(message)
 
-    /** "Blank/<version> (+https://github.com/RealSujal/ShadeTubeAndroid)"; set once at startup. */
+    /** "Blank/<version> (+https://github.com/RealSujal/Blank)"; set once at startup. */
     @Volatile
-    var userAgent: String = "Blank (+https://github.com/RealSujal/ShadeTubeAndroid)"
+    var userAgent: String = "Blank (+https://github.com/RealSujal/Blank)"
 
     private val lock = Any()
     private val discovery = Mutex() // serializes server discovery

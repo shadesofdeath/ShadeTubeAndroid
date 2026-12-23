@@ -90,6 +90,7 @@ fun MiniPlayer(
     onSkipPrevious: (() -> Unit)? = null,
     onExpand: (() -> Unit)? = null,
     coverModifier: Modifier = Modifier,
+    explicit: Boolean = false,
     backdrop: Boolean = true,
 ) {
     val accent = ShadeTheme.accent
@@ -115,7 +116,7 @@ fun MiniPlayer(
             .height(54.dp)
 
             .clip(shape)
-            .then(if (blurred) Modifier else Modifier.background(x.miniPlayerSurface))
+            .then(if (blurred) Modifier else Modifier.background(androidx.compose.ui.graphics.lerp(x.miniPlayerSurface, com.app.shadetube.ui.theme.LocalArtworkColor.current, .22f)))
             .border(1.dp, x.text1.copy(alpha = .16f), shape)
             .semantics {
                 customActions = buildList {
@@ -182,10 +183,16 @@ fun MiniPlayer(
                 Artwork(artworkUrl, coverModifier, kind = artworkKind, size = 36.dp, shape = androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        if (output.second) "$title · $artist" else title, style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = x.text1,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (explicit) {
+                            ShadeIcon(R.drawable.ic_explicit, androidx.compose.ui.res.stringResource(R.string.track_explicit_cd), tint = x.text2, size = 14.dp)
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        Text(
+                            if (output.second) "$title · $artist" else title, style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = x.text1,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Text(
                         if (output.second) output.first else artist, style = MaterialTheme.typography.bodySmall, color = if (output.second) green else x.text2,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -198,7 +205,7 @@ fun MiniPlayer(
                 Spacer(Modifier.width(4.dp))
             } else {
                 Spacer(Modifier.width(8.dp))
-                if (isBuffering) NowPlayingBars(false, Modifier.padding(end = 4.dp))
+
             }
             if (output.second) ShadeIcon(R.drawable.ic_headphones, output.first, tint = green, size = 24.dp)
             PlayPauseButton(isPlaying, onPlayPause, size = 48, iconSize = 26)
@@ -206,7 +213,7 @@ fun MiniPlayer(
         }
         if (!isLive || isBuffering) {
             LinearProgress(
-                progress = if (isBuffering) null else progress,
+                progress = progress,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 32.dp),
                 height = 2.dp,
             )
@@ -272,7 +279,7 @@ fun RailMiniPlayer(
             .width(coverSize + 8.dp)
             .then(if (reduce) Modifier else Modifier.shadow(12.dp, shape, clip = false, ambientColor = glowColor, spotColor = glowColor))
             .clip(shape)
-            .then(if (blurred) Modifier else Modifier.background(x.miniPlayerSurface))
+            .then(if (blurred) Modifier else Modifier.background(androidx.compose.ui.graphics.lerp(x.miniPlayerSurface, com.app.shadetube.ui.theme.LocalArtworkColor.current, .22f)))
             .border(1.dp, x.text1.copy(alpha = .16f), shape)
             .semantics(mergeDescendants = false) { contentDescription = "$title, $artist" },
     ) {
@@ -291,7 +298,7 @@ fun RailMiniPlayer(
             if (isLive && !isBuffering) {
                 LiveBadge(Modifier.padding(vertical = 1.dp))
             } else {
-                LinearProgress(if (isBuffering) null else progress, Modifier.width(coverSize - 8.dp), height = 2.dp)
+                LinearProgress(progress, Modifier.width(coverSize - 8.dp), height = 2.dp)
             }
             PlayPauseButton(isPlaying, onPlayPause, size = if (compact) 40 else 48, iconSize = 24)
         }
@@ -318,7 +325,7 @@ fun MiniPlayer(
     val url = remember(track.album.images, px) { track.album.images.urlFor(px) }
     MiniPlayer(
         track.name, track.artistLine, url, isPlaying, progress, onClick, onPlayPause, modifier, isBuffering, isLive,
-        ArtworkKind.Track, onSkipNext, onSkipPrevious, onExpand, coverModifier,
+        ArtworkKind.Track, onSkipNext, onSkipPrevious, onExpand, coverModifier, explicit = track.explicitContent,
     )
 }
 

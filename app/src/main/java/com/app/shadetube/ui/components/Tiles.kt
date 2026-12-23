@@ -163,16 +163,8 @@ private fun DrawScope.drawCardCrescent(tint: Color) {
     drawPath(Path.combine(PathOperation.Difference, a, b), tint)
 }
 
-/**
- * The brand crescent (logo mark): big circle minus offset circle minus the record-hole dot, in a 64-unit box.
- * Same geometry as res/drawable/logo_mark.xml; drawn in code so it can take any color (accent, ink, white).
- */
 @Composable
-fun CrescentMark(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = ShadeTheme.accent.accent) {
-    Canvas(modifier.size(size)) {
-        val k = this.size.minDimension / 64f
-        fun circle(cx: Float, cy: Float, r: Float) = Path().apply { addOval(Rect(Offset(cx * k, cy * k), r * k)) }
-        val crescent = Path.combine(PathOperation.Difference, circle(32f, 32f, 26f), circle(41f, 26f, 21f))
-        drawPath(Path.combine(PathOperation.Difference, crescent, circle(24f, 38f, 5f)), color)
-    }
+fun CrescentMark(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = Color(0xffed3935)) {
+    androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(com.app.shadetube.R.drawable.logo_mark),
+        null, modifier.size(size), tint = color)
 }

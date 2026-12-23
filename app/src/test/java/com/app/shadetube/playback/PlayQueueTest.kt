@@ -12,6 +12,15 @@ import kotlin.random.Random
 
 /** The queue state machine of player::Player (order, shuffle, repeat, kara liste skips, edits). */
 class PlayQueueTest {
+    @Test fun deleteThenMoveAndDeleteAgain() {
+        val q = queue()
+        q.reset(listOf(T("a"), T("b"), T("b"), T("c"), T("d")), 0)
+        assertTrue(q.removeAt(1))
+        assertTrue(q.move(3, 1))
+        assertTrue(q.removeAt(2))
+        assertEquals(listOf("a", "d", "c"), q.ids())
+    }
+
     private fun T(id: String, rec: Boolean = false, playable: Boolean = true, name: String = "Track $id") =
         Track(id = id, name = name, artists = listOf(ArtistRef("", "Tester")), durationMs = 1200, recommended = rec, playable = playable)
 

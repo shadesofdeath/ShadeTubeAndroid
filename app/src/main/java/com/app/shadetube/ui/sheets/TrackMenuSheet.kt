@@ -68,7 +68,12 @@ fun TrackMenuSheet(tracks: List<Track>, context: TrackMenuContext, onDismiss: ()
 
         if (!station) {
             top += MenuItem(R.drawable.ic_play_next, res.getString(R.string.menu_play_next)) {
-                if (single != null) player.playNext(single) else player.insertAt(player.currentOrderIndex + 1, tracks)
+                val next = player.currentOrderIndex + 1
+                val at = context.queueIndex
+                val snapshot = player.queue.value
+                if (single != null && at >= next && snapshot.order.getOrNull(at)?.let { snapshot.items.getOrNull(it) } == single) {
+                    if (at != next) player.move(at, next)
+                } else if (single != null) player.playNext(single) else player.insertAt(next, tracks)
                 nav.message(res.getString(R.string.sheets_play_next_done))
             }
         }

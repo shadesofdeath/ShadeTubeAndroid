@@ -51,13 +51,13 @@ internal fun NowPlayingTopBar(overline: String, name: String, onCollapse: () -> 
         ShadeIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_collapse_cd), onCollapse, tint = x.text1, size = 48.dp)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                overline.uppercase(LocalConfiguration.current.locales[0] ?: Locale.ROOT),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.8.sp),
-                color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                overline,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp),
+                color = androidx.compose.ui.graphics.Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (name.isNotEmpty()) {
                 Text(
-                    name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp), color = x.text1,
+                    name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp), color = androidx.compose.ui.graphics.Color.White,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 )
             }

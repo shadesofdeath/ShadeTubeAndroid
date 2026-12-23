@@ -117,8 +117,8 @@ class Updater(
     /** The running version ("0.6.0"). */
     val currentVersion: String get() = Versions.normalize(currentVersionProvider())
 
-    /** "Blank/<ver> (+https://github.com/RealSujal/ShadeTubeAndroid)". */
-    val userAgent: String get() = "Blank/$currentVersion (+https://github.com/RealSujal/ShadeTubeAndroid)"
+    /** "Blank/<ver> (+https://github.com/RealSujal/Blank)". */
+    val userAgent: String get() = "Blank/$currentVersion (+https://github.com/RealSujal/Blank)"
 
     // ---- startup ------------------------------------------------------------------------------------------------------
 

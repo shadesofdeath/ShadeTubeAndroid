@@ -80,12 +80,33 @@ class SpotifyApi {
         this.spDc = spDc
     }
 
-    suspend fun uploadCover(uri: String, encoded: ByteArray): Int = withContext(AppDispatchers.io) {
+    suspend fun uploadCover(uri: String, jpeg: ByteArray): Int = withContext(AppDispatchers.io) {
         val id = uri.removePrefix("spotify:playlist:")
-        require(Regex("[A-Za-z0-9]{22}").matches(id) && encoded.size in 1..256000)
-        val token = credentials().first
-        Http.await(HttpRequest("https://api.spotify.com/v1/playlists/$id/images", "PUT",
-            listOf("Authorization" to "Bearer $token"), encoded, "image/jpeg")).status
+        require(Regex("[A-Za-z0-9]{22}").matches(id) && jpeg.size in 1..192000)
+        try {
+            val headers = listOf("Authorization" to "Bearer " + credentials().first,
+                "Accept" to "application/json", "User-Agent" to SPOTIFY_USER_AGENT,
+                "Origin" to "https://open.spotify.com", "Referer" to "https://open.spotify.com/")
+            val response = Http.await(HttpRequest("https://image-upload.spotify.com/v4/playlist",
+                "POST", headers, jpeg, "image/jpeg"))
+            if (!response.isSuccess) return@withContext response.status
+            registerCover(id, parseJsonOrNull(response.body)) { path, body ->
+                playlistService("POST", path, body)
+            }
+            204
+        } catch (error: ApiError) { error.status }
+    }
+
+    internal suspend fun registerCover(id: String, upload: JsonElement?, post: suspend (String, JsonElement) -> JsonElement) {
+        val token = SpJson.str(upload, "uploadToken")
+        if (token.isBlank()) throw ApiError(502, "Missing upload token")
+        val registration = post("/playlist/$id/register-image", jsonOf("uploadToken" to token))
+        val picture = SpJson.str(registration, "picture")
+        if (picture.isBlank()) throw ApiError(502, "Missing picture")
+        val attributes = jsonOf("values" to jsonOf("picture" to picture))
+        val op = jsonOf("kind" to "UPDATE_LIST_ATTRIBUTES",
+            "updateListAttributes" to jsonOf("newAttributes" to attributes))
+        post("/playlist/$id/changes", listChanges(jsonArrayOf(op)))
     }
 
     /** Check the same snapshot either side of paging before moving any positions. */
@@ -237,7 +258,7 @@ class SpotifyApi {
         val path = if (url.startsWith(host)) url.substring(host.length) else url
         val where = "$method " + path.substringBefore('?')
         if (!resp.isSuccess) {
-            if (resp.status != quietStatus) Log.w(TAG, "spclient $where HTTP ${resp.status} body=${resp.body.take(500)}")
+            if (resp.status != quietStatus) Log.w(TAG, "spclient $where HTTP ${resp.status}")
             throw ApiError(resp.status, "Spotify $where HTTP ${resp.status}")
         }
         if (resp.body.isEmpty()) return JsonNull

@@ -98,6 +98,7 @@ data class CollectionHeader(
     val images: List<Image> = emptyList(),
     /** "{} şarkı". */
     val total: Int = 0,
+    val ownerAvatar: String = "",
 )
 
 enum class CollectionEmpty {
@@ -359,6 +360,7 @@ class CollectionController(
                     HeaderLabel.SpotifyPlaylist,
                     meta?.name?.takeIf { it.isNotEmpty() } ?: deps.labels.playlist,
                     OwnerText.Text(first.ownerName),
+                    ownerAvatar = first.avatarUrl,
                     description = meta?.description.orEmpty(),
                     images = meta?.images ?: emptyList(),
                     total = page.total,

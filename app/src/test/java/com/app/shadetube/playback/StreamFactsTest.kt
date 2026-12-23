@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StreamFactsTest {
+    @Test fun badgeRequiresVerifiedLosslessFormat() {
+        for (codec in listOf("AAC", "Opus", "Unknown"))
+            assertNull(StreamFacts(codec, 96000, 24, 2, null).badge)
+        assertNull(StreamFacts("FLAC", 0, 24, 2, null).badge)
+        assertNull(StreamFacts("ALAC", 96000, 0, 2, null).badge)
+    }
+
     private fun flac(hz: Int, bits: Int): ByteArray {
         val header = ByteArray(42)
         "fLaC".toByteArray().copyInto(header)

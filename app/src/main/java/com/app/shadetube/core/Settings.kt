@@ -21,6 +21,7 @@ data class AudioSource(
     val enabled: Boolean = true,
     val tier: String = "auto",
 ) {
+    val isMuzo: Boolean get() = name.equals("Muzo Data", true) || name.equals("Muzo", true)
     fun json() = jsonOf("secret" to secret, "name" to name, "version" to version, "enabled" to enabled, "tier" to tier)
 }
 
@@ -91,6 +92,7 @@ data class Settings(
     /** Backup audio source when YouTube fails: "off" | "piped" | "invidious". */
     val altSource: String = "off",
     val altSourceInstance: String = "",
+    val jioSaavn: Boolean = true,
     val audioSources: List<AudioSource> = emptyList(),
     /** Local music folders (Android: SAF tree URIs or absolute paths). */
     val localFolders: List<String> = emptyList(),
@@ -141,7 +143,9 @@ data class Settings(
         "enhancedCollections" to enhancedCollections,
         "altSource" to altSource,
         "altSourceInstance" to altSourceInstance,
+        "jioSaavn" to jioSaavn,
         "audioSources" to audioSources.map { it.json() },
+        "sourceOrderVersion" to 1,
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
         "updateCheck" to updateCheck,
@@ -206,10 +210,15 @@ data class Settings(
                 enhancedCollections = j.strings("enhancedCollections"),
                 altSource = j.str("altSource", d.altSource),
                 altSourceInstance = j.str("altSourceInstance", d.altSourceInstance),
+                jioSaavn = j.bool("jioSaavn", true),
                 audioSources = j["audioSources"].arr.map {
                     AudioSource(it.str("secret"), it.str("name"), it.str("version"), it.bool("enabled", true), it.str("tier", "auto"))
                 }.filter { it.secret.isNotBlank() }.ifEmpty {
                     listOfNotNull(j.str("audioAddonSecret").takeIf { it.isNotBlank() }?.let { AudioSource(it) })
+                }.let { sources ->
+                    // Promote an existing Muzo installation once. Later user reordering always wins.
+                    if (j.int("sourceOrderVersion") == 0) sources.sortedByDescending { it.isMuzo }
+                    else sources
                 },
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),

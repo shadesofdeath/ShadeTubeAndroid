@@ -17,6 +17,36 @@ import java.util.Locale
 
 /** Ports tests/spotify testHomeFixture + tests/links testSpotifyIds, and covers the other SpotifyApi.cpp parsers. */
 class SpotifyParseTest {
+    @Test fun coverWithoutPictureStopsBeforeMutation() = kotlinx.coroutines.runBlocking {
+        val paths = mutableListOf<String>()
+        val failure = runCatching {
+            SpotifyApi().registerCover("test", parseJsonOrNull("""{"uploadToken":"temporary"}""")) { path, _ ->
+                paths.add(path)
+                kotlinx.serialization.json.JsonNull
+            }
+        }.exceptionOrNull()
+        assertTrue(failure is ApiError)
+        assertEquals(listOf("/playlist/test/register-image"), paths)
+    }
+
+    @Test fun playlistSearch() {
+        val data = parseJsonOrNull("""{"searchV2":{"playlists":{"items":[{"data":{"uri":"spotify:playlist:test","name":"Test"}},{"data":null}]}}}""")
+        assertEquals(listOf("Test"), SpotifyParse.parseSearch(data).playlists.map { it.name })
+    }
+
+    @Test fun coverRegistration() = kotlinx.coroutines.runBlocking {
+        val paths = mutableListOf<String>()
+        SpotifyApi().registerCover("test", parseJsonOrNull("""{"uploadToken":"temporary"}""")) { path, body ->
+            paths.add(path)
+            if (path.endsWith("changes")) {
+                assertTrue(body.toString().contains("picture-id"))
+                assertFalse(body.toString().contains("temporary"))
+            }
+            parseJsonOrNull("""{"picture":"picture-id"}""")!!
+        }
+        assertEquals(listOf("/playlist/test/register-image", "/playlist/test/changes"), paths)
+    }
+
     private fun json(s: String) = parseJsonOrNull(s.trimIndent())!!
     private fun fixture(name: String) = parseJsonOrNull(File("src/test/java/com/app/shadetube/spotify/fixtures/$name").readText())!!
 
