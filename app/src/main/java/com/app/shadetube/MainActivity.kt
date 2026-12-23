@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
     private fun syncLanguageFromSystem() {
         if (Build.VERSION.SDK_INT < 33) return
         val locales = runCatching { getSystemService(android.app.LocaleManager::class.java).applicationLocales }.getOrNull() ?: return
-        val code = if (locales.isEmpty) "" else locales[0].language
+        val code = if (locales.isEmpty) "" else locales[0].toLanguageTag()
         if (code != SettingsStore.current.language) {
             SettingsStore.update { it.copy(language = code) }
             AppGraph.home.shelfCache.invalidate() // shelf titles come localized from Spotify

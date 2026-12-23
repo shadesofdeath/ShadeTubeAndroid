@@ -4,6 +4,13 @@ English is the default language. The app also ships with:
   - [Spanish](../app/src/main/res/values-es/)
   - [French](../app/src/main/res/values-fr/)
   - [Turkish](../app/src/main/res/values-tr/)
+  - [Italian](../app/src/main/res/values-it/)
+  - [Brazilian Portuguese](../app/src/main/res/values-pt-rBR/)
+  - [German](../app/src/main/res/values-de/)
+  - [Russian](../app/src/main/res/values-ru/)
+
+For Brazilian Portuguese, use `pt-BR` in the language picker and locale configuration.
+Android resource directories use the regional qualifier `values-pt-rBR`.
 
 ## Improve an existing translation
 

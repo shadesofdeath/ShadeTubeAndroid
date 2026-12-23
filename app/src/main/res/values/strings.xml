@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English is the default language (values/ = en); translations: values-es/, values-fr/, values-tr/. Keys: screen_item; %1$s / %1$d placeholders.
+<!-- English is the default language (values/ = en). See docs/TRANSLATING.md for translations. Keys: screen_item; %1$s / %1$d placeholders.
      Source: design/phase1/handoff/strings/strings.xml (keep keys in sync). -->
 <resources>
     <string name="app_name" translatable="false">ShadeTube</string>

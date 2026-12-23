@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Languages
+
+- Added Italian, Brazilian Portuguese, German and Russian under Settings → Appearance → Language.
+
 ### Developer tools
 
 - Added [PowerShell commands](dev.ps1) for downloading dependencies, building APKs,

@@ -62,7 +62,7 @@ import kotlin.math.abs
 private val THEMES = listOf(ThemeMode.System, ThemeMode.Dark, ThemeMode.Light)
 private val ACCENT_MODES = listOf(AccentMode.Dynamic, AccentMode.Fixed, AccentMode.System)
 /** "" = follow the system language (values/ = English when the system language isn't shipped). Keep in sync with res/xml/locales_config.xml. */
-private val LANGUAGES = listOf("", "en", "es", "fr", "tr")
+private val LANGUAGES = listOf("", "en", "es", "fr", "tr", "it", "pt-BR", "de", "ru")
 
 @Composable
 internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
@@ -74,6 +74,10 @@ internal fun AppearanceSection(vm: SettingsViewModel, contentPadding: PaddingVal
         stringResource(R.string.settings_language_es),
         stringResource(R.string.settings_language_fr),
         stringResource(R.string.settings_language_tr),
+        stringResource(R.string.settings_language_it),
+        stringResource(R.string.settings_language_pt_br),
+        stringResource(R.string.settings_language_de),
+        stringResource(R.string.settings_language_ru),
     )
     val materialYou = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     SettingsScaffold(stringResource(R.string.settings_appearance), contentPadding) {

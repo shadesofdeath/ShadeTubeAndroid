@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="broadcast_radio_station_count">
+        <item quantity="one">%1$s станция</item>
+        <item quantity="few">%1$s станции</item>
+        <item quantity="many">%1$s станций</item>
+        <item quantity="other">%1$s станций</item>
+    </plurals>
+    <plurals name="broadcast_podcast_episode_count">
+        <item quantity="one">%1$d выпуск</item>
+        <item quantity="few">%1$d выпуска</item>
+        <item quantity="many">%1$d выпусков</item>
+        <item quantity="other">%1$d выпусков</item>
+    </plurals>
+    <plurals name="broadcast_podcast_new_found">
+        <item quantity="one">Найден %1$d новый выпуск</item>
+        <item quantity="few">Найдено %1$d новых выпуска</item>
+        <item quantity="many">Найдено %1$d новых выпусков</item>
+        <item quantity="other">Найдено %1$d новых выпусков</item>
+    </plurals>
+    <plurals name="collection_smart_streams">
+        <item quantity="one">Создано на устройстве на основе %d прослушивания</item>
+        <item quantity="few">Создано на устройстве на основе %d прослушиваний</item>
+        <item quantity="many">Создано на устройстве на основе %d прослушиваний</item>
+        <item quantity="other">Создано на устройстве на основе %d прослушиваний</item>
+    </plurals>
+    <plurals name="downloads_songs">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="downloads_rule_active">
+        <item quantity="one">Скачивается: %d трек</item>
+        <item quantity="few">Скачивается: %d трека</item>
+        <item quantity="many">Скачивается: %d треков</item>
+        <item quantity="other">Скачивается: %d треков</item>
+    </plurals>
+    <plurals name="downloads_rule_failed">
+        <item quantity="one">Не удалось скачать %d трек</item>
+        <item quantity="few">Не удалось скачать %d трека</item>
+        <item quantity="many">Не удалось скачать %d треков</item>
+        <item quantity="other">Не удалось скачать %d треков</item>
+    </plurals>
+    <plurals name="home_songs_count">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="home_playlists_count">
+        <item quantity="one">%d плейлист</item>
+        <item quantity="few">%d плейлиста</item>
+        <item quantity="many">%d плейлистов</item>
+        <item quantity="other">%d плейлистов</item>
+    </plurals>
+    <plurals name="localfiles_songs">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="localfiles_albums">
+        <item quantity="one">%d альбом</item>
+        <item quantity="few">%d альбома</item>
+        <item quantity="many">%d альбомов</item>
+        <item quantity="other">%d альбомов</item>
+    </plurals>
+    <plurals name="localfiles_artists">
+        <item quantity="one">%d исполнитель</item>
+        <item quantity="few">%d исполнителя</item>
+        <item quantity="many">%d исполнителей</item>
+        <item quantity="other">%d исполнителей</item>
+    </plurals>
+    <plurals name="profile_songs">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="profile_downloads_active">
+        <item quantity="one">Скачивается: %d</item>
+        <item quantity="few">Скачивается: %d</item>
+        <item quantity="many">Скачивается: %d</item>
+        <item quantity="other">Скачивается: %d</item>
+    </plurals>
+    <plurals name="settings_local_summary_songs">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="settings_local_summary_folders">
+        <item quantity="one">%d папка</item>
+        <item quantity="few">%d папки</item>
+        <item quantity="many">%d папок</item>
+        <item quantity="other">%d папок</item>
+    </plurals>
+    <plurals name="sheets_track_count">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d треков</item>
+    </plurals>
+    <plurals name="sheets_skipped_not_spotify">
+        <item quantity="one">(Пропущено треков, которых нет в Spotify: %d)</item>
+        <item quantity="few">(Пропущено треков, которых нет в Spotify: %d)</item>
+        <item quantity="many">(Пропущено треков, которых нет в Spotify: %d)</item>
+        <item quantity="other">(Пропущено треков, которых нет в Spotify: %d)</item>
+    </plurals>
+    <plurals name="sheets_created_with_songs">
+        <item quantity="one">Создан плейлист «%1$s» · Добавлено треков: %2$d</item>
+        <item quantity="few">Создан плейлист «%1$s» · Добавлено треков: %2$d</item>
+        <item quantity="many">Создан плейлист «%1$s» · Добавлено треков: %2$d</item>
+        <item quantity="other">Создан плейлист «%1$s» · Добавлено треков: %2$d</item>
+    </plurals>
+    <plurals name="sheets_sync_excluded">
+        <item quantity="one">Исключено из синхронизации: %d трек</item>
+        <item quantity="few">Исключено из синхронизации: %d трека</item>
+        <item quantity="many">Исключено из синхронизации: %d треков</item>
+        <item quantity="other">Исключено из синхронизации: %d треков</item>
+    </plurals>
+    <plurals name="sheets_sync_included">
+        <item quantity="one">Снова синхронизируется: %d трек</item>
+        <item quantity="few">Снова синхронизируется: %d трека</item>
+        <item quantity="many">Снова синхронизируется: %d треков</item>
+        <item quantity="other">Снова синхронизируется: %d треков</item>
+    </plurals>
+    <plurals name="sheets_sync_deleted">
+        <item quantity="one">Удалено загрузок: %d</item>
+        <item quantity="few">Удалено загрузок: %d</item>
+        <item quantity="many">Удалено загрузок: %d</item>
+        <item quantity="other">Удалено загрузок: %d</item>
+    </plurals>
+    <plurals name="shell_endless_appended">
+        <item quantity="one">В очередь добавлено похожих треков: %d</item>
+        <item quantity="few">В очередь добавлено похожих треков: %d</item>
+        <item quantity="many">В очередь добавлено похожих треков: %d</item>
+        <item quantity="other">В очередь добавлено похожих треков: %d</item>
+    </plurals>
+    <plurals name="shell_sleep_set">
+        <item quantity="one">Таймер сна: %d мин</item>
+        <item quantity="few">Таймер сна: %d мин</item>
+        <item quantity="many">Таймер сна: %d мин</item>
+        <item quantity="other">Таймер сна: %d мин</item>
+    </plurals>
+    <plurals name="shell_open_skipped">
+        <item quantity="one">Не удалось открыть %d файл</item>
+        <item quantity="few">Не удалось открыть %d файла</item>
+        <item quantity="many">Не удалось открыть %d файлов</item>
+        <item quantity="other">Не удалось открыть %d файлов</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+    <plurals name="transfer_more_rows">
+        <item quantity="one">и ещё %1$d строка</item>
+        <item quantity="few">и ещё %1$d строки</item>
+        <item quantity="many">и ещё %1$d строк</item>
+        <item quantity="other">и ещё %1$d строк</item>
+    </plurals>
+    <plurals name="transfer_create_summary">
+        <item quantity="one">В новый локальный плейлист будет добавлено треков: %1$d.</item>
+        <item quantity="few">В новый локальный плейлист будет добавлено треков: %1$d.</item>
+        <item quantity="many">В новый локальный плейлист будет добавлено треков: %1$d.</item>
+        <item quantity="other">В новый локальный плейлист будет добавлено треков: %1$d.</item>
+    </plurals>
+    <plurals name="transfer_also_spotify_body">
+        <item quantity="one">Треков с идентификатором Spotify: %1$d</item>
+        <item quantity="few">Треков с идентификатором Spotify: %1$d</item>
+        <item quantity="many">Треков с идентификатором Spotify: %1$d</item>
+        <item quantity="other">Треков с идентификатором Spotify: %1$d</item>
+    </plurals>
+    <plurals name="transfer_import_done">
+        <item quantity="one">Создан плейлист «%1$s» · %2$d трек</item>
+        <item quantity="few">Создан плейлист «%1$s» · %2$d трека</item>
+        <item quantity="many">Создан плейлист «%1$s» · %2$d треков</item>
+        <item quantity="other">Создан плейлист «%1$s» · %2$d треков</item>
+    </plurals>
+    <plurals name="transfer_spotify_partial">
+        <item quantity="one">В Spotify перенесено всего треков: %1$d</item>
+        <item quantity="few">В Spotify перенесено всего треков: %1$d</item>
+        <item quantity="many">В Spotify перенесено всего треков: %1$d</item>
+        <item quantity="other">В Spotify перенесено всего треков: %1$d</item>
+    </plurals>
+    <plurals name="transfer_export_done">
+        <item quantity="one">Экспортировано треков: %1$d</item>
+        <item quantity="few">Экспортировано треков: %1$d</item>
+        <item quantity="many">Экспортировано треков: %1$d</item>
+        <item quantity="other">Экспортировано треков: %1$d</item>
+    </plurals>
+</resources>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="broadcast_radio_station_count">
+        <item quantity="one">%1$s stazione</item>
+        <item quantity="many">%1$s stazioni</item>
+        <item quantity="other">%1$s stazioni</item>
+    </plurals>
+    <plurals name="broadcast_podcast_episode_count">
+        <item quantity="one">%1$d episodio</item>
+        <item quantity="many">%1$d episodi</item>
+        <item quantity="other">%1$d episodi</item>
+    </plurals>
+    <plurals name="broadcast_podcast_new_found">
+        <item quantity="one">Trovato %1$d nuovo episodio</item>
+        <item quantity="many">Trovati %1$d nuovi episodi</item>
+        <item quantity="other">Trovati %1$d nuovi episodi</item>
+    </plurals>
+    <plurals name="collection_smart_streams">
+        <item quantity="one">Creato sul dispositivo in base a %d ascolto</item>
+        <item quantity="many">Creato sul dispositivo in base a %d ascolti</item>
+        <item quantity="other">Creato sul dispositivo in base a %d ascolti</item>
+    </plurals>
+    <plurals name="downloads_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="downloads_rule_active">
+        <item quantity="one">Download di %d brano in corso</item>
+        <item quantity="many">Download di %d brani in corso</item>
+        <item quantity="other">Download di %d brani in corso</item>
+    </plurals>
+    <plurals name="downloads_rule_failed">
+        <item quantity="one">Download non riuscito per %d brano</item>
+        <item quantity="many">Download non riuscito per %d brani</item>
+        <item quantity="other">Download non riuscito per %d brani</item>
+    </plurals>
+    <plurals name="home_songs_count">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="home_playlists_count">
+        <item quantity="one">%d playlist</item>
+        <item quantity="many">%d playlist</item>
+        <item quantity="other">%d playlist</item>
+    </plurals>
+    <plurals name="localfiles_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="localfiles_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="many">%d album</item>
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="localfiles_artists">
+        <item quantity="one">%d artista</item>
+        <item quantity="many">%d artisti</item>
+        <item quantity="other">%d artisti</item>
+    </plurals>
+    <plurals name="profile_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="profile_downloads_active">
+        <item quantity="one">%d in download</item>
+        <item quantity="many">%d in download</item>
+        <item quantity="other">%d in download</item>
+    </plurals>
+    <plurals name="settings_local_summary_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="settings_local_summary_folders">
+        <item quantity="one">%d cartella</item>
+        <item quantity="many">%d cartelle</item>
+        <item quantity="other">%d cartelle</item>
+    </plurals>
+    <plurals name="sheets_track_count">
+        <item quantity="one">%d brano</item>
+        <item quantity="many">%d brani</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="sheets_skipped_not_spotify">
+        <item quantity="one">(Escluso %d brano assente su Spotify)</item>
+        <item quantity="many">(Esclusi %d brani assenti su Spotify)</item>
+        <item quantity="other">(Esclusi %d brani assenti su Spotify)</item>
+    </plurals>
+    <plurals name="sheets_created_with_songs">
+        <item quantity="one">Creata «%1$s» · %2$d brano aggiunto</item>
+        <item quantity="many">Creata «%1$s» · %2$d brani aggiunti</item>
+        <item quantity="other">Creata «%1$s» · %2$d brani aggiunti</item>
+    </plurals>
+    <plurals name="sheets_sync_excluded">
+        <item quantity="one">Sincronizzazione disattivata per %d brano</item>
+        <item quantity="many">Sincronizzazione disattivata per %d brani</item>
+        <item quantity="other">Sincronizzazione disattivata per %d brani</item>
+    </plurals>
+    <plurals name="sheets_sync_included">
+        <item quantity="one">Sincronizzazione ripristinata per %d brano</item>
+        <item quantity="many">Sincronizzazione ripristinata per %d brani</item>
+        <item quantity="other">Sincronizzazione ripristinata per %d brani</item>
+    </plurals>
+    <plurals name="sheets_sync_deleted">
+        <item quantity="one">Eliminato %d download</item>
+        <item quantity="many">Eliminati %d download</item>
+        <item quantity="other">Eliminati %d download</item>
+    </plurals>
+    <plurals name="shell_endless_appended">
+        <item quantity="one">Aggiunto %d brano simile alla coda</item>
+        <item quantity="many">Aggiunti %d brani simili alla coda</item>
+        <item quantity="other">Aggiunti %d brani simili alla coda</item>
+    </plurals>
+    <plurals name="shell_sleep_set">
+        <item quantity="one">Timer di spegnimento: %d min</item>
+        <item quantity="many">Timer di spegnimento: %d min</item>
+        <item quantity="other">Timer di spegnimento: %d min</item>
+    </plurals>
+    <plurals name="shell_open_skipped">
+        <item quantity="one">Impossibile aprire %d file</item>
+        <item quantity="many">Impossibile aprire %d file</item>
+        <item quantity="other">Impossibile aprire %d file</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="transfer_more_rows">
+        <item quantity="one">e %1$d altra riga</item>
+        <item quantity="many">e altre %1$d righe</item>
+        <item quantity="other">e altre %1$d righe</item>
+    </plurals>
+    <plurals name="transfer_create_summary">
+        <item quantity="one">%1$d brano verrà aggiunto a una nuova playlist locale.</item>
+        <item quantity="many">%1$d brani verranno aggiunti a una nuova playlist locale.</item>
+        <item quantity="other">%1$d brani verranno aggiunti a una nuova playlist locale.</item>
+    </plurals>
+    <plurals name="transfer_also_spotify_body">
+        <item quantity="one">Con %1$d brano con ID Spotify</item>
+        <item quantity="many">Con %1$d brani con ID Spotify</item>
+        <item quantity="other">Con %1$d brani con ID Spotify</item>
+    </plurals>
+    <plurals name="transfer_import_done">
+        <item quantity="one">Creata «%1$s» · %2$d brano</item>
+        <item quantity="many">Creata «%1$s» · %2$d brani</item>
+        <item quantity="other">Creata «%1$s» · %2$d brani</item>
+    </plurals>
+    <plurals name="transfer_spotify_partial">
+        <item quantity="one">Solo %1$d brano è arrivato su Spotify</item>
+        <item quantity="many">Solo %1$d brani sono arrivati su Spotify</item>
+        <item quantity="other">Solo %1$d brani sono arrivati su Spotify</item>
+    </plurals>
+    <plurals name="transfer_export_done">
+        <item quantity="one">Esportato %1$d brano</item>
+        <item quantity="many">Esportati %1$d brani</item>
+        <item quantity="other">Esportati %1$d brani</item>
+    </plurals>
+</resources>

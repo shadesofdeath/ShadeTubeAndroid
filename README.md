@@ -159,7 +159,7 @@ Open the project folder in a current Android Studio (it bundles the JDK). From t
 - `versionName` must equal the GitHub release tag the APK is attached to; the in-app updater checks it.
 - Architecture and porting notes: [`docs/`](docs). Design handoff (tokens, components, screens, brand):
   [`design/phase1/handoff`](design/phase1/handoff).
-- Translations live in `app/src/main/res/values*/` (`values` = English, `values-es`, `values-fr`, `values-tr`).
+- See the [translation guide](docs/TRANSLATING.md) for supported languages and resource folders.
 
 ## Türkçe
 
