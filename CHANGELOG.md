@@ -22,6 +22,7 @@
 ### Languages
 
 - Added Italian, Brazilian Portuguese, German and Russian under Settings → Appearance → Language.
+- Corrected mistranslated texts across the whole app in these four languages.
 
 ### Developer tools
 

@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -86,7 +88,10 @@ private fun MoreMenu(
         MoreRow(R.drawable.ic_folder, stringResource(R.string.local_title), localSub, { onOpen(Screen.LocalFiles) })
         MoreRow(R.drawable.ic_download, stringResource(R.string.downloads_title), downloadsSub, { onOpen(Screen.Downloads) }) {
             if (downloadProgress != null) ProgressRing(downloadProgress, size = 24.dp)
-            else if (newDownload) BadgeDot(size = 8.dp)
+            else if (newDownload) {
+                val newCd = stringResource(R.string.nav_new_badge_cd)
+                BadgeDot(Modifier.semantics { contentDescription = newCd }, size = 8.dp)
+            }
         }
         SheetDivider(Modifier.padding(horizontal = 20.dp))
         MoreRow(

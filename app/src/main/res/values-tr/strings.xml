@@ -292,7 +292,7 @@
     <string name="settings_wifi_only">Yalnızca Wi-Fi</string>
     <string name="settings_storage_limit">Depolama sınırı</string>
     <string name="settings_download_title">İndirme ayarları</string>
-    <string name="settings_download_sub">Klasör, kalite, ağ ve eşitleme</string>
+    <string name="settings_download_sub">Klasör, kalite, ağ ve senkron</string>
     <string name="settings_local_title">Yerel dosya ayarları</string>
     <string name="settings_local_sub">Klasörler, tarama ve izinler</string>
     <string name="settings_group_files">Dosyalar</string>

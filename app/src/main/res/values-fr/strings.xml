@@ -289,9 +289,9 @@
     <string name="settings_download_folder">Dossier</string>
     <string name="settings_wifi_only">Wi-Fi uniquement</string>
     <string name="settings_storage_limit">Limite de stockage</string>
-    <string name="settings_download_title">Réglages des téléchargements</string>
+    <string name="settings_download_title">Paramètres des téléchargements</string>
     <string name="settings_download_sub">Dossier, qualité, réseau et synchronisation</string>
-    <string name="settings_local_title">Réglages des fichiers locaux</string>
+    <string name="settings_local_title">Paramètres des fichiers locaux</string>
     <string name="settings_local_sub">Dossiers, analyse et autorisations</string>
     <string name="settings_group_files">Fichiers</string>
     <string name="settings_group_network">Réseau</string>

@@ -34,6 +34,15 @@ class SongSortTest {
         assertEquals(TrackSort.Title, SongSort.parse("Duration", TrackSort.Title))
     }
 
+    /** The search of Local files and Downloads. */
+    @Test
+    fun searchMatchesTitleArtistAndAlbumWithoutAccents() {
+        val list = listOf(track("1", "Canci\u00f3n"), track("2", "Other", "Canciones SA"), track("3", "Third", album = "Mis CANCIONES"), track("4", "No"))
+        assertEquals(listOf("1", "2", "3"), LocalGroups.filterTracks(list, " cancion ").map { it.id })
+        assertEquals(4, LocalGroups.filterTracks(list, "  ").size)
+        assertEquals(0, LocalGroups.filterTracks(list, "zzz").size)
+    }
+
     @Test
     fun foldersListTheirOwnSongs() {
         val entries = listOf("/m/Music/a.mp3", "/m/Music 2/b.mp3", "/m/Music/sub/c.mp3").map { LocalEntry(path = it) }
