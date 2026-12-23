@@ -39,10 +39,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
-/** One cover of [CoverPager]; [slot] = its place in the play order. */
-internal data class CoverPage(val slot: Int, val url: String?, val kind: ArtworkKind)
+/** One cover of [CoverPager]; [slot] = its place in the play order, [smallUrl] = shown while [url] loads. */
+internal data class CoverPage(val slot: Int, val url: String?, val smallUrl: String?, val kind: ArtworkKind)
 
 internal data class CoverPages(val previous: CoverPage?, val current: CoverPage, val next: CoverPage?)
+
+/** The mini player's cover. */
+internal val MINI_COVER = 48.dp
 
 /** Part of the width a cover must be dragged to change the song; a quicker flick does it too. */
 private const val SWIPE_THRESHOLD = 0.25f
@@ -87,6 +90,7 @@ internal fun CoverPager(
 
     val release = ShadeMotion.orReduced(ShadeMotion.dragRelease<Float>())
     val leave = ShadeMotion.orReduced(ShadeMotion.standardTween<Float>())
+    val smallPx = with(LocalDensity.current) { MINI_COVER.roundToPx() }
     val flick = with(LocalDensity.current) { 800.dp.toPx() }
     BoxWithConstraints(modifier.then(if (clipNeighbours && offset != 0f) Modifier.clipToBounds() else Modifier), contentAlignment = Alignment.Center) {
         // At least the whole width, so that a small cover's neighbours start outside too.
@@ -113,9 +117,10 @@ internal fun CoverPager(
                                 if (target == 0) {
                                     animate(offset, 0f, animationSpec = release) { v, _ -> offset = v }
                                 } else {
-                                    animate(offset, -target * distance, animationSpec = leave) { v, _ -> offset = v }
+                                    // First of all: closing the player now must not lose the swipe.
                                     val before = latest.current.slot
                                     if (target == 1) next() else previous()
+                                    animate(offset, -target * distance, animationSpec = leave) { v, _ -> offset = v }
                                     withTimeoutOrNull(600) { snapshotFlow { latest.current.slot }.first { it != before } }
                                 }
                             } finally {
@@ -147,12 +152,18 @@ internal fun CoverPager(
                             .coverShadow(30.dp, ShadeRadius.coverLarge),
                     ) {
                         Box((if (side == 0) coverModifier else Modifier).fillMaxSize()) {
+                            val small = page.smallUrl.takeIf { it != page.url }
+                            if (small != null) {
+                                // The size of the mini player's cover, so it comes from memory.
+                                Artwork(small, Modifier.fillMaxSize(), kind = page.kind, shape = ShadeRadius.coverLarge, decodePx = smallPx)
+                            }
                             Artwork(
                                 page.url,
                                 Modifier.fillMaxSize(),
                                 kind = page.kind,
                                 shape = ShadeRadius.coverLarge,
                                 decodePx = decodePx, // it grows from the mini player's 48dp cover
+                                showPlaceholder = small == null,
                             )
                         }
                     }

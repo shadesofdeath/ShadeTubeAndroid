@@ -55,6 +55,7 @@ enum class ArtworkKind(@param:DrawableRes val placeholder: Int) {
  * Decorative by default ([contentDescription] null) — the row / tile around it carries the text.
  * [decodePx]: load at this size instead of the measured one. Needed where the cover grows from a small one (shared
  * element): the loader may otherwise take the size of the first frames and stay blurry.
+ * [showPlaceholder] false: nothing is drawn until the image is there (something else lies underneath).
  */
 @Composable
 fun Artwork(
@@ -66,6 +67,7 @@ fun Artwork(
     contentDescription: String? = null,
     alpha: Float = 1f,
     decodePx: Int? = null,
+    showPlaceholder: Boolean = true,
 ) {
     val m = modifier.then(if (size != null) Modifier.size(size) else Modifier).clip(shape).alpha(alpha)
     val placeholder = painterResource(kind.placeholder)
@@ -82,9 +84,9 @@ fun Artwork(
         model = request,
         contentDescription = contentDescription,
         modifier = m,
-        placeholder = placeholder,
-        error = placeholder,
-        fallback = placeholder,
+        placeholder = placeholder.takeIf { showPlaceholder },
+        error = placeholder.takeIf { showPlaceholder },
+        fallback = placeholder.takeIf { showPlaceholder },
         contentScale = ContentScale.Crop,
     )
 }

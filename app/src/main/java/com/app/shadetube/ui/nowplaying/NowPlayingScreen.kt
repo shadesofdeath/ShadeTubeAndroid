@@ -471,8 +471,10 @@ private fun FullPlayer(
 
     // The cover: fits the space it gets (portrait: the height left above the controls; landscape: the left column).
     // Everything comes from one queue snapshot, so a swipe never pairs the new place with the old picture.
-    val pages = remember(queue, t, kind, bigPx) {
-        fun page(track: Track, slot: Int, k: ItemKind) = CoverPage(slot, track.album.images.urlFor(bigPx), artworkKindOf(k))
+    val smallPx = with(LocalDensity.current) { MINI_COVER.roundToPx() }
+    val pages = remember(queue, t, kind, bigPx, smallPx) {
+        fun page(track: Track, slot: Int, k: ItemKind) =
+            CoverPage(slot, track.album.images.urlFor(bigPx), track.album.images.urlFor(smallPx), artworkKindOf(k))
         fun side(slot: Int) = if (station) null else queue.trackAt(slot)?.let { page(it, slot, itemKindOf(it)) }
         CoverPages(side(queue.skipPreviousIndex), page(queue.current ?: t, queue.currentOrderIndex, kind), side(queue.skipNextIndex))
     }
@@ -507,7 +509,7 @@ private fun FullPlayer(
                 LikeButton(liked, onToggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) } })
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if (station) 14.dp else 8.dp))
         if (station) LiveRow(liveTitle, status) else SeekSection()
         Spacer(Modifier.height(16.dp))
         when (kind) {
@@ -532,7 +534,7 @@ private fun FullPlayer(
         val speedText = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
         val sleepText = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
         val sleepState = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else sleepText
-        var toolsOpen by remember(t.id) { mutableStateOf(false) }
+        var toolsOpen by remember(kind) { mutableStateOf(false) }
         BackHandler(enabled = toolsOpen) { toolsOpen = false }
         val sleepTool = @Composable {
             ToolButton(R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = sleepText, state = sleepState) {
@@ -605,17 +607,20 @@ private fun FullPlayer(
         BoxWithConstraints(modifier) {
             val viewport = constraints.maxHeight
             val scroll = rememberScrollState()
+            var overflows by remember { mutableStateOf(false) }
             Layout(
                 contents = listOf(
                     { cover(Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 12.dp, bottom = 20.dp)) },
                     { Column(Modifier.fillMaxWidth()) { controls() } },
                 ),
-                modifier = Modifier.fillMaxWidth().verticalScroll(scroll, enabled = scroll.maxValue > 0),
+                // Only when needed: a scroll container cuts the cover's glow off under the top bar.
+                modifier = Modifier.fillMaxWidth().then(if (overflows) Modifier.verticalScroll(scroll) else Modifier),
             ) { (coverBox, controlsBox), c ->
                 val width = c.maxWidth
                 val below = controlsBox.map { it.measure(Constraints.fixedWidth(width)) }
                 val belowHeight = below.sumOf { it.height }
                 val coverHeight = maxOf(viewport - belowHeight, (MIN_COVER + 32.dp).roundToPx())
+                overflows = coverHeight + belowHeight > viewport
                 val above = coverBox.map { it.measure(Constraints.fixed(width, coverHeight)) }
                 layout(width, coverHeight + belowHeight) {
                     above.forEach { it.place(0, 0) }

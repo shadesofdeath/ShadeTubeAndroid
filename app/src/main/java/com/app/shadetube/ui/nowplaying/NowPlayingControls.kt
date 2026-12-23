@@ -41,11 +41,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,18 +62,25 @@ import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.theme.ShadeMono
 import com.app.shadetube.ui.theme.ShadeTheme
 
-/** Top bar 48: chevron-down 48 · centered overline 12 + 13/600 context name · more 48. */
+/**
+ * Top bar 48: chevron-down 48 · centered overline 12 + 13/600 context name · more 48. Large text has no room for both
+ * lines: the name stays.
+ */
 @Composable
 internal fun NowPlayingTopBar(overline: String, name: String, onCollapse: () -> Unit, onMore: (() -> Unit)?, modifier: Modifier = Modifier) {
     val x = ShadeTheme.extras
-    Row(modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Drawn over the player, so TalkBack would read it after the controls.
+    val first = Modifier.semantics { isTraversalGroup = true; traversalIndex = -1f }
+    Row(modifier.then(first).fillMaxWidth().height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         ShadeIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_collapse_cd), onCollapse, tint = x.text1, size = 48.dp)
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                overline,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp),
-                color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            if (name.isEmpty() || (overline != name && LocalDensity.current.fontScale <= 1.15f)) {
+                Text(
+                    overline,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp),
+                    color = x.text2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (name.isNotEmpty()) {
                 Text(
                     name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp), color = x.text1,
@@ -279,7 +289,7 @@ internal fun ToolButton(
         if (value != null) {
             Spacer(Modifier.width(5.dp))
             Text(
-                value, Modifier.widthIn(max = 52.dp).clearAndSetSemantics { },
+                value, Modifier.widthIn(max = with(LocalDensity.current) { 12.sp.toDp() } * 4.6f).clearAndSetSemantics { },
                 style = ShadeMono.medium.copy(fontSize = 12.sp), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }

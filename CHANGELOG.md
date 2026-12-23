@@ -21,7 +21,8 @@
 - Share sends a local song as a file, and works for podcasts and radio stations.
 - Text stays readable on light and grey covers.
 - The audio output shows its name, and speed and the sleep timer show their value when active.
-- The large cover is always loaded at full size.
+- The large cover is always loaded at full size, and the small one shows while it loads.
+- The clock and signal icons keep their colour after rotating the screen.
 
 ### Local files and Downloads
 

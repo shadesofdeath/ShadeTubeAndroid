@@ -18,13 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -194,14 +195,15 @@ fun ShadeTubeThemeOf(
 
 /**
  * Status / navigation bar icon colors follow the in-app theme (light icons on the dark stage, dark icons in light
- * mode) — enableEdgeToEdge() alone only follows the system night mode, not Settings › Theme.
+ * mode) — enableEdgeToEdge() alone only follows the system night mode, not Settings › Theme. It sets its own colors
+ * again on every configuration change (rotation), so they are applied again after each one.
  */
 @Composable
 private fun SystemBarsAppearance(darkTheme: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    SideEffect {
-        val window = view.context.findActivity()?.window ?: return@SideEffect
+    LaunchedEffect(view, darkTheme, LocalConfiguration.current) {
+        val window = view.context.findActivity()?.window ?: return@LaunchedEffect
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = !darkTheme
             isAppearanceLightNavigationBars = !darkTheme
