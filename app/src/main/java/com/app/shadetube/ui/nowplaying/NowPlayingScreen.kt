@@ -121,7 +121,7 @@ import kotlin.math.roundToInt
  * Şimdi Çalıyor (hi-fi part1/part2, REDLINES): full screen over the shell, the cover shared with the mini player
  * ([coverModifier]). Blurred-cover backdrop with the accent glow, context top bar, 348 cover (fits the height), title /
  * artist / like, seek bar with the buffered band (live: "Canlı" + the station's current song), transport, output /
- * source, speed, sleep, info in one group / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
+ * a menu with source, speed, sleep, info / share (episodes: notes), and the Sıradaki · Şarkı sözleri · İlgili
  * pill that pulls up the panel sheet (the cover then moves into a compact header). Predictive back slides it down.
  */
 @Composable
@@ -521,42 +521,67 @@ private fun FullPlayer(
             onRepeat = { player.cycleRepeat() },
         )
         Spacer(Modifier.height(12.dp))
-        // tools: the output by name · source, speed, sleep, info in one group · share
+        // tools: the output by name · a menu with source, speed, sleep, info · share
         val sourceState = NowPlayingTexts.sourceState(source, status, kind)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                OutputButton(output.first, headphones = output.second, onClick = {
-                    if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed))
-                })
+        val doubtful = sourceState == SourceState.Doubtful
+        val sourceText = sourceState?.let { NowPlayingTexts.sourceText(res, it, source, status, kind, downloaded) }
+        val speedText = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
+        val sleepText = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
+        val sleepState = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else sleepText
+        var toolsOpen by remember(t.id) { mutableStateOf(false) }
+        BackHandler(enabled = toolsOpen) { toolsOpen = false }
+        val sleepTool = @Composable {
+            ToolButton(R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = sleepText, state = sleepState) {
+                toolsOpen = false
+                sleepSheet = true
             }
-            ToolGroup {
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExpandingTools(
+                open = toolsOpen,
+                modifier = Modifier.weight(1f),
+                closed = {
+                    OutputButton(output.first, headphones = output.second, onClick = {
+                        if (!OutputSwitcher.open(context)) nav.message(res.getString(R.string.np_output_failed))
+                    })
+                },
+            ) {
                 if (sourceState != null && sourceState != SourceState.Info) {
-                    ToolButton(
-                        R.drawable.ic_swap_source, stringResource(R.string.source_title),
-                        state = NowPlayingTexts.sourceText(res, sourceState, source, status, kind, downloaded),
-                        warning = sourceState == SourceState.Doubtful,
-                    ) { nav.showSourcePicker(t) }
+                    ToolButton(R.drawable.ic_swap_source, stringResource(R.string.source_title), state = sourceText, warning = doubtful) {
+                        toolsOpen = false
+                        nav.showSourcePicker(t)
+                    }
                 }
-                if (!station) {
-                    val value = stringResource(R.string.player_speed_value, NowPlayingTexts.speed(speed))
-                    ToolButton(
-                        R.drawable.ic_speed, stringResource(R.string.player_speed), active = speed != 1f,
-                        value = value.takeIf { speed != 1f }, state = value,
-                    ) { speedSheet = true }
-                }
-                val remaining = if (sleep > 0) stringResource(R.string.player_sleep_remaining, sleep.toInt()) else null
                 ToolButton(
-                    R.drawable.ic_sleep_timer, stringResource(R.string.player_sleep_timer), active = sleep != 0L, value = remaining,
-                    state = if (sleep < 0) stringResource(R.string.player_sleep_end_of_track) else remaining,
-                ) { sleepSheet = true }
+                    R.drawable.ic_speed, stringResource(R.string.player_speed), active = speed != 1f,
+                    value = speedText.takeIf { speed != 1f }, state = speedText,
+                ) {
+                    toolsOpen = false
+                    speedSheet = true
+                }
+                sleepTool()
                 if (kind == ItemKind.Episode) {
                     ToolButton(R.drawable.ic_info, stringResource(R.string.np_notes)) { nav.navigate(Screen.PodcastEpisode(t.id)) }
                 } else if (sourceState == SourceState.Info) {
-                    val format = NowPlayingTexts.sourceText(res, sourceState, source, status, kind, downloaded)
-                    ToolButton(R.drawable.ic_info, stringResource(R.string.np_source_info), state = format) { nav.message(format) }
+                    ToolButton(R.drawable.ic_info, stringResource(R.string.np_source_info), state = sourceText) {
+                        toolsOpen = false
+                        nav.message(sourceText.orEmpty())
+                    }
                 }
             }
-            ToolButton(R.drawable.ic_share, stringResource(R.string.player_share), tint = x.text1) {
+            if (station) {
+                sleepTool() // the only tool of a station: no menu for one icon
+            } else if (toolsOpen) {
+                ToolButton(R.drawable.ic_close, stringResource(R.string.common_close_cd), tint = x.text1, iconSize = 18.dp) { toolsOpen = false }
+            } else {
+                // Closed, the button still tells what is on: amber = doubtful source, accent dot = speed / sleep timer.
+                ToolButton(
+                    R.drawable.ic_menu, stringResource(R.string.np_tools), tint = x.text1, iconSize = 18.dp,
+                    active = speed != 1f || sleep != 0L, warning = doubtful,
+                    state = listOfNotNull(sourceText.takeIf { doubtful }, speedText.takeIf { speed != 1f }, sleepState).joinToString().ifEmpty { null },
+                ) { toolsOpen = true }
+            }
+            ToolButton(R.drawable.ic_share, stringResource(R.string.player_share), tint = x.text1, iconSize = 18.dp) {
                 sharePlaying(context, t, kind, source.match?.videoId) { nav.message(it) }
             }
         }

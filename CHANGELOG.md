@@ -10,8 +10,8 @@
 
 ### Now playing
 
-- The audio source, speed, sleep timer and info icons are grouped. The source icon replaces the **Wrong match?** button
-  and turns amber when the match is doubtful.
+- A small menu button opens the audio source, speed, sleep timer and info icons in a row. The source icon replaces the
+  **Wrong match?** button. The menu button turns amber when the match is doubtful.
 - The bar at the bottom shows the next song, which opens the queue, and a **Lyrics** button.
 - Swipe the cover to change song.
 - Tap the artist or album to open its page, and use **+** to add the song to a playlist.

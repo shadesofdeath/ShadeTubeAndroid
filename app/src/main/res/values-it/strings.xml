@@ -607,6 +607,7 @@
     <string name="np_source_resolving">Ricerca di una fonte…</string>
     <string name="np_source_info">Dettagli audio</string>
     <string name="np_open_queue">Apri coda</string>
+    <string name="np_tools">Opzioni di riproduzione</string>
     <string name="np_source_doubtful">Versione sbagliata?</string>
     <string name="np_source_choose">Scegli versione</string>
     <string name="np_source_playing">In riproduzione: %1$s</string>

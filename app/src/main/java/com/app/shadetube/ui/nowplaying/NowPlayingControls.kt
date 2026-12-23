@@ -1,6 +1,16 @@
 package com.app.shadetube.ui.nowplaying
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.unit.Dp
+import com.app.shadetube.ui.theme.ShadeMotion
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -144,7 +154,7 @@ private fun ToggleIcon(@DrawableRes icon: Int, cd: String, state: String, active
 
 /** One rounded background (40dp, inside the 48dp touch height) behind the source / speed / sleep / info tools. */
 @Composable
-internal fun ToolGroup(content: @Composable RowScope.() -> Unit) {
+private fun ToolGroup(content: @Composable RowScope.() -> Unit) {
     val color = ShadeTheme.extras.surface2
     Row(
         Modifier
@@ -153,10 +163,38 @@ internal fun ToolGroup(content: @Composable RowScope.() -> Unit) {
                 val h = size.height - 2 * inset
                 drawRoundRect(color, Offset(0f, inset), Size(size.width, h), CornerRadius(h / 2))
             }
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 4.dp)
+            .horizontalScroll(rememberScrollState()), // small phones with both values showing, large text
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
+}
+
+/** The left part of the tools row: [closed] (the audio output), or the tools side by side while the menu is [open]. */
+@Composable
+internal fun ExpandingTools(
+    open: Boolean,
+    closed: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    tools: @Composable RowScope.() -> Unit,
+) {
+    val reduce = ShadeTheme.reduceMotion
+    AnimatedContent(
+        open,
+        modifier,
+        transitionSpec = {
+            val time = if (reduce) ShadeMotion.SHORT else ShadeMotion.STANDARD
+            val enter = fadeIn(tween(time))
+            // the tools come out of the menu button on the right
+            (if (targetState && !reduce) enter + slideInHorizontally(ShadeMotion.standardTween()) { it / 4 } else enter) togetherWith
+                fadeOut(tween(ShadeMotion.SHORT))
+        },
+        label = "tools",
+    ) { isOpen ->
+        Box(Modifier.fillMaxWidth(), contentAlignment = if (isOpen) Alignment.CenterEnd else Alignment.CenterStart) {
+            if (isOpen) ToolGroup(tools) else closed()
+        }
+    }
 }
 
 /**
@@ -172,6 +210,7 @@ internal fun ToolButton(
     state: String? = value,
     warning: Boolean = false,
     tint: Color = ShadeTheme.extras.text2,
+    iconSize: Dp = 20.dp,
     onClick: () -> Unit,
 ) {
     val accent = ShadeTheme.accent
@@ -191,7 +230,7 @@ internal fun ToolButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            ShadeIcon(icon, null, tint = color, size = 20.dp)
+            ShadeIcon(icon, null, tint = color, size = iconSize)
             if (warning) {
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(7.dp).clip(CircleShape).background(color))
             }
