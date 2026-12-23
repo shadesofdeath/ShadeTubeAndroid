@@ -15,6 +15,8 @@
 - Downloads can be sorted, shuffled and searched.
 - **Edit tags** in a local song's menu changes the title, artists, album, track, disc, year, genre and cover inside MP3,
   M4A, FLAC, OGG and Opus files. The original is backed up until the new version is checked.
+- **Find automatically** in the tag editor looks the song up in MusicBrainz and shows each change, and the cover, for you
+  to accept.
 - **Share file** in a local song's menu sends the audio file to another app.
 
 ### Settings

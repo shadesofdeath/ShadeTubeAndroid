@@ -380,6 +380,92 @@ object MbParse {
         return out
     }
 
+    /** A recording's place on one album (release group), for tagging a file. */
+    data class RecordingRelease(
+        val recordingId: String,
+        val title: String,
+        /** MusicBrainz's comment, e.g. "live, 1980-08-09: Earls Court". */
+        val comment: String = "",
+        val artists: List<String> = emptyList(),
+        val artistLine: String = "",
+        val lengthMs: Int = 0,
+        val releaseGroupId: String = "",
+        val releaseId: String = "",
+        val album: String = "",
+        val albumArtist: String = "",
+        val primaryType: String = "",
+        val secondaryTypes: List<String> = emptyList(),
+        val official: Boolean = false,
+        /** "1979-11-30", "1979" or "". */
+        val date: String = "",
+        val track: Int = 0,
+        val disc: Int = 0,
+        /** How many discs the release has. */
+        val discs: Int = 0,
+    ) {
+        val year: Int get() = date.take(4).toIntOrNull() ?: 0
+    }
+
+    /** "A feat. B": the credit as it is printed. */
+    fun creditLine(credit: JsonElement?): String =
+        (credit as? JsonArray)?.joinToString("") { c -> str(c, "name").ifEmpty { str(get(c, "artist"), "name") } + str(c, "joinphrase") }.orEmpty().trim()
+
+    /**
+     * Every album of every recording of a search, each once: with the track and disc number of its earliest release,
+     * official ones first. A recording without releases has one entry without an album.
+     */
+    fun parseRecordingReleases(root: JsonElement?): List<RecordingRelease> {
+        val out = ArrayList<RecordingRelease>()
+        for (r in arr(root, "recordings")) {
+            val id = str(r, "id")
+            val title = str(r, "title")
+            if (id.isEmpty() || title.isEmpty()) continue
+            val credit = get(r, "artist-credit")
+            val base = RecordingRelease(
+                recordingId = id, title = title, comment = str(r, "disambiguation"),
+                artists = parseArtistCredit(credit).map { it.name }.filter { it.isNotEmpty() }, artistLine = creditLine(credit),
+                lengthMs = num(r, "length").toInt(), date = str(r, "first-release-date"),
+            )
+            val releases = arr(r, "releases").filter { str(get(it, "release-group"), "id").isNotEmpty() }
+            if (releases.isEmpty()) out += base
+            for ((groupId, group) in releases.groupBy { str(get(it, "release-group"), "id") }) {
+                val rel = group.minWith(
+                    compareBy({ asciiLower(str(it, "status")) != "official" }, { str(it, "date").ifEmpty { "9999" } }),
+                )
+                val rg = get(rel, "release-group")
+                val medium = arr(rel, "media").firstOrNull { arr(it, "track").isNotEmpty() }
+                val offset = num(medium, "track-offset", -1).toInt()
+                out += base.copy(
+                    releaseGroupId = groupId,
+                    releaseId = str(rel, "id"),
+                    album = str(rg, "title").ifEmpty { str(rel, "title") },
+                    // Search results name it only where it isn't the recording's own artist (a compilation).
+                    albumArtist = creditLine(get(rel, "artist-credit")).ifEmpty { base.artistLine },
+                    primaryType = str(rg, "primary-type"),
+                    secondaryTypes = strArray(get(rg, "secondary-types")),
+                    official = asciiLower(str(rel, "status")) == "official",
+                    date = group.map { str(it, "date") }.filter { it.isNotEmpty() }.minOrNull() ?: "",
+                    track = if (offset >= 0) offset + 1 else str(arr(medium, "track").firstOrNull(), "number").toIntOrNull() ?: 0,
+                    disc = num(medium, "position").toInt(),
+                    discs = maxOf(num(rel, "count").toInt(), arr(rel, "media").size),
+                )
+            }
+        }
+        return out
+    }
+
+    data class AlbumDetails(val artist: String, val firstDate: String, val genre: String)
+
+    /** Of a release group looked up with artist-credits and genres. The genre with the most votes, "Hip Hop" style. */
+    fun parseAlbumDetails(rg: JsonElement?): AlbumDetails {
+        val genre = arr(rg, "genres").filter { num(it, "count") > 0 }.maxByOrNull { num(it, "count") }?.let { str(it, "name") }.orEmpty()
+        return AlbumDetails(
+            artist = creditLine(get(rg, "artist-credit")),
+            firstDate = str(rg, "first-release-date"),
+            genre = genre.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercaseChar() } },
+        )
+    }
+
     fun rankRecordingSearch(hitsIn: List<RecordingHit>, query: String, freeText: Boolean, limit: Int): List<Track> {
         // Official-only when that leaves anything.
         val hits = if (hitsIn.any { it.official }) hitsIn.filter { it.official } else hitsIn

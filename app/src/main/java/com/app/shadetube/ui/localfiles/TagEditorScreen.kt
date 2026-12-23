@@ -68,7 +68,7 @@ fun TagEditorScreen(contentPadding: PaddingValues, trackId: String) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::pickCover) }
     val leave = { if (vm.changed && !vm.saving) askDiscard = true else nav.back() }
 
-    BackHandler(vm.changed && !vm.saving) { askDiscard = true }
+    BackHandler(vm.changed && !vm.saving && vm.finder == null) { askDiscard = true }
     WriteAccessPrompts(vm.access)
     LaunchedEffect(vm) {
         vm.events.collect { e ->
@@ -90,6 +90,17 @@ fun TagEditorScreen(contentPadding: PaddingValues, trackId: String) {
         onConfirm = { askDiscard = false; nav.back() },
         destructive = true,
     )
+
+    vm.finder?.let { finder ->
+        TagFinderScreen(
+            finder, contentPadding, onClose = vm::closeFinder,
+            onApply = {
+                vm.applyFound()
+                nav.message(res.getString(R.string.tags_find_applied))
+            },
+        )
+        return
+    }
 
     SettingsScaffold(
         stringResource(R.string.menu_edit_tags), contentPadding,
@@ -119,6 +130,12 @@ fun TagEditorScreen(contentPadding: PaddingValues, trackId: String) {
             CoverRow(
                 vm, folderImage,
                 onPick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            )
+        }
+        item(key = "find") {
+            SecondaryButton(
+                stringResource(R.string.tags_find), { focus.clearFocus(); vm.openFinder() },
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), icon = R.drawable.ic_sparkle, enabled = vm.editable,
             )
         }
         item(key = "title") { Field(vm, R.string.tags_title, { it.title }) { d, v -> d.copy(title = v) } }

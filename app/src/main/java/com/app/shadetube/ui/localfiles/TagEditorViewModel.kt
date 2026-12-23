@@ -15,6 +15,8 @@ import com.app.shadetube.localfiles.tags.EditableSong
 import com.app.shadetube.localfiles.tags.SaveResult
 import com.app.shadetube.localfiles.tags.TagDraft
 import com.app.shadetube.localfiles.tags.TagEdit
+import com.app.shadetube.localfiles.tags.TagLookup
+import com.app.shadetube.localfiles.tags.TagQuery
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
@@ -70,6 +72,35 @@ class TagEditorViewModel(private val trackId: String) : ViewModel() {
         }
         song = s
         loading = false
+    }
+
+    /** "Find automatically", while it is open. */
+    var finder by mutableStateOf<TagFinder?>(null)
+        private set
+
+    fun openFinder() {
+        val s = song ?: return
+        val start = TagQuery(
+            title = draft.title.ifBlank { guess.title }, artist = draft.artists.ifBlank { guess.artists }, album = draft.album,
+            durationMs = if (s.tags.durationMs > 0) s.tags.durationMs else s.entry.durationMs,
+        )
+        finder = TagFinder(viewModelScope, start, draft, picture)
+    }
+
+    fun closeFinder() {
+        finder?.cancel()
+        finder = null
+    }
+
+    /** Fills the form; the file is written by [save]. */
+    fun applyFound() {
+        val f = finder ?: return
+        draft = TagLookup.apply(draft, f.tickedChanges)
+        f.tickedCover?.let {
+            cover = CoverEdit.Set(it.bytes)
+            picture = it.shown
+        }
+        closeFinder()
     }
 
     fun pickCover(uri: Uri) {

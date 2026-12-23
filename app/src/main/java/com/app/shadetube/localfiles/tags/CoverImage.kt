@@ -2,6 +2,7 @@ package com.app.shadetube.localfiles.tags
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
@@ -20,6 +21,15 @@ object CoverImage {
     fun prepare(context: Context, uri: Uri): ByteArray? = runCatching {
         jpeg(decode(ImageDecoder.createSource(context.contentResolver, uri), MAX_SIDE))
     }.onFailure { Log.w("tags", "image not usable: ${it.message}") }.getOrNull()
+
+    /** A downloaded image as a cover; one that already fits is kept as it is. */
+    fun prepare(bytes: ByteArray): ByteArray? = runCatching {
+        val image = decode(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), MAX_SIDE)
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }
+        val isJpeg = bytes.size > 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
+        val fits = isJpeg && bytes.size <= TARGET_BYTES && maxOf(size.outWidth, size.outHeight) <= MAX_SIDE
+        if (fits) bytes else jpeg(image)
+    }.getOrNull()
 
     /** An embedded picture for the screen. */
     fun preview(bytes: ByteArray, maxSide: Int = 600): Bitmap? =

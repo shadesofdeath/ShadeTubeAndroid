@@ -192,6 +192,15 @@ object MusicBrainz {
         return MbParse.rankRecordingSearch(hits, query, freeText, limit)
     }
 
+    /** Recordings with their albums for a Lucene [query], for tagging files (see TagLookup). */
+    suspend fun recordingReleases(query: String, limit: Int = 100): List<MbParse.RecordingRelease> =
+        if (query.isEmpty()) emptyList()
+        else MbParse.parseRecordingReleases(mbGet("recording?query=${enc(query)}&limit=$limit", MbNet.Ttl.SEARCH))
+
+    /** Artist, first date and genre of an album. */
+    suspend fun albumDetails(releaseGroupId: String): MbParse.AlbumDetails =
+        MbParse.parseAlbumDetails(mbGet("release-group/$releaseGroupId?inc=artist-credits+genres", MbNet.Ttl.LOOKUP))
+
     suspend fun search(query: String, limit: Int = 12): SearchResults = SearchResults(
         artists = searchArtists(query, maxOf(1, limit / 2)),
         albums = searchAlbums(query, limit),

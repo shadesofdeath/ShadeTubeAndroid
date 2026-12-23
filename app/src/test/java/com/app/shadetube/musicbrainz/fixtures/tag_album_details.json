@@ -1,0 +1,28 @@
+{
+ "id": "g",
+ "title": "The Wall",
+ "first-release-date": "1979-11-30",
+ "artist-credit": [
+  {
+   "name": "A",
+   "joinphrase": " feat. "
+  },
+  {
+   "name": "B"
+  }
+ ],
+ "genres": [
+  {
+   "name": "rock",
+   "count": 3
+  },
+  {
+   "name": "progressive rock",
+   "count": 9
+  },
+  {
+   "name": "pop",
+   "count": 0
+  }
+ ]
+}
