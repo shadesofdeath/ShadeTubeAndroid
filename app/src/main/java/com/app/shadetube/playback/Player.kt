@@ -744,12 +744,13 @@ class Player(
         advance(true)
     }
 
-    fun previous() {
+    /** [restart]: later than [RESTART_THRESHOLD_MS] into a track go to its start instead (buttons); false = always go back. */
+    fun previous(restart: Boolean = true) {
         if (q.current == null) return
         failStreak = 0
         val prev = q.previousSlot()
         if (live && prev < 0) return // a station has no start to go back to
-        if (!live && (positionMs() > RESTART_THRESHOLD_MS || prev < 0)) {
+        if (!live && ((restart && positionMs() > RESTART_THRESHOLD_MS) || prev < 0)) {
             seek(0)
             if (statusValue == Status.Paused) play()
             return

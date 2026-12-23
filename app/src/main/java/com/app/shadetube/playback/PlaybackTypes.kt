@@ -102,8 +102,13 @@ data class QueueSnapshot(
     val generation: Long = 0,
     /** Order index of the item that plays after the current one, by the player's own rules; -1 = none / not known yet. */
     val nextOrderIndex: Int = -1,
+    /** Order index that "next" / a plain step back by the user goes to; -1 = none, or not known yet (reshuffle). */
+    val skipNextIndex: Int = -1,
+    val skipPreviousIndex: Int = -1,
 ) {
-    val next: Track? get() = order.getOrNull(nextOrderIndex)?.let { items.getOrNull(it) }
+    fun trackAt(orderIndex: Int): Track? = order.getOrNull(orderIndex)?.let { items.getOrNull(it) }
+
+    val next: Track? get() = trackAt(nextOrderIndex)
 
     val current: Track? get() = order.getOrNull(currentOrderIndex)?.let { items.getOrNull(it) }
 

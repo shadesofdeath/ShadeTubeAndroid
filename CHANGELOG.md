@@ -13,6 +13,8 @@
 - The audio source, speed, sleep timer and info icons are grouped. The source icon replaces the **Wrong match?** button
   and turns amber when the match is doubtful.
 - The bar at the bottom shows the next song, which opens the queue, and a **Lyrics** button.
+- Swipe the cover to change song.
+- Tap the artist or album to open its page, and use **+** to add the song to a playlist.
 - New shuffle, repeat and share icons.
 - Share sends a local song as a file, and works for podcasts and radio stations.
 - Text stays readable on light and grey covers.

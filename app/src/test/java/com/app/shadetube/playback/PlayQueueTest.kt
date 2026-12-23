@@ -202,4 +202,28 @@ class PlayQueueTest {
         q.shuffle = true
         assertNull(q.next()) // the order is drawn again on wrap
     }
+
+    @Test
+    fun snapshotKnowsTheNeighboursOfASwipe() {
+        val q = queue(setOf("b"))
+        fun sides() = q.snapshot(PlayContext(), 0).let { s -> s.trackAt(s.skipPreviousIndex)?.id to s.trackAt(s.skipNextIndex)?.id }
+        assertEquals(null to null, sides())
+        q.reset(listOf(T("a"), T("b"), T("c")), 0)
+        assertEquals(null to "c", sides())
+        q.repeat = RepeatMode.One // "next" by the user still moves on
+        assertEquals(null to "c", sides())
+        q.repeat = RepeatMode.Off
+        q.pos = 2
+        assertEquals("a" to "a", sides()) // "next" on the last one wraps
+        // the prediction is what advance() does
+        val slot = q.skipNextSlot()
+        q.advance(true)
+        assertEquals(slot, q.pos)
+        q.pos = 2
+        q.shuffle = true
+        assertEquals("a" to null, sides()) // a new order is drawn on wrap
+        q.shuffle = false
+        q.reset(listOf(T("a")), 0)
+        assertEquals(null to null, sides())
+    }
 }

@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
@@ -101,8 +100,6 @@ import com.app.shadetube.ui.components.SeekBar
 import com.app.shadetube.ui.components.SegmentedPill
 import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.components.SheetDragHandle
-import com.app.shadetube.ui.components.coverGlow
-import com.app.shadetube.ui.components.coverShadow
 import com.app.shadetube.ui.components.urlFor
 import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.NowPlayingPanel
@@ -217,7 +214,7 @@ fun NowPlayingScreen(panel: NowPlayingPanel, panelRequest: Int, onClose: () -> U
 
         if (f > 0.02f) {
             FullPlayer(
-                t, kind, vm, bigUrl, bigPx, coverModifier, landscape = maxWidth > maxHeight,
+                t, kind, vm, bigPx, coverModifier, landscape = maxWidth > maxHeight,
                 modifier =
                 Modifier
                     .fillMaxSize()
@@ -351,7 +348,7 @@ private fun TwoPaneNowPlaying(
         )
         Row(Modifier.weight(1f).fillMaxWidth().padding(bottom = navBottom + 20.dp)) {
             FullPlayer(
-                t, kind, vm, bigUrl, bigPx, coverModifier,
+                t, kind, vm, bigPx, coverModifier,
                 modifier = Modifier.weight(0.45f).fillMaxHeight().padding(start = 8.dp),
                 maxCover = 480.dp,
             )
@@ -444,7 +441,6 @@ private fun FullPlayer(
     t: Track,
     kind: ItemKind,
     vm: NowPlayingViewModel,
-    bigUrl: String?,
     bigPx: Int,
     coverModifier: Modifier,
     modifier: Modifier,
@@ -473,41 +469,38 @@ private fun FullPlayer(
     val output = rememberOutputLabel()
 
     // The cover: fits the space it gets (portrait: the height left above the controls; landscape: the left column).
+    // Everything comes from one queue snapshot, so a swipe never pairs the new place with the old picture.
+    val pages = remember(queue, t, kind, bigPx) {
+        fun page(track: Track, slot: Int, k: ItemKind) = CoverPage(slot, track.album.images.urlFor(bigPx), artworkKindOf(k))
+        fun side(slot: Int) = if (station) null else queue.trackAt(slot)?.let { page(it, slot, itemKindOf(it)) }
+        CoverPages(side(queue.skipPreviousIndex), page(queue.current ?: t, queue.currentOrderIndex, kind), side(queue.skipNextIndex))
+    }
     val cover: @Composable (Modifier) -> Unit = { m ->
-        Box(m, contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .sizeIn(maxWidth = maxCover, maxHeight = maxCover)
-                    .aspectRatio(1f, matchHeightConstraintsFirst = true)
-                    .coverGlow(spread = 1.25f)
-                    .coverShadow(30.dp, ShadeRadius.coverLarge),
-            ) {
-                Artwork(
-                    bigUrl,
-                    coverModifier.fillMaxSize(),
-                    kind = when (kind) {
-                        ItemKind.Station -> ArtworkKind.Radio
-                        ItemKind.Episode -> ArtworkKind.Podcast
-                        else -> ArtworkKind.Track
-                    },
-                    shape = ShadeRadius.coverLarge,
-                    decodePx = bigPx, // it grows from the mini player's 48dp cover
-                )
-            }
-        }
+        CoverPager(
+            pages, bigPx, coverModifier, onNext = player::next, onPrevious = { player.previous(restart = false) },
+            modifier = m, maxCover = maxCover, clipNeighbours = landscape,
+        )
     }
     val controls: @Composable ColumnScope.() -> Unit = {
-        // title / artist · album / like
+        // title / artist · album (links) / add to playlist / like
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(t.name, style = ShadeTextStyles.nowPlayingTitle.copy(fontSize = 24.sp, lineHeight = 29.sp), color = x.text1, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val sub = if (station && liveTitle.isNotEmpty()) liveTitle else NowPlayingTexts.artistAlbum(t)
-                if (sub.isNotEmpty()) {
+                if (!station && sub.isNotEmpty()) {
+                    ArtistAlbumLine(t, kind)
+                } else if (sub.isNotEmpty()) {
                     Text(
                         sub, style = MaterialTheme.typography.bodyMedium, color = x.text2,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (kind == ItemKind.Song || kind == ItemKind.LocalFile) {
+                ShadeIconButton(
+                    R.drawable.ic_plus, stringResource(R.string.menu_add_to_playlist), { nav.showAddToPlaylist(listOf(t)) },
+                    tint = x.text1, size = 48.dp,
+                )
             }
             if (canLike) {
                 LikeButton(liked, onToggle = { SheetMessages.like(res, vm.toggleLike())?.let { nav.message(it) } })
@@ -604,6 +597,12 @@ private fun FullPlayer(
     }
     if (speedSheet) SpeedSheet { speedSheet = false }
     if (sleepSheet) SleepSheet(sleep) { sleepSheet = false }
+}
+
+private fun artworkKindOf(kind: ItemKind): ArtworkKind = when (kind) {
+    ItemKind.Station -> ArtworkKind.Radio
+    ItemKind.Episode -> ArtworkKind.Podcast
+    else -> ArtworkKind.Track
 }
 
 private val MIN_COVER = 200.dp
