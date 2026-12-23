@@ -15,6 +15,8 @@
 - The bar at the bottom shows the next song, which opens the queue, and a **Lyrics** button.
 - Swipe the cover to change song.
 - Tap the artist or album to open its page, and use **+** to add the song to a playlist.
+- Podcasts have buttons to go back 15 seconds and forward 30 seconds.
+- Radio shows only previous, play and next, with the current song beside the live badge.
 - New shuffle, repeat and share icons.
 - Share sends a local song as a file, and works for podcasts and radio stations.
 - Text stays readable on light and grey covers.

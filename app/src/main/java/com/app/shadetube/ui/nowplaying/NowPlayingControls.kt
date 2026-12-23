@@ -95,7 +95,6 @@ internal fun TransportRow(
     isPlaying: Boolean,
     shuffle: SmartShuffle.Mode,
     repeat: RepeatMode,
-    live: Boolean,
     onShuffle: () -> Unit,
     onPrev: () -> Unit,
     onPlayPause: () -> Unit,
@@ -113,7 +112,7 @@ internal fun TransportRow(
     ) {
         val shuffleIcon = if (shuffle == SmartShuffle.Mode.Smart) R.drawable.ic_shuffle_smart else R.drawable.ic_shuffle
         val shuffleCd = stringResource(if (shuffle == SmartShuffle.Mode.Smart) R.string.player_shuffle_smart_cd else R.string.player_shuffle_cd)
-        ToggleIcon(shuffleIcon, shuffleCd, if (shuffle == SmartShuffle.Mode.Off) off else on, shuffle != SmartShuffle.Mode.Off, !live, onShuffle)
+        ToggleIcon(shuffleIcon, shuffleCd, if (shuffle == SmartShuffle.Mode.Off) off else on, shuffle != SmartShuffle.Mode.Off, onShuffle)
         ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 30.dp)
         PlayPauseButton(isPlaying, onPlayPause, size = 76, iconSize = 34, filled = true)
         ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 30.dp)
@@ -125,25 +124,64 @@ internal fun TransportRow(
         }
         ToggleIcon(
             repeatIcon, stringResource(if (repeat == RepeatMode.One) R.string.player_repeat_one_cd else R.string.player_repeat_cd),
-            repeatState, repeat != RepeatMode.Off, !live, onRepeat,
+            repeatState, repeat != RepeatMode.Off, onRepeat,
         )
     }
 }
 
+/** Podcast: previous 48 · back 15 s 56 · play · forward 30 s 56 · next 48. */
 @Composable
-private fun ToggleIcon(@DrawableRes icon: Int, cd: String, state: String, active: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun EpisodeTransportRow(
+    isPlaying: Boolean,
+    onPrev: () -> Unit,
+    onSeekBy: (Long) -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val x = ShadeTheme.extras
+    Row(
+        modifier.fillMaxWidth().height(76.dp).padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text2, size = 48.dp)
+        ShadeIconButton(R.drawable.ic_back_15, stringResource(R.string.np_back_15), { onSeekBy(-15_000) }, tint = x.text1, size = 56.dp, iconSize = 34.dp)
+        PlayPauseButton(isPlaying, onPlayPause, size = 76, iconSize = 34, filled = true)
+        ShadeIconButton(R.drawable.ic_forward_30, stringResource(R.string.np_forward_30), { onSeekBy(30_000) }, tint = x.text1, size = 56.dp, iconSize = 34.dp)
+        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text2, size = 48.dp)
+    }
+}
+
+/** Radio: previous · play · next station; a live stream has no order to shuffle and nothing to repeat. */
+@Composable
+internal fun StationTransportRow(isPlaying: Boolean, onPrev: () -> Unit, onPlayPause: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
+    val x = ShadeTheme.extras
+    Row(
+        modifier.fillMaxWidth().height(76.dp),
+        horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ShadeIconButton(R.drawable.ic_prev, stringResource(R.string.player_prev_cd), onPrev, tint = x.text1, size = 56.dp, iconSize = 30.dp)
+        PlayPauseButton(isPlaying, onPlayPause, size = 76, iconSize = 34, filled = true)
+        ShadeIconButton(R.drawable.ic_next, stringResource(R.string.player_next_cd), onNext, tint = x.text1, size = 56.dp, iconSize = 30.dp)
+    }
+}
+
+@Composable
+private fun ToggleIcon(@DrawableRes icon: Int, cd: String, state: String, active: Boolean, onClick: () -> Unit) {
     val accent = ShadeTheme.accent
     val x = ShadeTheme.extras
     Box(contentAlignment = Alignment.Center) {
         ShadeIconButton(
             icon, cd, onClick,
             modifier = Modifier.semantics { stateDescription = state },
-            tint = when { !enabled -> x.text3; active -> accent.accent; else -> x.text2 },
-            size = 48.dp, enabled = enabled,
+            tint = if (active) accent.accent else x.text2,
+            size = 48.dp,
         )
         // Active dot under the icon: the colour alone does not tell on/off apart when the accent is the neutral
         // fallback (a grey cover) or for colour-blind users.
-        if (active && enabled) {
+        if (active) {
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(4.dp).clip(CircleShape)
                     .background(accent.accent),

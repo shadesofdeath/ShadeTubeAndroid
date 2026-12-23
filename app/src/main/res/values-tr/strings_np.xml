@@ -30,6 +30,8 @@
     <string name="np_source_info">Ses ayrıntıları</string>
     <string name="np_open_queue">Sırayı aç</string>
     <string name="np_tools">Oynatma seçenekleri</string>
+    <string name="np_back_15">15 saniye geri</string>
+    <string name="np_forward_30">30 saniye ileri</string>
     <string name="np_source_doubtful">Yanlış sürüm mü?</string>
     <string name="np_source_choose">Sürüm seç</string>
     <string name="np_source_playing">Şu an çalan: %1$s</string>

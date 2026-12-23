@@ -30,6 +30,8 @@
     <string name="np_source_info">Detalles del audio</string>
     <string name="np_open_queue">Abrir cola</string>
     <string name="np_tools">Opciones de reproducción</string>
+    <string name="np_back_15">Retroceder 15 segundos</string>
+    <string name="np_forward_30">Avanzar 30 segundos</string>
     <string name="np_source_doubtful">¿Versión incorrecta?</string>
     <string name="np_source_choose">Elegir versión</string>
     <string name="np_source_playing">Sonando ahora: %1$s</string>

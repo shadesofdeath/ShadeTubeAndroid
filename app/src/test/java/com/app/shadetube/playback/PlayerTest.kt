@@ -155,6 +155,26 @@ class PlayerTest {
     }
 
     @Test
+    fun seekByAddsUpAndStaysInsideTheTrack() {
+        player.playContext(listOf(T("a", 300_000)), 0, PlayContext("test", "Test"))
+        run()
+        val end = player.durationMs()
+        assertEquals(300_000L, end)
+        player.seekBy(30_000)
+        player.seekBy(30_000) // a second tap before the engine answered
+        assertEquals(60_000L, player.positionMs())
+        player.seekBy(-15_000)
+        run()
+        assertEquals(45_000L, player.positionMs())
+        player.seekBy(-90_000)
+        run()
+        assertEquals(0L, player.positionMs())
+        player.seekBy(end + 30_000)
+        run()
+        assertEquals(end - 250, player.positionMs())
+    }
+
+    @Test
     fun failuresAdvanceAndStop() {
         blocked.add("b")
         engine.failing.add("x")

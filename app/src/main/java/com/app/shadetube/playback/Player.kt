@@ -739,6 +739,11 @@ class Player(
         notifyChanged()
     }
 
+    /** Back / forward by [deltaMs]. Nothing while the length is unknown: [seek] would go to the start. */
+    fun seekBy(deltaMs: Long) {
+        if (durationMs() > 0) seek(positionMs() + deltaMs)
+    }
+
     fun next() {
         failStreak = 0
         advance(true)

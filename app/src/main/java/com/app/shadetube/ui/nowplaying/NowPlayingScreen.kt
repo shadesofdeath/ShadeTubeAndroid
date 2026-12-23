@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -486,7 +487,7 @@ private fun FullPlayer(
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(t.name, style = ShadeTextStyles.nowPlayingTitle.copy(fontSize = 24.sp, lineHeight = 29.sp), color = x.text1, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val sub = if (station && liveTitle.isNotEmpty()) liveTitle else NowPlayingTexts.artistAlbum(t)
+                val sub = NowPlayingTexts.artistAlbum(t) // a station's current song is in LiveRow
                 if (!station && sub.isNotEmpty()) {
                     ArtistAlbumLine(t, kind)
                 } else if (sub.isNotEmpty()) {
@@ -509,17 +510,20 @@ private fun FullPlayer(
         Spacer(Modifier.height(8.dp))
         if (station) LiveRow(liveTitle, status) else SeekSection()
         Spacer(Modifier.height(16.dp))
-        TransportRow(
-            isPlaying = isPlaying,
-            shuffle = shuffle,
-            repeat = queue.repeat,
-            live = station,
-            onShuffle = { AppGraph.smartShuffle.cycleMode() },
-            onPrev = player::previous,
-            onPlayPause = player::togglePause,
-            onNext = player::next,
-            onRepeat = { player.cycleRepeat() },
-        )
+        when (kind) {
+            ItemKind.Station -> StationTransportRow(isPlaying, { player.previous() }, player::togglePause, player::next)
+            ItemKind.Episode -> EpisodeTransportRow(isPlaying, { player.previous() }, player::seekBy, player::togglePause, player::next)
+            else -> TransportRow(
+                isPlaying = isPlaying,
+                shuffle = shuffle,
+                repeat = queue.repeat,
+                onShuffle = { AppGraph.smartShuffle.cycleMode() },
+                onPrev = { player.previous() },
+                onPlayPause = player::togglePause,
+                onNext = player::next,
+                onRepeat = { player.cycleRepeat() },
+            )
+        }
         Spacer(Modifier.height(12.dp))
         // tools: the output by name · a menu with source, speed, sleep, info · share
         val sourceState = NowPlayingTexts.sourceState(source, status, kind)
@@ -673,27 +677,26 @@ private fun SeekSection() {
     )
 }
 
-/** Live station: "Canlı" + the current song (or "Bağlanıyor…" with an indeterminate bar). */
+/** Live station, in place of the seek bar: the live badge and the current song (or "Bağlanıyor…"). */
 @Composable
 private fun LiveRow(liveTitle: String, status: Status) {
     val x = ShadeTheme.extras
     val connecting = status == Status.Buffering || status == Status.Resolving
-    Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp)) {
-        Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
-            LiveBadge()
-            Spacer(Modifier.width(10.dp))
-            Text(
-                when {
-                    connecting -> stringResource(R.string.radio_connecting)
-                    liveTitle.isNotEmpty() -> stringResource(R.string.np_on_air, liveTitle)
-                    else -> stringResource(R.string.radio_now_on_air)
-                },
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = x.text2,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        LinearProgress(if (connecting) null else 1f, Modifier.fillMaxWidth(), height = 4.dp)
-        Spacer(Modifier.height(4.dp))
+    Row(
+        Modifier.padding(horizontal = 32.dp).fillMaxWidth().heightIn(min = 52.dp).clip(ShadeRadius.card).background(x.surface2).padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LiveBadge()
+        Spacer(Modifier.width(10.dp))
+        Text(
+            when {
+                connecting -> stringResource(R.string.radio_connecting)
+                liveTitle.isNotEmpty() -> stringResource(R.string.np_on_air, liveTitle)
+                else -> stringResource(R.string.radio_now_on_air)
+            },
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = x.text1,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -29,6 +29,8 @@
     <string name="np_source_info">Audio details</string>
     <string name="np_open_queue">Open queue</string>
     <string name="np_tools">Playback options</string>
+    <string name="np_back_15">Back 15 seconds</string>
+    <string name="np_forward_30">Forward 30 seconds</string>
     <string name="np_source_doubtful">Wrong version?</string>
     <string name="np_source_choose">Choose version</string>
     <string name="np_source_playing">Playing now: %1$s</string>

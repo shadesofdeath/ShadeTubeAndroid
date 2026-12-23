@@ -608,6 +608,8 @@
     <string name="np_source_info">Audiodetails</string>
     <string name="np_open_queue">Warteschlange öffnen</string>
     <string name="np_tools">Wiedergabeoptionen</string>
+    <string name="np_back_15">15 Sekunden zurück</string>
+    <string name="np_forward_30">30 Sekunden vor</string>
     <string name="np_source_doubtful">Falsche Version?</string>
     <string name="np_source_choose">Version wählen</string>
     <string name="np_source_playing">Läuft gerade: %1$s</string>
