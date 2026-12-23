@@ -8,6 +8,7 @@ import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.SettingsStore
 import com.app.shadetube.library.SongSort
 import com.app.shadetube.library.TrackSort
+import com.app.shadetube.localfiles.AlbumOrder
 import com.app.shadetube.localfiles.LocalFormats
 import com.app.shadetube.localfiles.LocalGroup
 import com.app.shadetube.localfiles.LocalGroups
@@ -69,13 +70,14 @@ class LocalFilesViewModel : ViewModel() {
     private val grouped: Flow<LocalContent> = combine(
         AppGraph.localLibrary.flow.distinctUntilChangedBy { it.generation },
         SettingsStore.flow.map { it.localFolders }.distinctUntilChanged(),
-    ) { st, folders ->
+        SettingsStore.flow.map { AlbumOrder.of(it.localAlbumSort) }.distinctUntilChanged(),
+    ) { st, folders, albumOrder ->
         val songs = st.tracks.mapIndexed { i, t ->
             val e = st.entries.getOrNull(i)
             LocalSong(t, LocalFormats.extensionOf(e?.fileName.orEmpty()).removePrefix(".").uppercase(), e?.mtime ?: 0)
         }
         LocalContent(
-            st.generation, songs, LocalGroups.albums(st.entries, st.tracks), LocalGroups.artists(st.tracks),
+            st.generation, songs, LocalGroups.albums(st.entries, st.tracks, albumOrder), LocalGroups.artists(st.tracks),
             LocalGroups.folders(folders, st.entries),
         )
     }

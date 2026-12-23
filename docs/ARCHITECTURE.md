@@ -58,7 +58,7 @@ before any Activity exists.
 | `matchService`, `youtube` | `youtube.MatchService`, `youtube.explode.YoutubeClient` |
 | `lyrics`, `linkLookups` | `lyrics.LyricsService`, `links.LinkLookups` (for `LinkOpener.open`) |
 | `podcasts`, `internetRadio` | `podcasts.Podcasts`, `internetradio.InternetRadio` (objects) |
-| `localLibrary`, `openedFiles`, `localFiles` | `localfiles.LocalLibrary`, `OpenedFiles`, `LocalFileResolver` |
+| `localLibrary`, `openedFiles`, `localFiles` | `localfiles.LocalLibrary`, `OpenedFiles`, `LocalFileResolver`. The index keeps the artist tag as written; `ArtistNames` splits it when an entry becomes a `Track` |
 | `tagEdits` | `localfiles.tags.LocalTagEdits`: saves edited tags through `SafeFileWriter` (backup and journal in `tag-edits`), then refreshes library, playlists, history and queue; `saveAll` does many songs with one refresh at the end |
 | `library`, `catalog`, `playlistActions` | `library.UserLibrary`, `CatalogSource`, `PlaylistActions` |
 | `home`, `search`, `libraryBrowser`, `artists`, `collections` | `HomeRepository`, `SearchRepository`, `LibraryBrowser`, `ArtistRepository`, `CollectionDeps` (pass to `CollectionController`) |

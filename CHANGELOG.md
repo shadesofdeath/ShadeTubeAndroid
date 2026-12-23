@@ -20,6 +20,9 @@
 - **Share file** in a local song's menu sends the audio file to another app.
 - Long press a song, album, artist or folder in Local files to select several songs, then share them or edit their
   tags together. **Find album automatically** fills in a whole album, with one list to review before saving.
+- Several artists in a song's tag, separated by `;`, `,` or `/`, each get their own entry in the Artists tab. Names such
+  as AC/DC stay whole, and you can add your own in Settings → Local files.
+- Settings → Local files can sort the Albums tab by album artist or by artist.
 
 ### Settings
 

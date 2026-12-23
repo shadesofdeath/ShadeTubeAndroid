@@ -111,6 +111,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -398,6 +399,22 @@ object AppGraph {
             step("library") { library.load() }
             step("opened files") { openedFiles.load() }
             step("match cache") { matchService.preload() }
+            // Copies of local songs in playlists and the history: with the artists told apart as in the library.
+            step("local artists") {
+                localLibrary.flow.first { it.loaded }
+                library.refreshTracks(localLibrary.splitTracks())
+            }
+        }
+        appScope.launch(AppDispatchers.io) {
+            SettingsStore.flow.map { it.localArtistNames }.distinctUntilChanged().drop(1).collect {
+                step("local artists") {
+                    val changed = localLibrary.splitArtistsAgain()
+                    if (changed.isNotEmpty()) {
+                        library.refreshTracks(changed)
+                        withContext(AppDispatchers.main) { playback.player.refreshTracks(changed) }
+                    }
+                }
+            }
         }
         appScope.launch(AppDispatchers.io) {
             step("downloads") {

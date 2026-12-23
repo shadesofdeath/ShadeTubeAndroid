@@ -15,11 +15,22 @@ data class LocalGroup(
     val title: String,
     /** Albums: the year of any of its tracks (0 = none); artists: 0. */
     val year: Int = 0,
-    /** Albums: the album artist (else the first artist); artists: "". */
+    /** Albums: the album artist (else the first artist), or by [AlbumOrder.Artist] the songs' artist; artists: "". */
     val artist: String = "",
+    /** Albums: the other one of the two; the search finds it too. */
+    val otherArtist: String = "",
     val images: List<Image> = emptyList(),
     val trackIndices: List<Int> = emptyList(),
 )
+
+/** What the Albums tab is sorted by (Settings.localAlbumSort). */
+enum class AlbumOrder(val setting: String) {
+    AlbumArtist(""), Artist("artist");
+
+    companion object {
+        fun of(setting: String) = entries.firstOrNull { it.setting == setting } ?: AlbumArtist
+    }
+}
 
 /** Grouping, searching and play contexts of the local library's album / artist grids (non-UI part of LocalFilesPage). */
 object LocalGroups {
@@ -31,8 +42,11 @@ object LocalGroups {
     /** Turkish-aware lower case (the C++ toLowerTr): identity keys only. */
     private fun lowerTr(s: String) = s.lowercase(TR)
 
-    /** Albums: album tag + album artist (else the first artist), in library order (artist, album). */
-    fun albums(entries: List<LocalEntry>, tracks: List<Track>): List<LocalGroup> {
+    /**
+     * Albums: album tag + album artist (else the first artist). Sorted by the album artist or by the artist most of
+     * its songs have, then by title. The [order] never changes which songs form an album.
+     */
+    fun albums(entries: List<LocalEntry>, tracks: List<Track>, order: AlbumOrder = AlbumOrder.AlbumArtist): List<LocalGroup> {
         class B(val key: String, val title: String, val artist: String) {
             var year = 0
             var images: List<Image> = emptyList()
@@ -43,7 +57,7 @@ object LocalGroups {
         for (i in 0 until minOf(entries.size, tracks.size)) {
             val e = entries[i]
             if (e.album.isEmpty()) continue
-            val artist = e.albumArtist.ifEmpty { e.artists.firstOrNull() ?: "" }
+            val artist = e.albumArtist.ifEmpty { tracks[i].artists.firstOrNull()?.name ?: "" }
             val key = lowerTr(e.album) + "\u001f" + lowerTr(artist)
             val k = index.getOrPut(key) { out += B(key, e.album, artist); out.size - 1 }
             val g = out[k]
@@ -51,7 +65,16 @@ object LocalGroups {
             if (g.year == 0) g.year = e.year
             g.idx += i
         }
-        return out.map { LocalGroup(it.key, it.title, it.year, it.artist, it.images, it.idx) }
+        val groups = out.map { g ->
+            // Songs with guests count for their first artist.
+            val names = g.idx.mapNotNull { tracks[it].artists.firstOrNull()?.name }
+            val main = names.groupingBy(::lowerTr).eachCount().maxByOrNull { it.value }?.key?.let { k -> names.first { lowerTr(it) == k } }.orEmpty()
+            if (order == AlbumOrder.Artist) LocalGroup(g.key, g.title, g.year, main.ifEmpty { g.artist }, g.artist, g.images, g.idx)
+            else LocalGroup(g.key, g.title, g.year, g.artist, main, g.images, g.idx)
+        }
+        val col = LocalScanner.collator()
+        return groups.map { Triple(LocalScanner.textKey(col, it.artist), LocalScanner.textKey(col, it.title), it) }
+            .sortedWith { a, b -> a.first.compareTo(b.first).takeIf { it != 0 } ?: a.second.compareTo(b.second) }.map { it.third }
     }
 
     /** Artists: every credited artist of a track, alphabetical (case-insensitive, the device language). */
@@ -73,7 +96,7 @@ object LocalGroups {
             }
         }
         val col = LocalScanner.collator()
-        return out.sortedWith { a, b -> col.compare(a.title, b.title) }.map { LocalGroup(it.key, it.title, 0, "", it.images, it.idx) }
+        return out.sortedWith { a, b -> col.compare(a.title, b.title) }.map { LocalGroup(it.key, it.title, images = it.images, trackIndices = it.idx) }
     }
 
     /** The library's folders as listed: [LocalGroup.key] = the stored folder, [LocalGroup.artist] = where it is. */
@@ -97,6 +120,7 @@ object LocalGroups {
                 append(g.title)
                 if (g.year > 0) append(' ').append(g.year)
                 if (g.artist.isNotEmpty()) append(' ').append(g.artist)
+                if (g.otherArtist.isNotEmpty()) append(' ').append(g.otherArtist)
             }
             Text.fold(hay).contains(needle)
         }

@@ -20,12 +20,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.shadetube.R
 import com.app.shadetube.core.AudioQuality
 import com.app.shadetube.core.Paths
+import com.app.shadetube.localfiles.AlbumOrder
 import com.app.shadetube.ui.components.ShadeDialog
+import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.components.ShadeTextButton
 import com.app.shadetube.ui.localfiles.AudioPermissionRow
 import com.app.shadetube.ui.localfiles.LocalFolderItem
@@ -397,7 +401,13 @@ internal fun LocalMusicSection(vm: SettingsViewModel, contentPadding: PaddingVal
     val local by vm.local.collectAsStateWithLifecycle()
     val folders by vm.localFolders.collectAsStateWithLifecycle()
     val addFolder = rememberAddFolder()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val nav = LocalNavigator.current
     var confirmRemove by remember { mutableStateOf<LocalFolderRow?>(null) }
+    var orderDialog by remember { mutableStateOf(false) }
+    var nameDialog by remember { mutableStateOf(false) }
+    val orders = listOf(stringResource(R.string.tags_album_artist), stringResource(R.string.localfiles_album_sort_artist))
+    val order = AlbumOrder.of(settings.localAlbumSort)
     SettingsScaffold(stringResource(R.string.settings_local_title), contentPadding) {
         item(key = "g_folders") { SettingsGroupHeader(stringResource(R.string.localfiles_folders, folders.size)) }
         items(folders, key = { "f:" + it.folder }) { f -> LocalFolderItem(f) { confirmRemove = f } }
@@ -419,10 +429,41 @@ internal fun LocalMusicSection(vm: SettingsViewModel, contentPadding: PaddingVal
                 )
             }
         }
+        item(key = "albumSort") {
+            SettingsRow(
+                stringResource(R.string.localfiles_album_sort), icon = R.drawable.ic_sort,
+                subtitle = orders[order.ordinal], chevron = true, onClick = { orderDialog = true },
+            )
+        }
         item(key = "permission") { AudioPermissionRow(showGranted = true) }
         if (local.capped) item(key = "capped") { SettingsNote(stringResource(R.string.localfiles_capped), icon = R.drawable.ic_warning) }
         item(key = "note") { SettingsNote(stringResource(R.string.settings_local_note)) }
+        item(key = "g_names") { SettingsGroupHeader(stringResource(R.string.localfiles_names)) }
+        items(settings.localArtistNames, key = { "n:" + it }) { name ->
+            SettingsRow(name, icon = R.drawable.ic_artist, trailing = {
+                ShadeIconButton(
+                    R.drawable.ic_trash, stringResource(R.string.localfiles_names_remove, name), { vm.forgetArtistName(name) }, size = 48.dp,
+                )
+            })
+        }
+        item(key = "addName") {
+            SettingsRow(stringResource(R.string.localfiles_names_add), icon = R.drawable.ic_plus, onClick = { nameDialog = true })
+        }
+        item(key = "namesNote") { SettingsNote(stringResource(R.string.localfiles_names_note)) }
     }
+    if (orderDialog) SettingsChoiceDialog(
+        stringResource(R.string.localfiles_album_sort), orders, order.ordinal,
+        onSelect = { vm.setAlbumOrder(AlbumOrder.entries[it]) }, onDismiss = { orderDialog = false },
+        subtitles = listOf(
+            stringResource(R.string.localfiles_album_sort_album_sub), stringResource(R.string.localfiles_album_sort_artist_sub),
+        ),
+    )
+    val plain = stringResource(R.string.localfiles_names_plain)
+    if (nameDialog) SettingsTextDialog(
+        stringResource(R.string.localfiles_names_add), "",
+        onConfirm = { if (it.isNotEmpty() && !vm.keepArtistName(it)) nav.message(plain) }, onDismiss = { nameDialog = false },
+        body = stringResource(R.string.localfiles_names_add_body), keyboardType = KeyboardType.Text,
+    )
     confirmRemove?.let { f -> RemoveFolderDialog(f) { confirmRemove = null } }
 }
 

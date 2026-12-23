@@ -963,6 +963,16 @@
     <string name="tags_batch_only_empty_sub">Ciò che i brani hanno già resta com\'è</string>
     <string name="tags_batch_no_track">Nessuna traccia di questo album corrisponde</string>
     <string name="tags_batch_unsure">Corrispondenza incerta, da controllare</string>
+    <string name="localfiles_album_sort">Ordina album per</string>
+    <string name="localfiles_album_sort_artist">Artista</string>
+    <string name="localfiles_album_sort_album_sub">Un solo artista per tutto l\'album. Le raccolte restano sotto nomi come Artisti vari.</string>
+    <string name="localfiles_album_sort_artist_sub">L\'artista della maggior parte dei brani dell\'album</string>
+    <string name="localfiles_names">Nomi di artisti da non dividere</string>
+    <string name="localfiles_names_note">Gli artisti vengono separati da ; , e /. I nomi in questo elenco non vengono mai divisi. Quelli più noti, come AC/DC e Tyler, The Creator, sono già protetti.</string>
+    <string name="localfiles_names_add">Aggiungi nome artista</string>
+    <string name="localfiles_names_add_body">Scrivi il nome così come appare nei tag del brano, ad esempio Simon, Paul.</string>
+    <string name="localfiles_names_remove">Rimuovi %s</string>
+    <string name="localfiles_names_plain">Questo nome non contiene virgole o barre, quindi non viene mai diviso</string>
     <string name="menu_share_file">Condividi file</string>
     <string name="share_file_preparing">Preparazione del file…</string>
     <string name="share_file_gone">Questo file non è più disponibile</string>

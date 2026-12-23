@@ -413,12 +413,15 @@ class UserLibrary(
         synchronized(lock) {
             val s = _state.value
             val lists = s.playlistTracks.mapValues { it.value.refreshed() }
+            val history = _history.value.map { h -> byId[h.track.id]?.let { h.copy(track = h.track.withTagsOf(it)) } ?: h }
+            val liked = s.liked.refreshed()
+            if (liked == s.liked && lists == s.playlistTracks && history == _history.value) return
             _state.value = s.copy(
-                liked = s.liked.refreshed(),
+                liked = liked,
                 playlistTracks = lists,
                 playlists = s.playlists.map { p -> lists[p.id]?.takeIf { it !== s.playlistTracks[p.id] }?.let { withMeta(p, it) } ?: p },
             )
-            _history.value = _history.value.map { h -> byId[h.track.id]?.let { h.copy(track = h.track.withTagsOf(it)) } ?: h }
+            _history.value = history
         }
         touch()
     }

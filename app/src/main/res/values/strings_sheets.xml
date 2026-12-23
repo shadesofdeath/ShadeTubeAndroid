@@ -72,6 +72,16 @@
     <string name="tags_batch_only_empty_sub">What the songs already have stays as it is</string>
     <string name="tags_batch_no_track">No matching track in this album</string>
     <string name="tags_batch_unsure">Not a sure match, please check</string>
+    <string name="localfiles_album_sort">Sort albums by</string>
+    <string name="localfiles_album_sort_artist">Artist</string>
+    <string name="localfiles_album_sort_album_sub">One artist for the whole album. Compilations stay under names like Various Artists.</string>
+    <string name="localfiles_album_sort_artist_sub">The artist most of the album\'s songs have</string>
+    <string name="localfiles_names">Artist names to keep whole</string>
+    <string name="localfiles_names_note">Artists are separated at ; , and /. Names listed here are never split. Well-known ones like AC/DC and Tyler, The Creator are already protected.</string>
+    <string name="localfiles_names_add">Add artist name</string>
+    <string name="localfiles_names_add_body">Enter the name exactly as it\'s written in the song\'s tags, for example Simon, Paul.</string>
+    <string name="localfiles_names_remove">Remove %s</string>
+    <string name="localfiles_names_plain">This name has no comma or slash, so it\'s never split</string>
     <string name="menu_share_file">Share file</string>
     <string name="share_file_preparing">Preparing the file…</string>
     <string name="share_file_gone">This file is no longer available</string>

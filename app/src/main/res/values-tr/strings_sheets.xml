@@ -73,6 +73,16 @@
     <string name="tags_batch_only_empty_sub">Şarkılarda zaten olan bilgiler değişmez</string>
     <string name="tags_batch_no_track">Bu albümde eşleşen parça yok</string>
     <string name="tags_batch_unsure">Kesin eşleşme değil, kontrol et</string>
+    <string name="localfiles_album_sort">Albümleri sırala</string>
+    <string name="localfiles_album_sort_artist">Sanatçı</string>
+    <string name="localfiles_album_sort_album_sub">Tüm albüm için tek sanatçı. Derlemeler Çeşitli Sanatçılar gibi adlar altında kalır.</string>
+    <string name="localfiles_album_sort_artist_sub">Albümdeki şarkıların çoğunun sanatçısı</string>
+    <string name="localfiles_names">Bölünmeyecek sanatçı adları</string>
+    <string name="localfiles_names_note">Sanatçılar ; , ve / ile ayrılır. Bu listedeki adlar asla bölünmez. AC/DC ve Tyler, The Creator gibi bilinen adlar zaten korunur.</string>
+    <string name="localfiles_names_add">Sanatçı adı ekle</string>
+    <string name="localfiles_names_add_body">Adı şarkının etiketlerinde yazdığı gibi gir, örneğin Simon, Paul.</string>
+    <string name="localfiles_names_remove">%s adını kaldır</string>
+    <string name="localfiles_names_plain">Bu adda virgül veya eğik çizgi yok, bu yüzden hiç bölünmez</string>
     <string name="menu_share_file">Dosyayı paylaş</string>
     <string name="share_file_preparing">Dosya hazırlanıyor…</string>
     <string name="share_file_gone">Bu dosya artık kullanılamıyor</string>

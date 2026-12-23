@@ -963,6 +963,16 @@
     <string name="tags_batch_only_empty_sub">Was die Songs schon haben, bleibt unverändert</string>
     <string name="tags_batch_no_track">Kein passender Titel in diesem Album</string>
     <string name="tags_batch_unsure">Unsicherer Treffer, bitte prüfen</string>
+    <string name="localfiles_album_sort">Alben sortieren nach</string>
+    <string name="localfiles_album_sort_artist">Künstler</string>
+    <string name="localfiles_album_sort_album_sub">Ein Künstler für das ganze Album. Sampler bleiben unter Namen wie Verschiedene Interpreten.</string>
+    <string name="localfiles_album_sort_artist_sub">Der Künstler der meisten Songs des Albums</string>
+    <string name="localfiles_names">Künstlernamen, die ganz bleiben</string>
+    <string name="localfiles_names_note">Künstler werden an ; , und / getrennt. Namen in dieser Liste werden nie geteilt. Bekannte wie AC/DC und Tyler, The Creator sind bereits geschützt.</string>
+    <string name="localfiles_names_add">Künstlernamen hinzufügen</string>
+    <string name="localfiles_names_add_body">Gib den Namen so ein, wie er in den Tags des Songs steht, zum Beispiel Simon, Paul.</string>
+    <string name="localfiles_names_remove">%s entfernen</string>
+    <string name="localfiles_names_plain">Dieser Name enthält weder Komma noch Schrägstrich und wird daher nie geteilt</string>
     <string name="menu_share_file">Datei teilen</string>
     <string name="share_file_preparing">Datei wird vorbereitet…</string>
     <string name="share_file_gone">Diese Datei ist nicht mehr verfügbar</string>

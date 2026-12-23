@@ -14,6 +14,8 @@ import com.app.shadetube.core.Files
 import com.app.shadetube.core.Paths
 import com.app.shadetube.core.Settings
 import com.app.shadetube.core.SettingsStore
+import com.app.shadetube.localfiles.AlbumOrder
+import com.app.shadetube.localfiles.ArtistNames
 import com.app.shadetube.musicbrainz.MbNet
 import com.app.shadetube.scrobble.ScrobbleError
 import com.app.shadetube.scrobble.ScrobbleResult
@@ -263,6 +265,17 @@ class SettingsViewModel : ViewModel() {
         LocalFolders.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun rescanLocal() = AppGraph.localLibrary.requestRescan()
+    fun setAlbumOrder(order: AlbumOrder) = change { it.copy(localAlbumSort = order.setting) }
+
+    /** false = the name can't be split anyway. */
+    fun keepArtistName(name: String): Boolean {
+        val n = name.trim()
+        if (!ArtistNames.hasSeparator(n)) return false
+        change { s -> if (s.localArtistNames.any { it.equals(n, true) }) s else s.copy(localArtistNames = s.localArtistNames + n) }
+        return true
+    }
+
+    fun forgetArtistName(name: String) = change { it.copy(localArtistNames = it.localArtistNames - name) }
 
     companion object {
         const val BUSY_LASTFM = "lastfm"

@@ -139,12 +139,12 @@ object LocalFormats {
 
     /**
      * The catalog track of an entry: no artist / album ids (local artists open nothing online), the cover as a
-     * file:/// (or content://) image, the file's date standing in for "added".
+     * file:/// (or content://) image, the file's date standing in for "added". [names] tells several artists apart.
      */
-    fun toTrack(e: LocalEntry): Track = Track(
+    fun toTrack(e: LocalEntry, names: ArtistNames = ArtistNames.current): Track = Track(
         id = trackIdFor(e.path),
         name = e.title,
-        artists = e.artists.map { ArtistRef("", it) },
+        artists = names.split(e.artists).map { ArtistRef("", it) },
         album = AlbumRef("", e.album, if (e.cover.isNotEmpty()) listOf(Image(fileUrl(e.cover), 0, 0)) else emptyList()),
         durationMs = e.durationMs,
         trackNumber = e.trackNumber,

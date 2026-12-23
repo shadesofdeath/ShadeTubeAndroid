@@ -86,6 +86,10 @@ data class Settings(
     val expandedFolders: List<String> = emptyList(),
     /** Sort of the Local files / Downloads song lists (a library.TrackSort name); "" = the list's default. */
     val localSort: String = "",
+    /** The Albums tab of Local files goes by: "" = the album artist, "artist" = the artist of the songs. */
+    val localAlbumSort: String = "",
+    /** The user's artist names with a "," or "/" that must not be split (localfiles.ArtistNames). */
+    val localArtistNames: List<String> = emptyList(),
     val downloadsSort: String = "",
     // Updates (GitHub releases)
     val updateCheck: Boolean = true,
@@ -136,6 +140,8 @@ data class Settings(
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
         "localSort" to localSort,
+        "localAlbumSort" to localAlbumSort,
+        "localArtistNames" to localArtistNames,
         "downloadsSort" to downloadsSort,
         "updateCheck" to updateCheck,
         "lastUpdateCheck" to lastUpdateCheck,
@@ -202,6 +208,8 @@ data class Settings(
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),
                 localSort = j.str("localSort", d.localSort),
+                localAlbumSort = j.str("localAlbumSort", d.localAlbumSort),
+                localArtistNames = j.strings("localArtistNames"),
                 downloadsSort = j.str("downloadsSort", d.downloadsSort),
                 updateCheck = j.bool("updateCheck", d.updateCheck),
                 lastUpdateCheck = j.long("lastUpdateCheck", d.lastUpdateCheck),

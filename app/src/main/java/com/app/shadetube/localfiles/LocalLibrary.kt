@@ -247,7 +247,27 @@ class LocalLibrary(
             entries[i] != prev[i]
         } || (previous == null && !state.value.loaded)
         if (!changed) return
-        val tracks = entries.map { LocalFormats.toTrack(it) }
+        show(entries)
+    }
+
+    /** The rules for telling artists apart changed (Settings.localArtistNames). Returns the songs that look different now. */
+    fun splitArtistsAgain(): List<Track> = synchronized(editLock) {
+        val before = state.value
+        val names = ArtistNames.current
+        val changed = before.entries.indices.filter { i ->
+            names.split(before.entries[i].artists) != before.tracks[i].artists.map { it.name }
+        }
+        if (changed.isEmpty()) return emptyList()
+        val now = show(before.entries)
+        changed.map { now[it] }
+    }
+
+    /** Songs whose artist tag names several artists that are shown one by one. */
+    fun splitTracks(): List<Track> = state.value.let { s -> s.tracks.filterIndexed { i, t -> t.artists.size != s.entries[i].artists.size } }
+
+    private fun show(entries: List<LocalEntry>): List<Track> {
+        val names = ArtistNames.current
+        val tracks = entries.map { LocalFormats.toTrack(it, names) }
         val ids = HashMap<String, LocalEntry>(entries.size * 2)
         for ((i, t) in tracks.withIndex()) ids[t.id] = entries[i]
         byId = ids
@@ -255,6 +275,7 @@ class LocalLibrary(
             it.copy(entries = entries, tracks = tracks, totalMs = entries.sumOf { e -> e.durationMs.toLong() }, generation = it.generation + 1)
         }
         trackFlow.value = tracks
+        return tracks
     }
 
     // ---- lookups --------------------------------------------------------------------------------------------------
