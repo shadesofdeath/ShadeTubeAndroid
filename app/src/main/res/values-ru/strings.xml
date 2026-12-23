@@ -891,6 +891,11 @@
     <string name="settings_download_folder_changed">Новые загрузки сохраняются в %1$s</string>
     <string name="settings_download_folder_rejected">ShadeTube не может сохранять треки в этой папке. Выберите папку внутри Download.</string>
     <string name="settings_download_folder_permission">ShadeTube нужен доступ к хранилищу, чтобы сохранять файлы вне своей папки.</string>
+    <string name="menu_share_file">Поделиться файлом</string>
+    <string name="share_file_preparing">Подготовка файла…</string>
+    <string name="share_file_gone">Этот файл больше недоступен</string>
+    <string name="share_file_no_space">Недостаточно места, чтобы поделиться этим файлом</string>
+    <string name="share_file_failed">Не удалось поделиться файлом</string>
     <string name="sheets_share_title">Поделиться треком</string>
     <string name="sheets_play_next_done">Прозвучит следующим</string>
     <string name="sheets_unliked">Удалено из любимых треков</string>

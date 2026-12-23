@@ -891,6 +891,11 @@
     <string name="settings_download_folder_changed">Neue Downloads werden hier gespeichert: %1$s</string>
     <string name="settings_download_folder_rejected">ShadeTube kann in diesem Ordner keine Titel speichern. Wählen Sie einen Ordner innerhalb von Download.</string>
     <string name="settings_download_folder_permission">ShadeTube benötigt Speicherzugriff, um außerhalb des eigenen Ordners zu speichern.</string>
+    <string name="menu_share_file">Datei teilen</string>
+    <string name="share_file_preparing">Datei wird vorbereitet…</string>
+    <string name="share_file_gone">Diese Datei ist nicht mehr verfügbar</string>
+    <string name="share_file_no_space">Nicht genug freier Speicher, um diese Datei zu teilen</string>
+    <string name="share_file_failed">Datei konnte nicht geteilt werden</string>
     <string name="sheets_share_title">Titel teilen</string>
     <string name="sheets_play_next_done">Wird als Nächstes abgespielt</string>
     <string name="sheets_unliked">Aus Lieblingssongs entfernt</string>

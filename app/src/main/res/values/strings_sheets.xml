@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="menu_share_file">Share file</string>
+    <string name="share_file_preparing">Preparing the file…</string>
+    <string name="share_file_gone">This file is no longer available</string>
+    <string name="share_file_no_space">Not enough free space to share this file</string>
+    <string name="share_file_failed">Couldn\'t share the file</string>
     <string name="sheets_share_title">Share song</string>
     <string name="sheets_play_next_done">Playing next</string>
     <string name="sheets_unliked">Removed from Liked Songs</string>

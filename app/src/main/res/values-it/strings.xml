@@ -891,6 +891,11 @@
     <string name="settings_download_folder_changed">I nuovi download vanno in %1$s</string>
     <string name="settings_download_folder_rejected">ShadeTube non può salvare brani in quella cartella. Scegli una cartella all\'interno di Download.</string>
     <string name="settings_download_folder_permission">ShadeTube ha bisogno dell\'accesso alla memoria per salvare fuori dalla propria cartella.</string>
+    <string name="menu_share_file">Condividi file</string>
+    <string name="share_file_preparing">Preparazione del file…</string>
+    <string name="share_file_gone">Questo file non è più disponibile</string>
+    <string name="share_file_no_space">Spazio insufficiente per condividere questo file</string>
+    <string name="share_file_failed">Impossibile condividere il file</string>
     <string name="sheets_share_title">Condividi brano</string>
     <string name="sheets_play_next_done">Verrà riprodotto dopo</string>
     <string name="sheets_unliked">Rimosso dai Brani preferiti</string>

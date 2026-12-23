@@ -31,6 +31,7 @@ import com.app.shadetube.internetradio.InternetRadio
 import com.app.shadetube.library.CatalogSource
 import com.app.shadetube.library.Destination
 import com.app.shadetube.library.radioSeed
+import com.app.shadetube.localfiles.LocalShare
 import com.app.shadetube.ui.components.Artwork
 import com.app.shadetube.ui.components.ArtworkKind
 import com.app.shadetube.ui.components.ShadeBottomSheet
@@ -46,7 +47,7 @@ private class MenuItem(@param:DrawableRes val icon: Int, val label: String, val 
 
 /**
  * Song menu (SCREENS #15): header (cover 56 + title / artist) and 56dp rows — play next, add to queue, add to playlist,
- * like, download, start radio, go to artist / album, change source, share, copy link; context rows (remove from queue /
+ * like, download, start radio, go to artist / album, change source, share, copy link, share file (local files); context rows (remove from queue /
  * this playlist, suggestion add / hide); a divider; block song / artist, sync and download removal in `error`.
  * Several [tracks]: only the rows that apply to a selection.
  */
@@ -128,6 +129,16 @@ fun TrackMenuSheet(tracks: List<Track>, context: TrackMenuContext, onDismiss: ()
                 top += MenuItem(R.drawable.ic_share, res.getString(R.string.menu_share)) { TrackLinks.share(ctx, single, url) }
                 top += MenuItem(R.drawable.ic_link, res.getString(R.string.menu_copy_link)) {
                     if (TrackLinks.copy(ctx, url)) nav.message(res.getString(R.string.snackbar_link_copied))
+                }
+            }
+        }
+        if (local) {
+            top += MenuItem(R.drawable.ic_share, res.getString(R.string.menu_share_file)) {
+                sheetScope.launch {
+                    val r = LocalShare.share(ctx, tracks, res.getString(R.string.menu_share_file)) {
+                        nav.message(res.getString(R.string.share_file_preparing))
+                    }
+                    SheetMessages.shareFile(res, r)?.let { nav.message(it) }
                 }
             }
         }

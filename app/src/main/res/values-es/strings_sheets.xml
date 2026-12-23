@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ui/sheets. Spanish. -->
 <resources>
+    <string name="menu_share_file">Compartir archivo</string>
+    <string name="share_file_preparing">Preparando el archivo…</string>
+    <string name="share_file_gone">Este archivo ya no está disponible</string>
+    <string name="share_file_no_space">No hay espacio suficiente para compartir este archivo</string>
+    <string name="share_file_failed">No se pudo compartir el archivo</string>
     <string name="sheets_share_title">Compartir canción</string>
     <string name="sheets_play_next_done">Sonará a continuación</string>
     <string name="sheets_unliked">Quitada de Canciones que te gustan</string>

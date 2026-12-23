@@ -118,7 +118,7 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
-        <!-- Shares files from cacheDir/shared (Year-in-review story image). -->
+        <!-- Shares files from cacheDir/shared (Year-in-review story image, copies of shared local files). -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sheets (ui/sheets): song menu, add to playlist, new playlist, source picker. Owner: shell & player. -->
 <resources>
+    <string name="menu_share_file">Dosyayı paylaş</string>
+    <string name="share_file_preparing">Dosya hazırlanıyor…</string>
+    <string name="share_file_gone">Bu dosya artık kullanılamıyor</string>
+    <string name="share_file_no_space">Bu dosyayı paylaşmak için yeterli boş alan yok</string>
+    <string name="share_file_failed">Dosya paylaşılamadı</string>
     <string name="sheets_share_title">Şarkıyı paylaş</string>
     <string name="sheets_play_next_done">Sıradaki olarak eklendi</string>
     <string name="sheets_unliked">Beğenilenlerden kaldırıldı</string>

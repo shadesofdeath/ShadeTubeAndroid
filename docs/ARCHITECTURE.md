@@ -92,7 +92,7 @@ listening.json (+ listening-imported.json), smart-lists.json, downloads.json, sy
 recent-searches.json, local-library.json, dropped-files.json, lyrics-offsets.json, spotify-hashes.json, spotify.dat / scrobble.dat
 (Keystore-encrypted), logs/, crashes/. Caches in `appData/cache`: matches.json, images/, lyrics/, mb/, podcasts/,
 stats-artwork.json, local-covers/, dropped-covers/. Downloads in the external app Music dir (`Paths.downloadsDir`). Update APKs and shared files (`cache/shared`, served by the `${applicationId}.fileprovider` FileProvider: the
-Year-in-review story image) in the OS cache dir.
+Year-in-review story image, and `audio/`: copies of shared local files, `localfiles/LocalShare`) in the OS cache dir.
 
 Flush points: `ProcessLifecycleOwner` ON_STOP and `PlaybackService.onDestroy` (`PlaybackModule.onServiceDestroyed`)
 call `AppGraph.flush`: stats and session.json synchronously, then settings, library, downloads, sync, podcasts, radio

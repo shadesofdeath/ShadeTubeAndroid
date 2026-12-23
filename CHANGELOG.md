@@ -13,6 +13,7 @@
 - New **Local files** screen: the songs come first, with a Folders tab, sorting, Shuffle and search.
 - New **Downloads** screen: running and failed downloads share one card, and songs and collections have their own tabs.
 - Downloads can be sorted, shuffled and searched.
+- **Share file** in a local song's menu sends the audio file to another app.
 
 ### Settings
 
