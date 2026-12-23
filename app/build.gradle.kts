@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     alias(libs.plugins.android.application)
@@ -114,4 +115,20 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Resolve external artifacts without scheduling compilation or APK packaging.
+tasks.register("downloadDependencies") {
+    group = "build setup"
+    description = "Downloads app and test libraries into the Gradle cache."
+    configurations.filter {
+        it.isCanBeResolved && (it.name.endsWith("CompileClasspath") || it.name.endsWith("RuntimeClasspath"))
+    }.forEach { configuration ->
+        inputs.files(configuration.incoming.artifactView {
+            componentFilter { it is ModuleComponentIdentifier }
+        }.files)
+    }
+    doLast {
+        logger.lifecycle("Resolved ${inputs.files.files.size} dependency files.")
+    }
 }
