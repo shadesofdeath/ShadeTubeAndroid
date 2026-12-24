@@ -141,9 +141,10 @@ Paste it into the secret and clear the clipboard. Keep the keystore and password
    matches the tag, the workflow signs and verifies the APK, then publishes
    `ShadeTube-0.7.1-android.apk` and its SHA-256 checksum to GitHub Releases.
 
-The workflow publishes to the repository receiving the tag. The app currently checks
-`shadesofdeath/ShadeTubeAndroid` for updates in `Releases.kt`, so releases from a fork
-will not appear in the updater unless its source is changed.
+The workflow publishes to the repository receiving the tag. The in-app updater, the About link and the
+User-Agent sent to other services use the `shadetube.githubRepo` Gradle property, which defaults to
+`feguino/ShadeTubeAndroid` (see `app/build.gradle.kts`). To build for another fork, add
+`shadetube.githubRepo=owner/name` to `gradle.properties` or pass `-Pshadetube.githubRepo=owner/name`.
 
 ## Build from source
 
@@ -161,12 +162,6 @@ Open the project folder in a current Android Studio (it bundles the JDK). From t
   [`design/phase1/handoff`](design/phase1/handoff).
 - See the [translation guide](docs/TRANSLATING.md) for supported languages and resource folders.
 
-## Türkçe
-
-1. [Son sürümden](https://github.com/feguino/ShadeTubeAndroid/releases/latest) **`ShadeTube-<sürüm>-android.apk`** dosyasını indir.
-2. Dosyayı aç; Android sorarsa bu kaynaktan uygulama yüklemeye izin ver (Android 9 veya üstü).
-
-Güncellemeler: *Ayarlar › Hakkında* GitHub sürümlerini kontrol eder ve yeni sürümü üstüne kurar.
 
 ## Disclaimer
 

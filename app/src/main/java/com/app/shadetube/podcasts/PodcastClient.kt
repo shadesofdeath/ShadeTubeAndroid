@@ -51,7 +51,7 @@ class PodcastClient {
         private fun htmlPage(contentType: String) = contentType == "text/html" || contentType == "application/xhtml+xml"
     }
 
-    /** "ShadeTube/<version> (+https://github.com/shadesofdeath/ShadeTubeAndroid)"; set once at startup (media requests). */
+    /** "ShadeTube/<version> (+https://github.com/<owner>/<name>)"; set once at startup (media requests). */
     @Volatile
     var userAgent: String = "ShadeTube"
 

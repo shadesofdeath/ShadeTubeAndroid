@@ -27,6 +27,11 @@ android {
         versionCode = 70
         versionName = "0.7.0"
 
+        // GitHub repository for in-app updates, the About link and User-Agents. Override with
+        // -Pshadetube.githubRepo=owner/name or in gradle.properties.
+        val githubRepo = providers.gradleProperty("shadetube.githubRepo").getOrElse("feguino/ShadeTubeAndroid")
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

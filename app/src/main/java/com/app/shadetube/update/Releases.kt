@@ -1,5 +1,6 @@
 package com.app.shadetube.update
 
+import com.app.shadetube.core.AppRepo
 import com.app.shadetube.core.arr
 import com.app.shadetube.core.get
 import com.app.shadetube.core.isObject
@@ -157,7 +158,7 @@ data class Release(
 )
 
 object Releases {
-    const val LATEST_URL = "https://api.github.com/repos/shadesofdeath/ShadeTubeAndroid/releases/latest"
+    const val LATEST_URL = AppRepo.LATEST_RELEASE_API
 
     private fun isHex(c: Char) = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 

@@ -1,5 +1,6 @@
 package com.app.shadetube.musicbrainz
 
+import com.app.shadetube.core.AppRepo
 import com.app.shadetube.core.parseStrictJson
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.Http
@@ -65,7 +66,7 @@ internal object MbNet {
 
     data class Stats(val networkRequests: Int, val memoryHits: Int, val diskHits: Int)
 
-    const val USER_AGENT = "ShadeTube/0.1 ( https://github.com/shadesofdeath/ShadeTubeAndroid )"
+    const val USER_AGENT = "ShadeTube/0.1 ( ${AppRepo.URL} )"
     private const val LRU_MAX_ENTRIES = 200
     /** Approximated in UTF-16 chars (the C++ counts bytes). */
     private const val LRU_MAX_BYTES = 24L * 1024 * 1024
