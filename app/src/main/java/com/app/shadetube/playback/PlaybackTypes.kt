@@ -79,6 +79,8 @@ sealed interface PlayerNotice {
     data object SleepAtTrackEndSet : PlayerNotice
     data object SleepTimerOff : PlayerNotice
     data object SleepTimerStopped : PlayerNotice
+    /** Shaken near the end: [minutes] more. */
+    data class SleepTimerExtended(val minutes: Int) : PlayerNotice
 
     // Smart shuffle / Geliştir
     data object SmartShuffleOn : PlayerNotice

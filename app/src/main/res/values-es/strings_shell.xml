@@ -42,6 +42,7 @@
     <string name="shell_radio_failed">No se pudo iniciar la radio</string>
     <string name="shell_sleep_track_end">Temporizador: al final de esta canción</string>
     <string name="shell_sleep_off">Temporizador desactivado</string>
+    <string name="shell_sleep_extended">Temporizador: %1$d min más</string>
     <string name="shell_sleep_stopped">El temporizador detuvo la reproducción</string>
     <string name="shell_smart_shuffle_on">Aleatorio inteligente activado · sugerencias añadidas a la cola</string>
     <string name="shell_recommendations_off">Sugerencias desactivadas</string>

@@ -41,6 +41,7 @@
     <string name="shell_radio_failed">Couldn\'t start the radio</string>
     <string name="shell_sleep_track_end">Sleep timer: at the end of this song</string>
     <string name="shell_sleep_off">Sleep timer turned off</string>
+    <string name="shell_sleep_extended">Sleep timer: +%1$d min</string>
     <string name="shell_sleep_stopped">Sleep timer stopped playback</string>
     <string name="shell_smart_shuffle_on">Smart shuffle on · suggestions added to the queue</string>
     <string name="shell_recommendations_off">Suggestions turned off</string>

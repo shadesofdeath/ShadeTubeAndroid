@@ -160,6 +160,10 @@
     <string name="settings_clear_songs_body">Les titres conservés sont supprimés. Ils auront de nouveau besoin d\'une connexion à la prochaine écoute.</string>
     <string name="settings_offline_mode">Mode hors ligne</string>
     <string name="settings_offline_mode_sub">Lit uniquement les téléchargements, les fichiers locaux et les titres conservés en entier. Sans connexion, c\'est automatique.</string>
+    <string name="settings_sleep_fade">Fondu avant l\'arrêt</string>
+    <string name="settings_fade_seconds">%1$d s</string>
+    <string name="settings_sleep_shake">Secouer pour prolonger</string>
+    <string name="settings_sleep_shake_sub">Dans la dernière minute, secouez le téléphone pour ajouter 5 minutes.</string>
     <string name="settings_clear_crashes_body">Les rapports de plantage enregistrés sont supprimés.</string>
     <string name="settings_updates">Mises à jour</string>
     <string name="settings_update_idle">Version installée : %1$s</string>

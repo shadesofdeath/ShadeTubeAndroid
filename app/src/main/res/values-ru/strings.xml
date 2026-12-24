@@ -848,6 +848,10 @@
     <string name="settings_clear_songs_body">Сохранённые треки будут удалены. При следующем прослушивании им снова понадобится подключение.</string>
     <string name="settings_offline_mode">Офлайн-режим</string>
     <string name="settings_offline_mode_sub">Играть только загрузки, локальные файлы и полностью сохранённые треки. Без подключения это происходит автоматически.</string>
+    <string name="settings_sleep_fade">Плавно затихать перед остановкой</string>
+    <string name="settings_fade_seconds">%1$d с</string>
+    <string name="settings_sleep_shake">Встряхнуть, чтобы продлить</string>
+    <string name="settings_sleep_shake_sub">В последнюю минуту встряхните телефон, чтобы добавить 5 минут.</string>
     <string name="settings_clear_crashes_body">Сохранённые отчёты о сбоях удаляются.</string>
     <string name="settings_updates">Обновления</string>
     <string name="settings_update_idle">Установленная версия: %1$s</string>
@@ -1080,6 +1084,7 @@
     <string name="shell_radio_failed">Не удалось запустить радио</string>
     <string name="shell_sleep_track_end">Таймер сна: в конце этого трека</string>
     <string name="shell_sleep_off">Таймер сна выключен</string>
+    <string name="shell_sleep_extended">Таймер сна: ещё %1$d мин</string>
     <string name="shell_sleep_stopped">Таймер сна остановил воспроизведение</string>
     <string name="shell_smart_shuffle_on">Умное перемешивание включено · рекомендации добавлены в очередь</string>
     <string name="shell_recommendations_off">Рекомендации выключены</string>

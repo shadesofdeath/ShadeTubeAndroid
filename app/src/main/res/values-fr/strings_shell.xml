@@ -42,6 +42,7 @@
     <string name="shell_radio_failed">Impossible de lancer la radio</string>
     <string name="shell_sleep_track_end">Minuteur : à la fin de ce titre</string>
     <string name="shell_sleep_off">Minuteur désactivé</string>
+    <string name="shell_sleep_extended">Minuteur : %1$d min de plus</string>
     <string name="shell_sleep_stopped">Le minuteur a arrêté la lecture</string>
     <string name="shell_smart_shuffle_on">Aléatoire intelligent activé · suggestions ajoutées à la file d\'attente</string>
     <string name="shell_recommendations_off">Suggestions désactivées</string>

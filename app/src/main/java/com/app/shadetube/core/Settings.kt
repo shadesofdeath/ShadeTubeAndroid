@@ -38,6 +38,10 @@ data class Settings(
     /** LUFS target of the normalisation: -19 quiet, -14 normal, -11 loud. */
     val loudnessTarget: Int = -14,
     val preloadNext: Boolean = true,
+    /** Sleep timer: the volume fades out over this many seconds before the pause. */
+    val sleepFadeSec: Int = 30,
+    /** Sleep timer: a shake in its last minute adds 5 minutes. */
+    val sleepShake: Boolean = true,
     // Equalizer: 10 peaking bands 31 Hz .. 16 kHz in dB, a preamp, and the preset they came from ("custom" once edited)
     val eqEnabled: Boolean = false,
     val eqPreset: String = "flat",
@@ -113,6 +117,8 @@ data class Settings(
         "normalizeVolume" to normalizeVolume,
         "loudnessTarget" to loudnessTarget,
         "preloadNext" to preloadNext,
+        "sleepFadeSec" to sleepFadeSec,
+        "sleepShake" to sleepShake,
         "eqEnabled" to eqEnabled,
         "eqPreset" to eqPreset,
         "eqGains" to eqGains,
@@ -182,6 +188,8 @@ data class Settings(
                 normalizeVolume = j.bool("normalizeVolume", d.normalizeVolume),
                 loudnessTarget = j.int("loudnessTarget", d.loudnessTarget).coerceIn(-23, -8),
                 preloadNext = j.bool("preloadNext", d.preloadNext),
+                sleepFadeSec = j.int("sleepFadeSec", d.sleepFadeSec).coerceIn(0, 600),
+                sleepShake = j.bool("sleepShake", d.sleepShake),
                 eqEnabled = j.bool("eqEnabled", d.eqEnabled),
                 eqPreset = j.str("eqPreset", d.eqPreset),
                 eqGains = gains,

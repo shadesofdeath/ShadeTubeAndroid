@@ -42,6 +42,7 @@
     <string name="shell_radio_failed">Radyo başlatılamadı</string>
     <string name="shell_sleep_track_end">Uyku zamanlayıcı: şarkı bitince</string>
     <string name="shell_sleep_off">Uyku zamanlayıcı kapatıldı</string>
+    <string name="shell_sleep_extended">Uyku zamanlayıcı: %1$d dk daha</string>
     <string name="shell_sleep_stopped">Uyku zamanlayıcı oynatmayı durdurdu</string>
     <string name="shell_smart_shuffle_on">Akıllı karıştırma açık · sıraya öneriler eklendi</string>
     <string name="shell_recommendations_off">Öneriler kapatıldı</string>

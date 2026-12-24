@@ -39,7 +39,8 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - Optional backup sources (Piped / Invidious, including your own instance)
 - SponsorBlock: skips sponsor, promo and non-music parts
 - 10-band equalizer (31 Hz – 16 kHz) with a limiter, loudness normalization, crossfade (0 = gapless)
-- Separate speed for music and podcasts, sleep timer (minutes or end of track)
+- Separate speed for music and podcasts, sleep timer (minutes or end of track) that fades out gently; shake the phone
+  in the last minute for 5 more minutes
 - Media notification, lock-screen controls, Android Auto and two home-screen widgets
 
 **Lyrics**
@@ -75,7 +76,7 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 **Requirements:** Android 9 or newer.
 
 **Permissions:** internet; notifications (playback and downloads); audio files (local files, optional); installing
-packages (only for in-app updates); storage (Android 9 and 10 only, when downloads are saved outside the app folder).
+packages (only for in-app updates); vibration (a short buzz when a shake extends the sleep timer); storage (Android 9 and 10 only, when downloads are saved outside the app folder).
 
 **Updates:** *Settings › About* checks GitHub releases and installs new versions in place. Every release must be signed
 with the same key, or Android refuses the update.

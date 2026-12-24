@@ -609,9 +609,18 @@ class Player(
 
     fun setVolume(v: Float) {
         val vol = v.coerceIn(0f, 1f)
-        engine.setVolume(vol)
+        engine.setVolume(vol * fadeFactor)
         _volume.value = vol
         updateSettings { it.copy(volume = vol) }
+    }
+
+    /** A fade's share of the volume (sleep timer): 1 = none. Not saved; [setVolume] keeps it. */
+    private var fadeFactor = 1f
+
+    /** Scales the volume by [factor] (0..1) without changing or saving the user's volume; 1 ends the fade. */
+    fun setFade(factor: Float) {
+        fadeFactor = factor.coerceIn(0f, 1f)
+        engine.setVolume(_volume.value * fadeFactor)
     }
 
     /**

@@ -106,6 +106,19 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
                 icon = R.drawable.ic_radio,
             )
         }
+        item(key = "g_sleep") { SettingsGroupHeader(stringResource(R.string.player_sleep_timer)) }
+        item(key = "sleep_fade") {
+            SettingsRow(
+                stringResource(R.string.settings_sleep_fade), icon = R.drawable.ic_sleep_timer,
+                value = sleepFadeLabel(s.sleepFadeSec), onClick = { dialog = "sleep_fade" },
+            )
+        }
+        item(key = "sleep_shake") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_sleep_shake), s.sleepShake, { v -> vm.change { it.copy(sleepShake = v) } },
+                icon = R.drawable.ic_sleep_timer, subtitle = stringResource(R.string.settings_sleep_shake_sub),
+            )
+        }
         item(key = "g_alt") { SettingsGroupHeader(stringResource(R.string.settings_fallback_source)) }
         item(key = "alt") {
             val idx = ALT_SOURCES.indexOf(s.altSource).coerceAtLeast(0)
@@ -152,8 +165,23 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
             onConfirm = { v -> vm.change { it.copy(altSourceInstance = v) } },
             onDismiss = { dialog = null },
         )
+        "sleep_fade" -> SettingsChoiceDialog(
+            title = stringResource(R.string.settings_sleep_fade),
+            options = SLEEP_FADE_SEC.map { sleepFadeLabel(it) },
+            selectedIndex = SLEEP_FADE_SEC.indexOf(s.sleepFadeSec),
+            onSelect = { i -> vm.change { it.copy(sleepFadeSec = SLEEP_FADE_SEC[i]) } },
+            onDismiss = { dialog = null },
+        )
     }
 }
+
+/** Sleep timer fade-out lengths, in seconds. */
+private val SLEEP_FADE_SEC = listOf(5, 30, 60, 120, 300)
+
+@Composable
+private fun sleepFadeLabel(sec: Int): String =
+    if (sec < 60) stringResource(R.string.settings_fade_seconds, sec)
+    else stringResource(R.string.player_sleep_remaining, sec / 60)
 
 // ------------------------------------------------------------------------------------------------------------- sound
 

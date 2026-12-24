@@ -61,6 +61,7 @@ internal object ShellMessages {
         PlayerNotice.SleepAtTrackEndSet -> res.getString(R.string.shell_sleep_track_end)
         PlayerNotice.SleepTimerOff -> res.getString(R.string.shell_sleep_off)
         PlayerNotice.SleepTimerStopped -> res.getString(R.string.shell_sleep_stopped)
+        is PlayerNotice.SleepTimerExtended -> res.getString(R.string.shell_sleep_extended, n.minutes)
         PlayerNotice.SmartShuffleOn -> res.getString(R.string.shell_smart_shuffle_on)
         PlayerNotice.RecommendationsOff -> res.getString(R.string.shell_recommendations_off)
         PlayerNotice.AddedToLiked -> res.getString(R.string.snackbar_liked)

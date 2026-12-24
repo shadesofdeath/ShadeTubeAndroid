@@ -1,5 +1,6 @@
 package com.app.shadetube.playback
 
+import com.app.shadetube.playback.features.SleepTimer
 import com.app.shadetube.catalog.AlbumRef
 import com.app.shadetube.catalog.ArtistRef
 import com.app.shadetube.catalog.Track
@@ -355,6 +356,43 @@ class PlayerTest {
     }
 
     @Test
+    fun sleepTimerFadesSlowlyAndAShakeExtendsIt() {
+        val timer = SleepTimer(player, scope, steadyMs = { scheduler.currentTime }, fadeMs = { 30_000L })
+        timer.start()
+        player.setVolume(0.8f)
+        player.playContext(listOf(T("yt1", 3_600_000)), 0, PlayContext("t", "T"))
+        run()
+        assertTrue(player.isPlaying)
+
+        timer.set(2)
+        run()
+        assertFalse(timer.ending.value)
+        advance(61_000) // 59 s left: the last minute
+        assertTrue(timer.ending.value)
+        assertEquals(0.8f, engine.vol, 0.001f)
+        advance(44_000) // 15 s left: halfway through the fade
+        assertTrue(engine.vol < 0.8f * 0.5f) // squared: (1/2)² of the volume
+        assertTrue(engine.vol > 0f)
+        assertEquals(0.8f, player.volume.value, 0.001f) // the user's volume is untouched ...
+        assertEquals(0.8f, settings.volume, 0.001f) // ... and not saved
+
+        // A shake: 5 more minutes from now, at full volume.
+        assertTrue(timer.extend())
+        run()
+        assertEquals(0.8f, engine.vol, 0.001f)
+        assertFalse(timer.ending.value)
+        assertEquals(5L, timer.minutesLeft())
+        assertTrue(player.isPlaying)
+
+        advance(5 * 60_000L + 1_000)
+        assertFalse(player.isPlaying)
+        assertFalse(timer.state.value.active)
+        assertFalse(timer.ending.value)
+        assertEquals(0.8f, engine.vol, 0.001f) // back for the next play
+        assertFalse(timer.extend()) // nothing to extend any more
+    }
+
+    @Test
     fun useMatchPinsAndContinues() {
         player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
         run()
@@ -617,7 +655,10 @@ class PlayerTest {
             curSpeed = speed
         }
 
-        override fun setVolume(volume: Float) = Unit
+        var vol = 1f
+        override fun setVolume(volume: Float) {
+            vol = volume
+        }
         override fun setEqualizer(eq: com.app.shadetube.playback.dsp.EqSettings) = Unit
         override val currentTag: Long get() = curTag
         override fun positionMs() = pos

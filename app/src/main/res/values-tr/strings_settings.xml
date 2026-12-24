@@ -160,6 +160,10 @@
     <string name="settings_clear_songs_body">Saklanan şarkılar silinir. Bir sonraki çalışta yeniden bağlantı gerekir.</string>
     <string name="settings_offline_mode">Çevrimdışı mod</string>
     <string name="settings_offline_mode_sub">Yalnızca indirilenleri, yerel dosyaları ve tamamı saklanan şarkıları çalar. Bağlantı yokken bu kendiliğinden olur.</string>
+    <string name="settings_sleep_fade">Durmadan önce sesi azalt</string>
+    <string name="settings_fade_seconds">%1$d sn</string>
+    <string name="settings_sleep_shake">Uzatmak için salla</string>
+    <string name="settings_sleep_shake_sub">Son dakikada telefonu sallayarak 5 dakika ekleyin.</string>
     <string name="settings_clear_crashes_body">Kaydedilen çökme raporları silinir.</string>
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_update_idle">Yüklü sürüm: %1$s</string>

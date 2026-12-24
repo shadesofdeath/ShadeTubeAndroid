@@ -160,6 +160,10 @@
     <string name="settings_clear_songs_body">Se borran las canciones guardadas. La próxima vez necesitarán conexión para sonar.</string>
     <string name="settings_offline_mode">Modo sin conexión</string>
     <string name="settings_offline_mode_sub">Reproduce solo descargas, archivos locales y canciones guardadas completas. Sin conexión ocurre automáticamente.</string>
+    <string name="settings_sleep_fade">Bajar el volumen antes de parar</string>
+    <string name="settings_fade_seconds">%1$d s</string>
+    <string name="settings_sleep_shake">Agitar para alargar</string>
+    <string name="settings_sleep_shake_sub">En el último minuto, agita el teléfono para sumar 5 minutos.</string>
     <string name="settings_clear_crashes_body">Se eliminan los informes de errores guardados.</string>
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_update_idle">Versión instalada: %1$s</string>

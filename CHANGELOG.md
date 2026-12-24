@@ -40,6 +40,13 @@
   as AC/DC stay whole, and you can add your own in Settings → Local files.
 - Settings → Local files can sort the Albums tab by album artist or by artist.
 
+### Sleep timer
+
+- The volume fades out over 30 seconds before the timer stops playback; choose 5 seconds to 5 minutes in Settings →
+  Playback → Sleep timer.
+- Shake the phone in the timer's last minute for 5 more minutes. The phone buzzes so you know it worked. Turn it off
+  in Settings → Playback → Sleep timer.
+
 ### Offline
 
 - Songs you stream are kept on this device and play again without a connection or a new search. Set the space for

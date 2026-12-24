@@ -14,6 +14,7 @@ import com.app.shadetube.playback.features.CollectionWriter
 import com.app.shadetube.playback.features.Radio
 import com.app.shadetube.playback.features.RadioSource
 import com.app.shadetube.playback.features.Recommender
+import com.app.shadetube.playback.features.ShakeToExtend
 import com.app.shadetube.playback.features.SleepTimer
 import com.app.shadetube.playback.features.SmartShuffle
 import com.app.shadetube.playback.features.SponsorBlockController
@@ -124,7 +125,8 @@ class PlaybackModule private constructor(
             }
             val sponsor = SponsorBlockController(player, scope, onSkipped = player::emitNotice)
             val smart = SmartShuffle(player, scope, deps.recommender, deps.collectionWriter, blacklist::isBlocked, InternetRadio::isStation)
-            val sleep = SleepTimer(player, scope)
+            val sleep = SleepTimer(player, scope, fadeMs = { SettingsStore.current.sleepFadeSec * 1000L })
+            ShakeToExtend(app, sleep, SettingsStore.flow.map { it.sleepShake }, scope).start()
             val module = PlaybackModule(
                 player, engine, blacklist, radio, sponsor, smart, sleep, BrowseTree(deps.browse), deps.likes, scope, connector,
                 songCache,

@@ -848,6 +848,10 @@
     <string name="settings_clear_songs_body">As músicas guardadas são excluídas. Na próxima vez, elas vão precisar de conexão para tocar.</string>
     <string name="settings_offline_mode">Modo offline</string>
     <string name="settings_offline_mode_sub">Toca só downloads, arquivos locais e músicas guardadas por completo. Sem conexão, isso acontece sozinho.</string>
+    <string name="settings_sleep_fade">Diminuir o volume antes de parar</string>
+    <string name="settings_fade_seconds">%1$d s</string>
+    <string name="settings_sleep_shake">Sacudir para prolongar</string>
+    <string name="settings_sleep_shake_sub">No último minuto, sacuda o celular para adicionar 5 minutos.</string>
     <string name="settings_clear_crashes_body">Os relatórios de falha salvos são excluídos.</string>
     <string name="settings_updates">Atualizações</string>
     <string name="settings_update_idle">Versão instalada: %1$s</string>
@@ -1080,6 +1084,7 @@
     <string name="shell_radio_failed">Não foi possível iniciar a rádio</string>
     <string name="shell_sleep_track_end">Temporizador: no fim desta música</string>
     <string name="shell_sleep_off">Temporizador desativado</string>
+    <string name="shell_sleep_extended">Temporizador: mais %1$d min</string>
     <string name="shell_sleep_stopped">O temporizador parou a reprodução</string>
     <string name="shell_smart_shuffle_on">Ordem aleatória inteligente ativada · sugestões adicionadas à fila</string>
     <string name="shell_recommendations_off">Sugestões desativadas</string>

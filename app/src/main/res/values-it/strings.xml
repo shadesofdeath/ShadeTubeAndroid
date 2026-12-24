@@ -848,6 +848,10 @@
     <string name="settings_clear_songs_body">I brani conservati vengono eliminati. Al prossimo ascolto servirà di nuovo una connessione.</string>
     <string name="settings_offline_mode">Modalità offline</string>
     <string name="settings_offline_mode_sub">Riproduce solo download, file locali e brani conservati per intero. Senza connessione succede da solo.</string>
+    <string name="settings_sleep_fade">Dissolvenza prima dello stop</string>
+    <string name="settings_fade_seconds">%1$d s</string>
+    <string name="settings_sleep_shake">Scuoti per prolungare</string>
+    <string name="settings_sleep_shake_sub">Nell\'ultimo minuto, scuoti il telefono per aggiungere 5 minuti.</string>
     <string name="settings_clear_crashes_body">I rapporti di arresto anomalo salvati vengono eliminati.</string>
     <string name="settings_updates">Aggiornamenti</string>
     <string name="settings_update_idle">Versione installata: %1$s</string>
@@ -1080,6 +1084,7 @@
     <string name="shell_radio_failed">Impossibile avviare la radio</string>
     <string name="shell_sleep_track_end">Timer di spegnimento: alla fine di questo brano</string>
     <string name="shell_sleep_off">Timer di spegnimento disattivato</string>
+    <string name="shell_sleep_extended">Timer di spegnimento: %1$d min in più</string>
     <string name="shell_sleep_stopped">Il timer di spegnimento ha interrotto la riproduzione</string>
     <string name="shell_smart_shuffle_on">Riproduzione casuale intelligente attiva · suggerimenti aggiunti alla coda</string>
     <string name="shell_recommendations_off">Suggerimenti disattivati</string>
