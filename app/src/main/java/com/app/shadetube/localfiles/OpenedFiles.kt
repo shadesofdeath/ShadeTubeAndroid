@@ -150,6 +150,8 @@ class OpenedFiles(
         return ids[trackId]?.let { LocalFile.of(it) }
     }
 
+    fun entryFor(trackId: String): LocalEntry? = ids[trackId]
+
     /** [fileFor], and only while the file can still be opened (blocking: call from a worker). */
     fun reachableFileFor(trackId: String): LocalFile? = fileFor(trackId)?.takeIf { opener.exists(it) }
 

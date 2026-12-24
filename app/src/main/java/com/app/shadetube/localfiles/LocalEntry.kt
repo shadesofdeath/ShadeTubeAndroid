@@ -58,6 +58,8 @@ data class LocalEntry(
     val name: String = "",
     /** Android: content URI to open, "" = [path] is a plain file. */
     val uri: String = "",
+    /** When the file was new, unix milliseconds: kept when editing its tags changes [mtime]. 0 = [mtime] says it. */
+    val addedAt: Long = 0,
 ) {
     /** File name with extension. */
     val fileName: String get() = name.ifEmpty { LocalPaths.nameOf(path) }
@@ -137,24 +139,24 @@ object LocalFormats {
 
     /**
      * The catalog track of an entry: no artist / album ids (local artists open nothing online), the cover as a
-     * file:/// (or content://) image, the file's date standing in for "added".
+     * file:/// (or content://) image, the file's date standing in for "added". [names] tells several artists apart.
      */
-    fun toTrack(e: LocalEntry): Track = Track(
+    fun toTrack(e: LocalEntry, names: ArtistNames = ArtistNames.current): Track = Track(
         id = trackIdFor(e.path),
         name = e.title,
-        artists = e.artists.map { ArtistRef("", it) },
+        artists = names.split(e.artists).map { ArtistRef("", it) },
         album = AlbumRef("", e.album, if (e.cover.isNotEmpty()) listOf(Image(fileUrl(e.cover), 0, 0)) else emptyList()),
         durationMs = e.durationMs,
         trackNumber = e.trackNumber,
-        addedAt = if (e.mtime > 0) e.mtime / 1000 else 0,
+        addedAt = (if (e.addedAt > 0) e.addedAt else e.mtime).coerceAtLeast(0) / 1000,
     )
 }
 
 /**
  * local-library.json / dropped-files.json (port of local::loadIndex / saveIndex):
  * {"version":2,"scannedAt":<unix>,"folders":[...],"capped":false,"files":[[path,size,mtime,title,[artists],
- *  albumArtist,album,disc,track,year,durMs,tagged,cover,embeddedCover,name,uri], ...]}
- * (arrays keep a large library's index small to parse). Android appends two columns (file name, content URI); a
+ *  albumArtist,album,disc,track,year,durMs,tagged,cover,embeddedCover,name,uri,addedAt], ...]}
+ * (arrays keep a large library's index small to parse). Android appends three columns (file name, content URI, original date); a
  * reader of the 14-column C++ shape ignores them, and 14-column rows still load here. Version 1 (no disc column) is
  * not read: every file is read once again.
  */
@@ -190,6 +192,7 @@ object LocalIndex {
                     embeddedCover = row[13].asBool(),
                     name = if (row.size > 14) row[14].stringOrNull ?: "" else "",
                     uri = if (row.size > 15) row[15].stringOrNull ?: "" else "",
+                    addedAt = if (row.size > 16) row[16].asLong() else 0,
                 )
             }
         }
@@ -206,6 +209,7 @@ object LocalIndex {
                         JsonPrimitive(e.discNumber), JsonPrimitive(e.trackNumber), JsonPrimitive(e.year),
                         JsonPrimitive(e.durationMs), JsonPrimitive(e.tagged), JsonPrimitive(e.cover),
                         JsonPrimitive(e.embeddedCover), JsonPrimitive(e.name), JsonPrimitive(e.uri),
+                        JsonPrimitive(e.addedAt),
                     ),
                 )
             },

@@ -274,4 +274,29 @@ class UserLibraryTest {
         assertTrue(j.isObject)
         assertEquals(2, j["liked"].arr.size)
     }
+
+    @Test
+    fun editedTagsReachEveryCopyOfASong() {
+        val l = lib()
+        l.setLiked(track("local:a", name = "Old"), true)
+        l.setLiked(track("local:b", name = "Other"), true)
+        val p = l.createPlaylist("P")
+        now += 5
+        l.addToPlaylist(p, listOf(track("local:a", name = "Old"), track("local:b", name = "Other")))
+        l.recordPlay(track("local:a", name = "Old"))
+        val liked = l.liked.first { it.id == "local:a" }.addedAt
+        val inList = l.playlistTracks(p)!!.first { it.id == "local:a" }.addedAt
+
+        l.refreshTracks(listOf(track("local:a", name = "New", artist = "Z", added = 1)))
+
+        val a = l.liked.first { it.id == "local:a" }
+        assertEquals("New", a.name)
+        assertEquals("Z", a.artistLine)
+        assertEquals(liked, a.addedAt)
+        val b = l.playlistTracks(p)!!
+        assertEquals(listOf("New", "Other"), b.map { it.name })
+        assertEquals(inList, b[0].addedAt)
+        assertEquals("New", l.history.value.first().track.name)
+        assertEquals("Other", l.liked.first { it.id == "local:b" }.name)
+    }
 }

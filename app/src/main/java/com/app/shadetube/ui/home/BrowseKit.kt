@@ -139,6 +139,7 @@ fun smartListTitle(list: SmartList): String = when (list.kind) {
     SmartLists.Kind.Forgotten -> stringResource(R.string.home_smart_forgotten)
     SmartLists.Kind.Mix -> stringResource(R.string.home_smart_mix, list.number)
     SmartLists.Kind.Year -> stringResource(R.string.home_smart_year, list.number)
+    SmartLists.Kind.Custom -> list.name.ifBlank { stringResource(R.string.custom_list_default_name) }
 }
 
 /** The card's mono overline: the month ("EKİM"), the mix's artists, the year, else the song count. */
@@ -157,6 +158,10 @@ fun smartListOverline(list: SmartList): String {
 }
 
 /** One hue per kind (the card's own accent, clamped for the theme like the app accent). */
+private val CUSTOM_TINTS = listOf(
+    AccentPresets.turkuaz, AccentPresets.mandalina, AccentPresets.lavanta, AccentPresets.nane, AccentPresets.gokyuzu, AccentPresets.gul,
+)
+
 @Composable
 @ReadOnlyComposable
 fun smartListTint(list: SmartList): Color {
@@ -172,6 +177,8 @@ fun smartListTint(list: SmartList): Color {
             else -> AccentPresets.mercan
         }
         SmartLists.Kind.Year -> AccentPresets.limon
+        // A steady hue per list, picked from its id.
+        SmartLists.Kind.Custom -> CUSTOM_TINTS[Math.floorMod(list.id.hashCode(), CUSTOM_TINTS.size)]
     }
     val x = ShadeTheme.extras
     return clampAccent(raw, x.isDark, x.accentFallback)

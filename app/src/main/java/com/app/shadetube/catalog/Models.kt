@@ -72,6 +72,10 @@ data class Track(
     /** "Artist A, Artist B". */
     val artistLine: String get() = artists.filter { it.name.isNotEmpty() }.joinToString(", ") { it.name }
     val isPodcastEpisode: Boolean get() = isPodcastId(id)
+
+    /** This row with what [other]'s file tags say; the rest (date added, "recommended") is the row's own. */
+    fun withTagsOf(other: Track): Track =
+        copy(name = other.name, artists = other.artists, album = other.album, durationMs = other.durationMs, trackNumber = other.trackNumber)
 }
 
 data class Artist(

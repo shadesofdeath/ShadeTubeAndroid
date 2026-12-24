@@ -59,6 +59,8 @@ class LibraryViewModel(private val folderId: String) : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val smartLists: StateFlow<List<SmartList>> = AppGraph.smartLists.lists
+    /** The user's own smart playlists. */
+    val customLists: StateFlow<List<SmartList>> = AppGraph.customLists.lists
 
     /** Sync rule ids (offline marks on the cards / menu state). */
     val syncedIds: StateFlow<Set<String>> = AppGraph.sync.uiState.map { s -> s.rules.map { it.rule.id }.toSet() }
@@ -74,6 +76,7 @@ class LibraryViewModel(private val folderId: String) : ViewModel() {
 
     init {
         AppGraph.smartLists.ensure()
+        AppGraph.customLists.ensure()
     }
 
     fun selectTab(t: LibraryTab) {

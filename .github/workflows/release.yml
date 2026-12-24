@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
+      - name: Build release APK and check version
+        run: |
+          bash gradlew :app:assembleRelease
+          cd app/build/outputs/apk/release
+          version=$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging app-release-unsigned.apk | sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p")
+          if [[ "$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "::error::APK version $version must match tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - name: Stage unsigned APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned-apk
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+      - name: Sign and verify APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?}" "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+          umask 077
+          store="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$store"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          apk="ShadeTube-$GITHUB_REF_NAME-android.apk"
+          "$signer" sign --ks "$store" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$apk" app-release-unsigned.apk
+          "$signer" verify --verbose "$apk"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          apk="ShadeTube-$GITHUB_REF_NAME-android.apk"
+          sha256sum "$apk" > "$apk.sha256"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
+            --verify-tag --title "ShadeTube $GITHUB_REF_NAME" \
+            --notes "sha256: $(cut -d' ' -f1 "$apk.sha256")" --generate-notes

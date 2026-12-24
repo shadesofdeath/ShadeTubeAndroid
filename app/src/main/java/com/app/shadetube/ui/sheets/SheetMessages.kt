@@ -6,6 +6,7 @@ import com.app.shadetube.library.AddToPlaylistResult
 import com.app.shadetube.library.CreatePlaylistResult
 import com.app.shadetube.library.LikeResult
 import com.app.shadetube.library.RemoveTracksResult
+import com.app.shadetube.localfiles.ShareResult
 
 /** Typed results of the library actions -> snackbar text (null = say nothing). */
 object SheetMessages {
@@ -44,5 +45,12 @@ object SheetMessages {
         RemoveTracksResult.Removed -> res.getString(R.string.sheets_removed_from_playlist)
         RemoveTracksResult.Failed -> res.getString(R.string.sheets_remove_failed)
         RemoveTracksResult.Nothing -> null
+    }
+
+    fun shareFile(res: Resources, r: ShareResult): String? = when (r) {
+        ShareResult.Shared -> null
+        ShareResult.Gone -> res.getString(R.string.share_file_gone)
+        ShareResult.NoSpace -> res.getString(R.string.share_file_no_space)
+        ShareResult.Failed -> res.getString(R.string.share_file_failed)
     }
 }

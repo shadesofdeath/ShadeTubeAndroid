@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/collection. French. -->
+<resources>
+    <string name="collection_no_recommendations">Aucune recommandation trouvée pour cette liste</string>
+    <string name="collection_save">Enregistrer</string>
+    <string name="collection_saved">Enregistré</string>
+    <string name="collection_album_saved">Album enregistré dans votre bibliothèque</string>
+    <string name="collection_album_removed">Album retiré de votre bibliothèque</string>
+    <string name="collection_only_spotify_albums">Seuls les albums Spotify peuvent être enregistrés</string>
+    <string name="collection_add_to_queue">Ajouter à la file d\'attente</string>
+    <string name="collection_go_to_artist">Aller à l\'artiste</string>
+    <string name="collection_copy_spotify_link">Copier le lien Spotify</string>
+    <string name="collection_copy_mb_link">Copier le lien MusicBrainz</string>
+    <string name="collection_remove_from_library">Retirer de la bibliothèque</string>
+    <string name="collection_sort_custom">Ordre personnalisé</string>
+    <string name="collection_sort_added">Date d\'ajout</string>
+    <string name="collection_sort_title">Titre</string>
+    <string name="collection_sort_artist">Artiste</string>
+    <string name="collection_sort_album">Album</string>
+    <string name="collection_sort_duration">Durée</string>
+    <string name="collection_not_found_title">Playlist introuvable</string>
+    <string name="collection_not_found_body">Elle a peut-être été supprimée.</string>
+    <string name="collection_filter_empty">Aucun résultat pour « %1$s » dans cette liste</string>
+    <string name="collection_badge_local">Local</string>
+    <string name="collection_owner_you">Vous</string>
+    <string name="collection_smart_badge">Sur l\'appareil</string>
+    <string name="collection_smart_not_found_title">Cette liste n\'existe plus</string>
+    <string name="collection_smart_not_found_body">Les listes conçues pour vous sont recréées chaque jour à partir de vos écoutes.</string>
+    <string name="collection_save_as_playlist">Enregistrer comme playlist</string>
+</resources>

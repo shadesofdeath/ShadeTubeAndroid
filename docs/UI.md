@@ -4,9 +4,9 @@ The UI is Jetpack Compose (Material 3 behaviours, ShadeTube look). Several peopl
 these rules keep them from colliding.
 
 ## Sources of truth
-- Design handoff: `design/faz1/handoff/` — `README.md` (identity, navigation, Compose notes), `COMPONENTS.md` (every
+- Design handoff: `design/phase1/handoff/` — `README.md` (identity, navigation, Compose notes), `COMPONENTS.md` (every
   component with dp and states), `REDLINES.md` (hi-fi measurements), `SCREENS.md` (all 26 screens), `strings/strings.xml`.
-  Rendered hi-fi screens: `design/faz1/shots/part0..2.png` (Home, Now Playing, Playlist detail, Mini player). Screens
+  Rendered hi-fi screens: `design/phase1/shots/part0..2.png` (Home, Now Playing, Playlist detail, Mini player). Screens
   without hi-fi follow SCREENS.md using the same tokens and components. Phase 2 hi-fi designs will come later.
 - Architecture / services: `docs/ARCHITECTURE.md`, `AppGraph.kt` (every service is a property there).
 - Navigation contract: `ui/nav/Navigation.kt` (`Screen`, `Navigator`, `LocalNavigator`).
@@ -48,6 +48,14 @@ these rules keep them from colliding.
   navigation rail (avatar on top, vertical mini player at the bottom) and two-column Now Playing; `ScreenContent`
   centers pages at `AdaptiveWidths` (Home / Library 1200, Search / Broadcast 960, detail pages 840). Grids size their
   columns with `gridColumns(maxWidth)` instead of a fixed 2. Never read `LocalConfiguration` for layout.
+- The nav bar has 3 tabs (Home, Search, Library) and More, which opens `ui/shell/MoreSheet.kt` and has no back stack.
+  A screen reached from it must be listed in `Screen.isMoreDestination` (`ui/nav/Navigation.kt`).
+- Song list pages (Local files, Downloads) share `ui/components/SongList.kt`: `PageTitle`, `ChipTabs`, `SongListHeader`,
+  `SongSortSheet`.
+- Selecting songs (Local files): long press starts it; the top bar then shows the count and the actions, Back and the
+  arrow end it, and rows are `selected` for TalkBack. Editing one song is `TagEditorScreen`, several `BatchTagScreen`.
+- Now Playing: text sits on the blurred cover, so its scrim comes from `ui/theme/CoverBackdrop.kt` (text2 stays at 4.5:1 on
+  any cover); do not hard-code one. Covers that take part in the shared element pass `decodePx` to `Artwork`.
 - Tab roots: hook the main list up with `ScrollToTopEffect(Tab.X, listState)` (`ui/nav/ScrollToTop.kt`) — re-tapping
   the selected tab at its root scrolls it to the top (deeper in the stack the tap pops to the root).
 

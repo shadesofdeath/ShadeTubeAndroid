@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/transfer (import / export). Spanish. -->
+<resources>
+    <string name="transfer_step_source">Origen</string>
+    <string name="transfer_step_create">Crear</string>
+    <string name="transfer_pick_formats">M3U, M3U8, CSV, XSPF o JSON</string>
+    <string name="transfer_or">o</string>
+    <string name="transfer_link_hint">youtube.com/playlist?list=…</string>
+    <string name="transfer_reading">Leyendo la lista…</string>
+    <string name="transfer_reading_body">Buscando coincidencias; las listas largas pueden tardar un poco.</string>
+    <string name="transfer_error_unreadable">No se pudo leer este archivo. Elige un archivo de playlist.</string>
+    <string name="transfer_error_not_youtube">Este no es un enlace de playlist de YouTube.</string>
+    <string name="transfer_error_youtube">No se pudo obtener la playlist de YouTube. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="transfer_found_label">canciones encontradas</string>
+    <string name="transfer_unreadable_label">filas ilegibles</string>
+    <string name="transfer_badge_local">Local</string>
+    <string name="transfer_badge_by_name">Por nombre</string>
+    <string name="transfer_line">Línea %1$d</string>
+    <string name="transfer_next">Siguiente</string>
+    <string name="transfer_name_label">Nombre de la playlist</string>
+    <string name="transfer_default_name">Playlist importada</string>
+    <string name="transfer_also_spotify">Crear también en Spotify</string>
+    <string name="transfer_spotify_created">también creada en Spotify</string>
+    <string name="transfer_spotify_failed">no se pudo crear en Spotify</string>
+    <string name="transfer_import_failed">No se pudo crear la playlist</string>
+    <string name="transfer_queue_name">Cola</string>
+    <string name="transfer_format_m3u">Se abre en la mayoría de reproductores de música</string>
+    <string name="transfer_format_csv">Hoja de cálculo; compatible con Exportify / TuneMyMusic</string>
+    <string name="transfer_format_xspf">Formato XML abierto (VLC, Strawberry)</string>
+    <string name="transfer_format_json">Copia de seguridad de ShadeTube; lo conserva todo</string>
+    <string name="transfer_export_nothing">No hay nada que exportar</string>
+    <string name="transfer_export_failed">No se pudo exportar</string>
+</resources>

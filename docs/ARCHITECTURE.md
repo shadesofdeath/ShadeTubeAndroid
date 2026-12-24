@@ -58,7 +58,8 @@ before any Activity exists.
 | `matchService`, `youtube` | `youtube.MatchService`, `youtube.explode.YoutubeClient` |
 | `lyrics`, `linkLookups` | `lyrics.LyricsService`, `links.LinkLookups` (for `LinkOpener.open`) |
 | `podcasts`, `internetRadio` | `podcasts.Podcasts`, `internetradio.InternetRadio` (objects) |
-| `localLibrary`, `openedFiles`, `localFiles` | `localfiles.LocalLibrary`, `OpenedFiles`, `LocalFileResolver` |
+| `localLibrary`, `openedFiles`, `localFiles` | `localfiles.LocalLibrary`, `OpenedFiles`, `LocalFileResolver`. The index keeps the artist tag as written; `ArtistNames` splits it when an entry becomes a `Track` |
+| `tagEdits` | `localfiles.tags.LocalTagEdits`: saves edited tags through `SafeFileWriter` (backup and journal in `tag-edits`), then refreshes library, playlists, history and queue; `saveAll` does many songs with one refresh at the end |
 | `library`, `catalog`, `playlistActions` | `library.UserLibrary`, `CatalogSource`, `PlaylistActions` |
 | `home`, `search`, `libraryBrowser`, `artists`, `collections` | `HomeRepository`, `SearchRepository`, `LibraryBrowser`, `ArtistRepository`, `CollectionDeps` (pass to `CollectionController`) |
 | `playback`, `player` | `playback.PlaybackModule`, `playback.Player` |
@@ -92,7 +93,7 @@ listening.json (+ listening-imported.json), smart-lists.json, downloads.json, sy
 recent-searches.json, local-library.json, dropped-files.json, lyrics-offsets.json, spotify-hashes.json, spotify.dat / scrobble.dat
 (Keystore-encrypted), logs/, crashes/. Caches in `appData/cache`: matches.json, images/, lyrics/, mb/, podcasts/,
 stats-artwork.json, local-covers/, dropped-covers/. Downloads in the external app Music dir (`Paths.downloadsDir`). Update APKs and shared files (`cache/shared`, served by the `${applicationId}.fileprovider` FileProvider: the
-Year-in-review story image) in the OS cache dir.
+Year-in-review story image, and `audio/`: copies of shared local files, `localfiles/LocalShare`) in the OS cache dir.
 
 Flush points: `ProcessLifecycleOwner` ON_STOP and `PlaybackService.onDestroy` (`PlaybackModule.onServiceDestroyed`)
 call `AppGraph.flush`: stats and session.json synchronously, then settings, library, downloads, sync, podcasts, radio

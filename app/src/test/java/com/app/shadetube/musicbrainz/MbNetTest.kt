@@ -55,7 +55,7 @@ class MbNetTest {
         val files = dir.listFiles()!!.filter { it.name.endsWith(".json") }
         assertEquals(1, files.size)
         assertTrue(files[0].readText().startsWith("GET " + server.url("/x") + "\n"))
-        assertEquals("User-Agent", "ShadeTube/0.1 ( https://github.com/shadesofdeath/ShadeTubeAndroid )", server.takeRequest().getHeader("User-Agent"))
+        assertEquals("User-Agent", MbNet.USER_AGENT, server.takeRequest().getHeader("User-Agent"))
     }
 
     @Test

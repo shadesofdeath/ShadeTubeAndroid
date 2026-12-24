@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI languages the app ships (Android 13+ lists them in system Settings › Apps › ShadeTube › Language).
+     English (values/) is the default; keep in sync with LANGUAGES in ui/settings/AppearanceSection.kt. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="tr" />
+    <locale android:name="it" />
+    <locale android:name="pt-BR" />
+    <locale android:name="de" />
+    <locale android:name="ru" />
+</locale-config>

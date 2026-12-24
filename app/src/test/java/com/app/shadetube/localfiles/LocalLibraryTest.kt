@@ -140,4 +140,55 @@ class LocalLibraryTest {
             assertEquals(2, lib.current.tracks.size)
         }
     }
+
+    @Test
+    fun editedTagsAreTakenOverWithoutAScan() = runBlocking {
+        withTimeout(30_000) {
+            val lib = library()
+            lib.start()
+            lib.rescan()
+            val before = lib.current
+            val old = before.entries.first { it.title == "Bir" }
+            val file = File(old.path)
+            // The file changes the way the tag editor changes it: other tags, other size, a newer date.
+            file.writeBytes(id3(3, listOf("TIT2" to text(3, "Yeni ad"), "TPE1" to text(3, "Mavi Kuzey"), "TALB" to text(3, "Albüm"))) + TestAudio.mp3Frames(20))
+            file.setLastModified(old.mtime + 100_000)
+            val read = lib.readAgain(FoundFile(old.path, old.uri, old.fileName, file.length(), file.lastModified()))!!
+            assertTrue(lib.updateEntries(listOf(read.copy(addedAt = old.mtime))))
+            assertFalse(lib.updateEntries(listOf(read.copy(path = "/nowhere/x.mp3"))))
+
+            val id = LocalFormats.trackIdFor(old.path)
+            fun track(l: LocalLibrary) = l.current.tracks.first { it.id == id }
+            assertEquals("Yeni ad", track(lib).name)
+            assertEquals(old.mtime / 1000, track(lib).addedAt)
+            assertEquals("Yeni ad", lib.entryFor(id)!!.title)
+            assertTrue(lib.current.generation > before.generation)
+
+            // The index has it, and the next scan has nothing to read.
+            val again = library()
+            again.start()
+            again.flow.first { it.loaded }
+            assertEquals(lib.current.tracks, again.current.tracks)
+            val generation = lib.current.generation
+            lib.rescan()
+            assertEquals(2, lib.current.lastStats!!.reused)
+            assertEquals(generation, lib.current.generation)
+
+            // Changed by something else later: read again, still as old as it was.
+            file.setLastModified(old.mtime + 200_000)
+            lib.rescan()
+            assertEquals(1, lib.current.lastStats!!.read)
+            assertEquals(old.mtime / 1000, track(lib).addedAt)
+        }
+    }
+
+    @Test
+    fun olderIndexRowsWithoutTheOriginalDateStillLoad() {
+        val f = File(work, "old.json")
+        val e = LocalEntry(path = "/m/a.mp3", size = 1, mtime = 5000, title = "T", name = "a.mp3", uri = "content://x", addedAt = 7)
+        assertTrue(LocalIndex.save(f, listOf(e), IndexMeta(1)))
+        assertEquals(listOf(e), LocalIndex.load(f).first)
+        f.writeText(f.readText().replace(Regex(""",\s*7\s*]"""), "]"))
+        assertEquals(listOf(e.copy(addedAt = 0)), LocalIndex.load(f).first)
+    }
 }

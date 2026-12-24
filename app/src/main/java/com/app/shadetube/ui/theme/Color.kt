@@ -44,11 +44,15 @@ object ShadeLight {
 val OnAccentInk = Color(0xFF0E0F13)
 val OnAccentWhite = Color(0xFFFFFFFF)
 
-/** Brand amber of the crescent mark (logo, launcher icon, splash) and the default Fixed accent preset. */
-val BrandAmber = Color(0xFFF0B35A)
+/**
+ * Brand lime of the logo's disc (design/phase1/handoff/brand/ShadeTube.svg: launcher icon, splash, logo mark), the first
+ * Fixed-accent preset and the default Fixed accent (Settings.fixedAccent).
+ */
+val BrandLime = Color(0xFFDDFF47)
 
-/** The 12 Fixed-accent presets of Settings › Appearance (tokens.json → color.accentPresets), in display order. */
+/** The 12 Fixed-accent presets of Settings › Appearance, in display order; the first is the brand color. */
 object AccentPresets {
+    val limon = BrandLime
     val kehribar = Color(0xFFF0B35A)
     val turkuaz = Color(0xFF5FD4C4)
     val gul = Color(0xFFF08CA8)
@@ -57,16 +61,15 @@ object AccentPresets {
     val nane = Color(0xFF58B37A)
     val mandalina = Color(0xFFE07A3A)
     val mercan = Color(0xFFFF7F6E)
-    val limon = Color(0xFFE3D15A)
     val buz = Color(0xFF9FD8F0)
     val kum = Color(0xFFD8C3A5)
     val gri = Color(0xFFB8BCC8)
 
-    /** (key, color); the key is the stable id used in tokens.json. */
+    /** (key, color); the key is the stable id used in tokens.json ("limon" now holds the brand lime). */
     val all: List<Pair<String, Color>> = listOf(
-        "kehribar" to kehribar, "turkuaz" to turkuaz, "gul" to gul, "lavanta" to lavanta,
+        "limon" to limon, "kehribar" to kehribar, "turkuaz" to turkuaz, "gul" to gul, "lavanta" to lavanta,
         "gokyuzu" to gokyuzu, "nane" to nane, "mandalina" to mandalina, "mercan" to mercan,
-        "limon" to limon, "buz" to buz, "kum" to kum, "gri" to gri,
+        "buz" to buz, "kum" to kum, "gri" to gri,
     )
 }
 

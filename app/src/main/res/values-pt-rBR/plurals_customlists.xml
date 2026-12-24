@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="custom_list_matches">
+        <item quantity="one">%d música corresponde</item>
+        <item quantity="many">%d músicas correspondem</item>
+        <item quantity="other">%d músicas correspondem</item>
+    </plurals>
+    <plurals name="custom_plays">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d vezes</item>
+        <item quantity="other">%d vezes</item>
+    </plurals>
+    <plurals name="custom_last_days">
+        <item quantity="one">no último %d dia</item>
+        <item quantity="many">nos últimos %d dias</item>
+        <item quantity="other">nos últimos %d dias</item>
+    </plurals>
+    <plurals name="custom_days">
+        <item quantity="one">%d dia</item>
+        <item quantity="many">%d dias</item>
+        <item quantity="other">%d dias</item>
+    </plurals>
+</resources>

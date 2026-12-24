@@ -369,11 +369,11 @@ fun ShadeWordmark(modifier: Modifier = Modifier, fontSize: TextUnit = 28.sp) {
     )
 }
 
-/** Full logo: crescent mark (accent) + wordmark (logo-full-*.svg proportions: mark 64, gap ~16, text 56). */
+/** Full logo: brand mark (accent) + wordmark (logo-full-*.svg proportions: mark 64, gap ~16, text 56). */
 @Composable
 fun ShadeLogo(modifier: Modifier = Modifier, height: Dp = 40.dp) {
     Row(modifier.widthIn(min = 0.dp), verticalAlignment = Alignment.CenterVertically) {
-        CrescentMark(size = height)
+        LogoMark(size = height)
         Spacer(Modifier.width(height / 4))
         ShadeWordmark(fontSize = (height.value * 0.875f).sp)
     }

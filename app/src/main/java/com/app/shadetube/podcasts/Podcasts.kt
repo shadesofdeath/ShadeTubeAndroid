@@ -1,6 +1,6 @@
 package com.app.shadetube.podcasts
 
-import com.app.shadetube.BuildConfig
+import com.app.shadetube.core.AppRepo
 import com.app.shadetube.catalog.Track
 import com.app.shadetube.catalog.isPodcastId
 import com.app.shadetube.core.AppDispatchers
@@ -125,8 +125,8 @@ object Podcasts {
     /** Notices for the UI (toasts / snackbars) and the refresh worker. */
     val events: SharedFlow<PodcastEvent> = _events.asSharedFlow()
 
-    /** "ShadeTube/<version> (+https://github.com/shadesofdeath/ShadeTubeAndroid)". */
-    val userAgent: String get() = "ShadeTube/${BuildConfig.VERSION_NAME} (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    /** "ShadeTube/<version> (+https://github.com/<owner>/<name>)". */
+    val userAgent: String get() = AppRepo.userAgent()
 
     /**
      * Loads podcasts.json (blocking: one small file) and starts the in-process housekeeping (periodic saves, the

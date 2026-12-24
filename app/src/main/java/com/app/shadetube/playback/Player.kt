@@ -133,6 +133,8 @@ class Player(
     val localSources: MutableList<LocalSourceResolver> = ArrayList()
     var directStreams: DirectStreamProvider? = null
     var liveStreams: LiveStreamProvider? = null
+    /** Songs kept from earlier plays: a complete one plays without resolving (and without the network). */
+    var songCache: SongCacheLookup? = null
     var startPositions: StartPositionProvider? = null
     var qualityProvider: QualityProvider = QualityProvider { settings().quality }
     var serviceLink: ServiceLink? = null
@@ -160,9 +162,11 @@ class Player(
         var orderIndex: Int,
         /** The item prepared (the gapless handoff re-checks its slot). */
         val trackId: String,
-        /** null for a local file. */
+        /** null for a local file or a song cache copy. */
         val resolved: Resolved?,
         val source: EngineSource,
+        val local: Boolean = resolved == null,
+        val match: Match? = resolved?.match,
     )
 
     private var prepared: Prepared? = null
@@ -605,9 +609,18 @@ class Player(
 
     fun setVolume(v: Float) {
         val vol = v.coerceIn(0f, 1f)
-        engine.setVolume(vol)
+        engine.setVolume(vol * fadeFactor)
         _volume.value = vol
         updateSettings { it.copy(volume = vol) }
+    }
+
+    /** A fade's share of the volume (sleep timer): 1 = none. Not saved; [setVolume] keeps it. */
+    private var fadeFactor = 1f
+
+    /** Scales the volume by [factor] (0..1) without changing or saving the user's volume; 1 ends the fade. */
+    fun setFade(factor: Float) {
+        fadeFactor = factor.coerceIn(0f, 1f)
+        engine.setVolume(_volume.value * fadeFactor)
     }
 
     /**
@@ -640,6 +653,44 @@ class Player(
         // A prepared next item carries the old speed (and a crossfade that only works at 1x): prepare it again.
         if (prepared != null) dropPrepared()
         notifyChanged()
+    }
+
+    // ---- edited local files ------------------------------------------------------------------------------------------
+
+    /** The local file being rewritten: nothing opens it until [resumeFile]. */
+    private var heldId = ""
+    private var heldLoad = false
+
+    /**
+     * Lets go of the file of [trackId], which is about to be rewritten. When it is the one playing, playback waits at its
+     * position (as if it were loading) and goes on after [resumeFile]; play, pause and seek meanwhile are remembered.
+     */
+    fun holdFile(trackId: String) {
+        heldId = trackId
+        heldLoad = false
+        if (prepared?.trackId == trackId) dropPrepared()
+        val loaded = currentTag != 0L && engine.currentTag == currentTag && statusValue != Status.Error && statusValue != Status.Idle
+        if (q.current?.id == trackId && currentLocal && loaded) {
+            startResolve(q.pos, positionMs(), statusValue != Status.Paused, false)
+            notifyChanged()
+        }
+    }
+
+    fun resumeFile() {
+        val id = heldId
+        heldId = ""
+        if (heldLoad && q.current?.id == id) startResolve(q.pos, maxOf(0L, pendingSeekMs), resolveAutoplay, false)
+        heldLoad = false
+    }
+
+    /** Local files have new tags: the queue (and the current track) shows them. Playback is not touched. */
+    fun refreshTracks(new: List<Track>) {
+        val byId = new.associateBy { it.id }
+        if (q.items.none { it.id in byId }) return
+        q.items.replaceAll { t -> byId[t.id]?.let(t::withTagsOf) ?: t }
+        startedTrack = startedTrack?.let { t -> byId[t.id]?.let(t::withTagsOf) ?: t }
+        notifyChanged()
+        saveSession()
     }
 
     // ---- transport -----------------------------------------------------------------------------------------------------
@@ -701,17 +752,23 @@ class Player(
         notifyChanged()
     }
 
+    /** Back / forward by [deltaMs]. Nothing while the length is unknown: [seek] would go to the start. */
+    fun seekBy(deltaMs: Long) {
+        if (durationMs() > 0) seek(positionMs() + deltaMs)
+    }
+
     fun next() {
         failStreak = 0
         advance(true)
     }
 
-    fun previous() {
+    /** [restart]: later than [RESTART_THRESHOLD_MS] into a track go to its start instead (buttons); false = always go back. */
+    fun previous(restart: Boolean = true) {
         if (q.current == null) return
         failStreak = 0
         val prev = q.previousSlot()
         if (live && prev < 0) return // a station has no start to go back to
-        if (!live && (positionMs() > RESTART_THRESHOLD_MS || prev < 0)) {
+        if (!live && ((restart && positionMs() > RESTART_THRESHOLD_MS) || prev < 0)) {
             seek(0)
             if (statusValue == Status.Paused) play()
             return
@@ -784,6 +841,7 @@ class Player(
         val at = positionMs()
         val autoplay = statusValue != Status.Paused
         val tag = currentTag
+        songCache?.forget(t.id)
         scope.launch {
             resolver.pin(t.id, m)
             if (currentTag == tag && q.current?.id == t.id) loadCurrent(at, autoplay)
@@ -804,7 +862,29 @@ class Player(
         gainDb = Loudness.youtubeGainDb(settings(), r.stream.loudnessDb),
         speed = speedFor(track),
         track = track,
+        cacheKey = songCache?.keyFor(track.id, r).orEmpty(),
     )
+
+    /** A song kept whole in the song cache: played from it alone, no stream URL. */
+    private fun cachedSource(c: CachedCopy, tag: Long, track: Track): EngineSource = EngineSource(
+        tag = tag,
+        kind = EngineSource.Kind.Youtube,
+        url = "cache://song/" + c.key,
+        mimeType = c.mimeType,
+        contentLength = c.contentLength,
+        durationMsHint = track.durationMs.toLong(),
+        gainDb = Loudness.youtubeGainDb(settings(), c.loudnessDb),
+        speed = speedFor(track),
+        track = track,
+        cacheKey = c.key,
+        cacheOnly = true,
+    )
+
+    /** True when [track] plays without a connection: a download, a local file or a complete song cache copy. */
+    fun playableOffline(track: Track): Boolean = localSourceFor(track.id) != null || cachedCopyFor(track) != null
+
+    /** The song cache's complete copy of [track], unless the stream must be fetched again. */
+    private fun cachedCopyFor(track: Track): CachedCopy? = runCatching { songCache?.completeCopy(track.id) }.getOrNull()
 
     private fun localSourceOf(local: LocalSource, tag: Long, track: Track): EngineSource {
         val base = Loudness.localBase(settings())
@@ -859,10 +939,10 @@ class Player(
         val p = prepared
         if (p != null && p.orderIndex == q.pos && startMs == 0L) {
             currentTag = p.tag
-            currentLocal = p.resolved == null
+            currentLocal = p.local
             live = false
             direct = false
-            match = p.resolved?.match
+            match = p.match
             stream = p.resolved?.stream
             engine.open(p.source, 0, autoplay)
             prepared = null
@@ -916,6 +996,15 @@ class Player(
             return
         }
 
+        // Its file is being rewritten: resumeFile() opens it.
+        heldLoad = heldId.isNotEmpty() && track.id == heldId
+        if (heldLoad) {
+            currentLocal = true
+            stream = null
+            notifyChanged()
+            return
+        }
+
         // Offline: a downloaded track plays straight from its file — no YouTube match / stream.
         val local = localSourceFor(track.id)
         currentLocal = local != null
@@ -964,6 +1053,18 @@ class Player(
                     scheduleErrorAdvance()
                 }
             }
+            notifyChanged()
+            return
+        }
+
+        // Kept whole from an earlier play: no match or stream to fetch, plays without the network. A retry after an
+        // error (bypassStreamCache) goes to YouTube instead.
+        val copy = if (bypassStreamCache) null else cachedCopyFor(track)
+        if (copy != null) {
+            match = copy.match
+            stream = null
+            setStatus(Status.Buffering)
+            engine.open(cachedSource(copy, tag, track), startMs, resolveAutoplay)
             notifyChanged()
             return
         }
@@ -1042,13 +1143,21 @@ class Player(
         val track = q.trackAt(nextPos)
         if (liveStreams?.isLive(track) == true) return
         if (directStreams?.handles(track) == true) return // an episode opens when it starts
-        if (track.id == preloadFailed) return
+        if (track.id == preloadFailed || track.id == heldId) return
         // Downloads and local files: nothing to resolve, the engine prepares them straight from disk.
         val local = localSourceFor(track.id)
         if (local != null) {
             val tag = ++tagCounter
             val src = localSourceOf(local, tag, track).copy(crossfadeMs = crossfadeInto(nextPos))
             prepared = Prepared(tag, nextPos, track.id, null, src)
+            engine.preload(src)
+            return
+        }
+        val copy = cachedCopyFor(track)
+        if (copy != null) {
+            val tag = ++tagCounter
+            val src = cachedSource(copy, tag, track).copy(crossfadeMs = crossfadeInto(nextPos))
+            prepared = Prepared(tag, nextPos, track.id, null, src, local = false, match = copy.match)
             engine.preload(src)
             return
         }
@@ -1144,8 +1253,8 @@ class Player(
             }
             q.pos = slot
             currentTag = next
-            currentLocal = p.resolved == null
-            match = p.resolved?.match
+            currentLocal = p.local
+            match = p.match
             stream = p.resolved?.stream
             prepared = null
             setStatus(Status.Playing)

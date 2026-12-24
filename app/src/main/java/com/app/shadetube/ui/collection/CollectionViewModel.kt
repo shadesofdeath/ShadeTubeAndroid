@@ -13,6 +13,7 @@ import com.app.shadetube.library.CollectionMenu
 import com.app.shadetube.library.CollectionState
 import com.app.shadetube.library.SaveAlbumResult
 import com.app.shadetube.library.TrackSort
+import com.app.shadetube.stats.CustomLists
 import com.app.shadetube.stats.SmartList
 import com.app.shadetube.ui.home.NowPlayingState
 import com.app.shadetube.ui.home.nowPlayingFlow
@@ -137,9 +138,12 @@ class CollectionViewModel(val kind: CollectionKind, val id: String, autoplay: Bo
 
 /** "Senin için yapıldı" list page. */
 class SmartListViewModel(val id: String) : ViewModel() {
-    val list: StateFlow<SmartList?> = AppGraph.smartLists.lists.map { l -> l.firstOrNull { it.id == id } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppGraph.smartLists.find(id))
-    val ready: StateFlow<Boolean> = AppGraph.smartLists.ready
+    /** A custom smart playlist (its rules can be edited). */
+    val custom = CustomLists.isCustom(id)
+    val list: StateFlow<SmartList?> = (if (custom) AppGraph.customLists.lists else AppGraph.smartLists.lists)
+        .map { l -> l.firstOrNull { it.id == id } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), if (custom) AppGraph.customLists.find(id) else AppGraph.smartLists.find(id))
+    val ready: StateFlow<Boolean> = if (custom) AppGraph.customLists.ready else AppGraph.smartLists.ready
     val nowPlaying: StateFlow<NowPlayingState> = nowPlayingFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NowPlayingState())
     val downloaded: StateFlow<Set<String>> = downloadedIdsFlow()
@@ -149,6 +153,7 @@ class SmartListViewModel(val id: String) : ViewModel() {
 
     init {
         AppGraph.smartLists.ensure()
+        if (custom) AppGraph.customLists.ensure()
     }
 
     /** -1 = from the start (pause / resume when this list is the playing context). */

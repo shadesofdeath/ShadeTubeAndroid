@@ -133,7 +133,7 @@ object TestAudio {
         blocks.forEachIndexed { i, (type, data) ->
             b.u8(type or if (i == blocks.size - 1) 0x80 else 0).be24(data.size).bytes(data)
         }
-        return b.bytes(ByteArray(audio) { 0x55 }).get()
+        return b.u8(0xFF).u8(0xF8).bytes(ByteArray(audio) { 0x55 }).get() // frames start with their sync code
     }
 
     // ---- MP4 ------------------------------------------------------------------------------------------------------

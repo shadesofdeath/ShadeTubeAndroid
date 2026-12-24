@@ -85,6 +85,17 @@ private fun messageText(context: Context, m: SettingsMessage): String = when (m)
     is SettingsMessage.ListenBrainzConnected -> context.getString(R.string.settings_listenbrainz_connected_as, m.user)
     SettingsMessage.KeysSaved -> context.getString(R.string.settings_lastfm_keys_saved)
     SettingsMessage.LanguageChanged -> ""
+    is SettingsMessage.DownloadFolderChanged -> context.getString(R.string.settings_download_folder_changed, m.path)
+    SettingsMessage.DownloadFolderRejected -> context.getString(R.string.settings_download_folder_rejected)
+    SettingsMessage.BackupSaved -> context.getString(R.string.settings_backup_saved)
+    SettingsMessage.BackupFailed -> context.getString(R.string.settings_backup_failed)
+    is SettingsMessage.RestoreFailed -> context.getString(
+        when (m.why) {
+            RestoreProblem.NotABackup -> R.string.settings_restore_not_backup
+            RestoreProblem.NewerVersion -> R.string.settings_restore_newer
+            RestoreProblem.Failed -> R.string.settings_restore_failed
+        },
+    )
 }
 
 private tailrec fun Context.findActivity(): android.app.Activity? = when (this) {
@@ -149,10 +160,16 @@ private fun SettingsRoot(vm: SettingsViewModel, contentPadding: PaddingValues) {
             SettingsRow(stringResource(R.string.settings_appearance), icon = R.drawable.ic_palette, chevron = true, onClick = { open(SettingsSection.Appearance) })
         }
         item(key = "downloads") {
-            SettingsRow(stringResource(R.string.settings_download), icon = R.drawable.ic_download, chevron = true, onClick = { open(SettingsSection.Downloads) })
+            SettingsRow(
+                stringResource(R.string.downloads_title), icon = R.drawable.ic_download,
+                subtitle = stringResource(R.string.settings_download_sub), chevron = true, onClick = { open(SettingsSection.Downloads) },
+            )
         }
         item(key = "local") {
-            SettingsRow(stringResource(R.string.settings_local_music), icon = R.drawable.ic_folder, chevron = true, onClick = { open(SettingsSection.LocalMusic) })
+            SettingsRow(
+                stringResource(R.string.local_title), icon = R.drawable.ic_folder,
+                subtitle = stringResource(R.string.settings_local_sub), chevron = true, onClick = { open(SettingsSection.LocalMusic) },
+            )
         }
         item(key = "storage") {
             SettingsRow(stringResource(R.string.settings_storage), icon = R.drawable.ic_storage, chevron = true, onClick = { open(SettingsSection.Storage) })

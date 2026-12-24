@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="broadcast_radio_station_count">
+        <item quantity="one">%1$s Sender</item>
+        <item quantity="other">%1$s Sender</item>
+    </plurals>
+    <plurals name="broadcast_podcast_episode_count">
+        <item quantity="one">%1$d Folge</item>
+        <item quantity="other">%1$d Folgen</item>
+    </plurals>
+    <plurals name="broadcast_podcast_new_found">
+        <item quantity="one">%1$d neue Folge gefunden</item>
+        <item quantity="other">%1$d neue Folgen gefunden</item>
+    </plurals>
+    <plurals name="collection_smart_streams">
+        <item quantity="one">Auf diesem Gerät aus %d Wiedergabe erstellt</item>
+        <item quantity="other">Auf diesem Gerät aus %d Wiedergaben erstellt</item>
+    </plurals>
+    <plurals name="downloads_songs">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="downloads_rule_active">
+        <item quantity="one">%d Titel wird heruntergeladen</item>
+        <item quantity="other">%d Titel werden heruntergeladen</item>
+    </plurals>
+    <plurals name="downloads_rule_failed">
+        <item quantity="one">Download für %d Titel fehlgeschlagen</item>
+        <item quantity="other">Download für %d Titel fehlgeschlagen</item>
+    </plurals>
+    <plurals name="home_songs_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="home_playlists_count">
+        <item quantity="one">%d Playlist</item>
+        <item quantity="other">%d Playlists</item>
+    </plurals>
+    <plurals name="localfiles_songs">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="localfiles_albums">
+        <item quantity="one">%d Album</item>
+        <item quantity="other">%d Alben</item>
+    </plurals>
+    <plurals name="localfiles_artists">
+        <item quantity="one">%d Künstler</item>
+        <item quantity="other">%d Künstler</item>
+    </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d Ordner</item>
+        <item quantity="other">%d Ordner</item>
+    </plurals>
+    <plurals name="profile_songs">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="profile_downloads_active">
+        <item quantity="one">Downloads: %d</item>
+        <item quantity="other">Downloads: %d</item>
+    </plurals>
+    <plurals name="sheets_track_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="sheets_skipped_not_spotify">
+        <item quantity="one">(%d Titel auf Spotify nicht verfügbar und übersprungen)</item>
+        <item quantity="other">(%d Titel auf Spotify nicht verfügbar und übersprungen)</item>
+    </plurals>
+    <plurals name="sheets_created_with_songs">
+        <item quantity="one">„%1$s“ erstellt · %2$d Titel hinzugefügt</item>
+        <item quantity="other">„%1$s“ erstellt · %2$d Titel hinzugefügt</item>
+    </plurals>
+    <plurals name="sheets_sync_excluded">
+        <item quantity="one">Synchronisierung für %d Titel deaktiviert</item>
+        <item quantity="other">Synchronisierung für %d Titel deaktiviert</item>
+    </plurals>
+    <plurals name="sheets_sync_included">
+        <item quantity="one">Synchronisierung für %d Titel fortgesetzt</item>
+        <item quantity="other">Synchronisierung für %d Titel fortgesetzt</item>
+    </plurals>
+    <plurals name="sheets_sync_deleted">
+        <item quantity="one">%d Download gelöscht</item>
+        <item quantity="other">%d Downloads gelöscht</item>
+    </plurals>
+    <plurals name="shell_endless_appended">
+        <item quantity="one">%d ähnlicher Titel zur Warteschlange hinzugefügt</item>
+        <item quantity="other">%d ähnliche Titel zur Warteschlange hinzugefügt</item>
+    </plurals>
+    <plurals name="shell_sleep_set">
+        <item quantity="one">Einschlaftimer: %d Min.</item>
+        <item quantity="other">Einschlaftimer: %d Min.</item>
+    </plurals>
+    <plurals name="shell_open_skipped">
+        <item quantity="one">%d Datei konnte nicht geöffnet werden</item>
+        <item quantity="other">%d Dateien konnten nicht geöffnet werden</item>
+    </plurals>
+    <plurals name="stats_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="transfer_more_rows">
+        <item quantity="one">und %1$d weitere Zeile</item>
+        <item quantity="other">und %1$d weitere Zeilen</item>
+    </plurals>
+    <plurals name="transfer_create_summary">
+        <item quantity="one">%1$d Titel wird einer neuen lokalen Playlist hinzugefügt.</item>
+        <item quantity="other">%1$d Titel werden einer neuen lokalen Playlist hinzugefügt.</item>
+    </plurals>
+    <plurals name="transfer_also_spotify_body">
+        <item quantity="one">Mit %1$d Titel mit Spotify-ID</item>
+        <item quantity="other">Mit %1$d Titeln mit Spotify-ID</item>
+    </plurals>
+    <plurals name="transfer_import_done">
+        <item quantity="one">„%1$s“ erstellt · %2$d Titel</item>
+        <item quantity="other">„%1$s“ erstellt · %2$d Titel</item>
+    </plurals>
+    <plurals name="transfer_spotify_partial">
+        <item quantity="one">Nur %1$d Titel wurde zu Spotify übertragen</item>
+        <item quantity="other">Nur %1$d Titel wurden zu Spotify übertragen</item>
+    </plurals>
+    <plurals name="transfer_export_done">
+        <item quantity="one">%1$d Titel exportiert</item>
+        <item quantity="other">%1$d Titel exportiert</item>
+    </plurals>
+</resources>

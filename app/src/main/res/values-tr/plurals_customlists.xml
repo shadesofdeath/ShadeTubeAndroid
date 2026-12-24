@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="custom_list_matches">
+        <item quantity="one">%d şarkı uyuyor</item>
+        <item quantity="other">%d şarkı uyuyor</item>
+    </plurals>
+    <plurals name="custom_plays">
+        <item quantity="one">%d kez</item>
+        <item quantity="other">%d kez</item>
+    </plurals>
+    <plurals name="custom_last_days">
+        <item quantity="one">son %d günde</item>
+        <item quantity="other">son %d günde</item>
+    </plurals>
+    <plurals name="custom_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+</resources>

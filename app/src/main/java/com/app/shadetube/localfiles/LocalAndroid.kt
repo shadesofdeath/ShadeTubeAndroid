@@ -70,9 +70,14 @@ object LocalPlatform {
         )
     }
 
-    /** After ACTION_OPEN_DOCUMENT_TREE: keeps read access to the picked folder across restarts. */
+    /**
+     * After ACTION_OPEN_DOCUMENT_TREE: keeps access to the picked folder across restarts. Writing (the tag editor) is
+     * taken along when the folder offers it.
+     */
     fun takeTreePermission(context: Context, treeUri: Uri): Boolean = runCatching {
-        context.contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val read = Intent.FLAG_GRANT_READ_URI_PERMISSION
+        runCatching { context.contentResolver.takePersistableUriPermission(treeUri, read or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            .recoverCatching { context.contentResolver.takePersistableUriPermission(treeUri, read) }.getOrThrow()
         true
     }.getOrElse {
         Log.w("local", "no persistable grant for $treeUri: ${it.message}")
@@ -81,7 +86,9 @@ object LocalPlatform {
 
     /** After a folder was removed from the list. */
     fun releaseTreePermission(context: Context, treeUri: String) {
-        runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(treeUri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        for (flag in intArrayOf(Intent.FLAG_GRANT_WRITE_URI_PERMISSION, Intent.FLAG_GRANT_READ_URI_PERMISSION)) {
+            runCatching { context.contentResolver.releasePersistableUriPermission(Uri.parse(treeUri), flag) }
+        }
     }
 
     /** The content URIs of an ACTION_VIEW / ACTION_SEND / ACTION_SEND_MULTIPLE intent (for [OpenedFiles.collect]). */

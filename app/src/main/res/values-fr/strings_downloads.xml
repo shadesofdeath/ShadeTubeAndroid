@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by ui/downloads (docs/UI.md). French. -->
+<resources>
+    <string name="downloads_cancel_cd">Annuler le téléchargement</string>
+    <string name="downloads_queued">En attente</string>
+    <string name="downloads_failed">Téléchargements échoués</string>
+    <string name="downloads_retry_all">Tout réessayer</string>
+    <string name="downloads_swipe_hint">Balayez un titre vers la gauche pour le supprimer.</string>
+    <string name="downloads_syncing">Synchronisation…</string>
+    <string name="downloads_delete_title">Supprimer le téléchargement ?</string>
+    <string name="downloads_delete_body">« %1$s » est supprimé de l\'appareil. Si une collection synchronisée le contient, il en est exclu et ne sera pas retéléchargé.</string>
+    <string name="downloads_err_no_match">Aucune correspondance YouTube trouvée</string>
+    <string name="downloads_err_unavailable">Vidéo indisponible</string>
+    <string name="downloads_err_rate_limited">YouTube limite les requêtes ; réessayez plus tard</string>
+    <string name="downloads_err_network">Connexion perdue</string>
+    <string name="downloads_err_io">Impossible d\'écrire le fichier</string>
+    <string name="downloads_err_other">Échec du téléchargement</string>
+    <string name="downloads_excluded_empty">Aucun titre exclu.</string>
+    <string name="downloads_restore">Restaurer</string>
+    <string name="downloads_restore_all">Tout restaurer</string>
+    <string name="downloads_rule_never">Pas encore synchronisé</string>
+    <string name="downloads_rule_synced">À jour · %1$s</string>
+    <string name="downloads_rule_source_missing">Non connecté à Spotify ; la dernière liste est conservée</string>
+    <string name="downloads_rule_not_found">Collection introuvable</string>
+    <string name="downloads_rule_rate_limited">Spotify limite les requêtes ; nouvel essai sous peu</string>
+    <string name="downloads_rule_network">Impossible de récupérer la liste : erreur de connexion</string>
+    <string name="downloads_stop_sync">Arrêter la synchronisation</string>
+    <string name="downloads_stop_sync_title">Arrêter de synchroniser « %1$s » ?</string>
+    <string name="downloads_stop_sync_body">Cette collection ne sera plus disponible hors connexion.</string>
+    <string name="downloads_stop_sync_choice">Et les titres téléchargés ? Si vous les gardez, ils restent comme vos propres téléchargements.</string>
+    <string name="downloads_stop_sync_delete">Supprimer les titres</string>
+    <string name="downloads_stop_sync_keep">Garder les titres</string>
+    <string name="downloads_storage_free">Libre : %1$s</string>
+    <string name="downloads_wait_offline">Vous êtes hors connexion ; les téléchargements reprendront une fois reconnecté.</string>
+    <string name="downloads_wait_wifi">« Wi-Fi uniquement » est activé ; les téléchargements démarreront en Wi-Fi.</string>
+    <string name="downloads_wait_paused">La synchronisation est suspendue.</string>
+    <string name="downloads_wait_metered">La synchronisation est désactivée en données mobiles ; en attente du Wi-Fi.</string>
+    <string name="downloads_wait_cap">Limite de stockage de synchronisation atteinte (%1$s / %2$s) ; aucun nouveau titre n\'est téléchargé.</string>
+</resources>

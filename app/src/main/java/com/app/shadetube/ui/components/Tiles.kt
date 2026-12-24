@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
@@ -117,8 +118,8 @@ fun RecentTile(
 
 /**
  * "Senin için yapıldı" card: 168×104, surface2, 1dp surface3 border, corner 12, padding 12. Top: mono overline 10
- * in the card's own [tint]; bottom: 17/700 title (2 lines). Top-right: the crescent mark (a 90dp circle minus an
- * offset 90dp circle) in [tint], clipped by the card.
+ * in the card's own [tint]; bottom: 17/700 title (2 lines). Top-right: the brand mark (a 90dp disc) in [tint],
+ * clipped by the card.
  */
 @Composable
 fun MadeForYouCard(
@@ -140,7 +141,7 @@ fun MadeForYouCard(
             .border(1.dp, x.surface3, shape)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
-        Canvas(Modifier.fillMaxSize()) { drawCardCrescent(tint) }
+        Canvas(Modifier.fillMaxSize()) { drawCardMark(tint) }
         Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(
                 overline.uppercase(java.util.Locale.forLanguageTag(Locale.current.toLanguageTag())),
@@ -154,25 +155,35 @@ fun MadeForYouCard(
     }
 }
 
-private fun DrawScope.drawCardCrescent(tint: Color) {
-    val r = 45.dp.toPx()
-    val c = Offset(size.width - 18.dp.toPx(), 20.dp.toPx())
-    val cut = c + Offset(8.dp.toPx(), -10.dp.toPx())
-    val a = Path().apply { addOval(Rect(c, r)) }
-    val b = Path().apply { addOval(Rect(cut, r)) }
-    drawPath(Path.combine(PathOperation.Difference, a, b), tint)
+private fun DrawScope.drawCardMark(tint: Color) {
+    // The brand disc, oversized and clipped by the card's top-right corner.
+    drawLogoMark(Offset(size.width - 18.dp.toPx(), 20.dp.toPx()), 45.dp.toPx(), tint)
 }
 
+/** Brand mark proportions (design/phase1/handoff/brand/ShadeTube.svg): ring hole and center dot radii / disc radius. */
+const val LOGO_RING_RATIO = 0.2907f
+const val LOGO_DOT_RATIO = 0.1163f
+
+/** Share of [color]'s alpha on the mark's right half (the logo's 40 % ink shade over the disc). */
+const val LOGO_SHADE_ALPHA = 0.6f
+
 /**
- * The brand crescent (logo mark): big circle minus offset circle minus the record-hole dot, in a 64-unit box.
- * Same geometry as res/drawable/logo_mark.xml; drawn in code so it can take any color (accent, ink, white).
+ * The brand mark (a record): a disc with the ring around the center cut out, the center dot, and the right half
+ * shaded. One [color]; the shade is the same color at [LOGO_SHADE_ALPHA]. Same geometry as res/drawable/logo_mark.xml.
  */
+fun DrawScope.drawLogoMark(center: Offset, radius: Float, color: Color) {
+    val disc = Path().apply { addOval(Rect(center, radius)) }
+    val hole = Path().apply { addOval(Rect(center, radius * LOGO_RING_RATIO)) }
+    val body = Path.combine(PathOperation.Difference, disc, hole)
+    clipRect(right = center.x) { drawPath(body, color) }
+    clipRect(left = center.x) { drawPath(body, color.copy(alpha = color.alpha * LOGO_SHADE_ALPHA)) }
+    drawCircle(color, radius * LOGO_DOT_RATIO, center)
+}
+
+/** The brand mark at [size], drawn in code so it can take any color (accent, ink, white). */
 @Composable
-fun CrescentMark(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = ShadeTheme.accent.accent) {
+fun LogoMark(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = ShadeTheme.accent.accent) {
     Canvas(modifier.size(size)) {
-        val k = this.size.minDimension / 64f
-        fun circle(cx: Float, cy: Float, r: Float) = Path().apply { addOval(Rect(Offset(cx * k, cy * k), r * k)) }
-        val crescent = Path.combine(PathOperation.Difference, circle(32f, 32f, 26f), circle(41f, 26f, 21f))
-        drawPath(Path.combine(PathOperation.Difference, crescent, circle(24f, 38f, 5f)), color)
+        drawLogoMark(center, this.size.minDimension / 2f, color)
     }
 }

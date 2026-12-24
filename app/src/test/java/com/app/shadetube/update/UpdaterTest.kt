@@ -1,5 +1,6 @@
 package com.app.shadetube.update
 
+import com.app.shadetube.BuildConfig
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
@@ -129,7 +130,7 @@ class UpdaterTest {
         throwsUpdate(UpdateError.BadRelease, "parse") { Releases.parse("{not json") }
         throwsUpdate(UpdateError.BadRelease, "tag_name") { Releases.parse("""{"name":"x"}""") }
         throwsUpdate(UpdateError.BadRelease, "tag_name") { Releases.parse("[1,2]") }
-        assertEquals("https://api.github.com/repos/shadesofdeath/ShadeTubeAndroid/releases/latest", Releases.LATEST_URL)
+        assertEquals("https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest", Releases.LATEST_URL)
     }
 
     @Test

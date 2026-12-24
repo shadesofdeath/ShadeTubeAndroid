@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/search. French. -->
+<resources>
+    <string name="search_tab_all">Tout</string>
+    <string name="search_tab_empty">Aucun résultat dans cet onglet</string>
+    <string name="search_no_results_body">Vérifiez l\'orthographe ou cherchez autre chose.</string>
+    <string name="search_browse_sub">Tags MusicBrainz</string>
+    <string name="search_remove_recent_cd">Supprimer la recherche « %1$s »</string>
+    <string name="search_clipboard_link">Lien dans le presse-papiers</string>
+    <string name="search_genre_empty">Rien trouvé pour ce genre</string>
+    <string name="search_link_generic">Lien</string>
+    <string name="search_link_verb_play_song">Lire le titre</string>
+    <string name="search_link_verb_play_video">Lire la vidéo comme un titre</string>
+    <string name="search_link_verb_import">Importer la playlist</string>
+    <string name="search_link_verb_open_album">Ouvrir l\'album</string>
+    <string name="search_link_verb_open_playlist">Ouvrir la playlist</string>
+    <string name="search_link_verb_open_artist">Ouvrir l\'artiste</string>
+    <string name="search_link_unsupported_title">Impossible d\'ouvrir ce lien</string>
+    <string name="search_link_unsupported_body">Les liens de titres, d\'albums, de playlists et d\'artistes sont pris en charge.</string>
+    <string name="search_link_connect_title">Connecter Spotify</string>
+    <string name="search_link_connect_body">%1$s · Connectez votre compte Spotify pour l\'ouvrir</string>
+    <string name="search_link_connect">Connecter</string>
+    <string name="search_link_fail_spotify_track">Ce titre est introuvable sur Spotify</string>
+    <string name="search_link_fail_mb_recording">Cet enregistrement est introuvable sur MusicBrainz</string>
+    <string name="search_link_fail_mb_release">Cet album est introuvable sur MusicBrainz</string>
+    <string name="search_link_fail_youtube">Impossible d\'ouvrir cette vidéo YouTube</string>
+    <string name="search_link_fail_live">Les diffusions en direct ne peuvent pas être lues</string>
+    <string name="search_genre_turkish_pop">Pop turque</string>
+    <string name="search_genre_anatolian_rock">Rock anatolien</string>
+    <string name="search_genre_arabesque">Arabesk</string>
+    <string name="search_genre_turkish_folk">Folk turc</string>
+    <string name="search_genre_rock">Rock</string>
+    <string name="search_genre_hiphop">Hip-hop</string>
+    <string name="search_genre_electronic">Électronique</string>
+    <string name="search_genre_jazz">Jazz</string>
+    <string name="search_genre_classical">Classique</string>
+    <string name="search_genre_metal">Metal</string>
+    <string name="search_genre_indie">Indé</string>
+    <string name="search_genre_rnb">R&amp;B</string>
+    <string name="search_genre_lofi">Lo-fi</string>
+    <string name="search_genre_ambient">Ambient</string>
+    <string name="search_genre_soul">Soul</string>
+    <string name="search_genre_blues">Blues</string>
+</resources>

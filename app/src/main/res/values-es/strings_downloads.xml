@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by ui/downloads (docs/UI.md). Spanish. -->
+<resources>
+    <string name="downloads_cancel_cd">Cancelar descarga</string>
+    <string name="downloads_queued">En cola</string>
+    <string name="downloads_failed">Descargas fallidas</string>
+    <string name="downloads_retry_all">Reintentar todo</string>
+    <string name="downloads_swipe_hint">Desliza una canción a la izquierda para eliminarla.</string>
+    <string name="downloads_syncing">Sincronizando…</string>
+    <string name="downloads_delete_title">¿Eliminar descarga?</string>
+    <string name="downloads_delete_body">\"%1$s\" se elimina del dispositivo. Si una colección sincronizada la incluye, se excluye y no se vuelve a descargar.</string>
+    <string name="downloads_err_no_match">No se encontró coincidencia en YouTube</string>
+    <string name="downloads_err_unavailable">Vídeo no disponible</string>
+    <string name="downloads_err_rate_limited">YouTube está limitando las solicitudes; inténtalo más tarde</string>
+    <string name="downloads_err_network">Conexión perdida</string>
+    <string name="downloads_err_io">No se pudo escribir el archivo</string>
+    <string name="downloads_err_other">Error en la descarga</string>
+    <string name="downloads_excluded_empty">No hay canciones excluidas.</string>
+    <string name="downloads_restore">Restaurar</string>
+    <string name="downloads_restore_all">Restaurar todo</string>
+    <string name="downloads_rule_never">Aún sin sincronizar</string>
+    <string name="downloads_rule_synced">Al día · %1$s</string>
+    <string name="downloads_rule_source_missing">Sin conexión a Spotify; se mantiene la última lista</string>
+    <string name="downloads_rule_not_found">Colección no encontrada</string>
+    <string name="downloads_rule_rate_limited">Spotify está limitando las solicitudes; se reintentará en breve</string>
+    <string name="downloads_rule_network">No se pudo obtener la lista: error de conexión</string>
+    <string name="downloads_stop_sync">Dejar de sincronizar</string>
+    <string name="downloads_stop_sync_title">¿Dejar de sincronizar \"%1$s\"?</string>
+    <string name="downloads_stop_sync_body">Esta colección dejará de estar disponible sin conexión.</string>
+    <string name="downloads_stop_sync_choice">¿Qué hacemos con las canciones descargadas? Si las conservas, quedarán como descargas propias.</string>
+    <string name="downloads_stop_sync_delete">Eliminar canciones</string>
+    <string name="downloads_stop_sync_keep">Conservar canciones</string>
+    <string name="downloads_storage_free">Libre: %1$s</string>
+    <string name="downloads_wait_offline">Estás sin conexión; las descargas empezarán cuando vuelvas a tenerla.</string>
+    <string name="downloads_wait_wifi">\"Solo con Wi-Fi\" está activado; las descargas empezarán con Wi-Fi.</string>
+    <string name="downloads_wait_paused">La sincronización está en pausa.</string>
+    <string name="downloads_wait_metered">La sincronización con datos móviles está desactivada; esperando Wi-Fi.</string>
+    <string name="downloads_wait_cap">Se alcanzó el límite de almacenamiento de sincronización (%1$s / %2$s); no se descargan canciones nuevas.</string>
+</resources>

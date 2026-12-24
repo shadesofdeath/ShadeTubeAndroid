@@ -55,7 +55,10 @@ import com.app.shadetube.ui.components.SkeletonBox
 import com.app.shadetube.ui.components.SkeletonLine
 import com.app.shadetube.ui.components.SourceBadge
 import com.app.shadetube.ui.components.formatDuration
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.shadetube.ui.nav.LocalNavigator
+import com.app.shadetube.ui.nowplaying.ItemKind
+import com.app.shadetube.ui.nowplaying.NowPlayingTexts
 import com.app.shadetube.ui.shell.ShellMessages
 import com.app.shadetube.ui.theme.ShadeMono
 import com.app.shadetube.ui.theme.ShadeTheme
@@ -96,6 +99,19 @@ fun SourcePickerSheet(track: Track, onDismiss: () -> Unit) {
     }
     ShadeBottomSheet(onDismissRequest = { preview.stop(); onDismiss() }) {
         SheetHeader(stringRes(R.string.source_title), subtitle = listOf(track.name, track.artistLine).filter { it.isNotEmpty() }.joinToString(" · "))
+        // what plays now: quality and match (Now Playing itself only shows the short form)
+        val source by AppGraph.player.source.collectAsStateWithLifecycle()
+        val status by AppGraph.player.status.collectAsStateWithLifecycle()
+        val playing by AppGraph.player.current.collectAsStateWithLifecycle()
+        if (playing?.id == track.id && source.match != null) {
+            NowPlayingTexts.source(res, source, status, ItemKind.Song, downloaded = false)?.let {
+                Text(
+                    stringRes(R.string.np_source_playing).format(it),
+                    Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                    style = MaterialTheme.typography.bodySmall, color = ShadeTheme.extras.text2,
+                )
+            }
+        }
         when (val s = state) {
             Candidates.Loading -> Column(Modifier.padding(bottom = 16.dp)) { repeat(4) { CandidateSkeleton() } }
             is Candidates.Failed -> ErrorState(onRetry = { attempt++ }, body = s.reason)

@@ -24,6 +24,19 @@ class WidgetAction : ActionCallback {
         const val PREVIOUS = "previous"
         const val SHUFFLE = "shuffle"
         const val LIKE = "like"
+
+        /**
+         * Play / pause from outside the app (widgets, the Quick Settings tile). Call on the main thread. With nothing loaded it
+         * starts Liked Songs, like an empty voice request.
+         */
+        suspend fun playPause(m: PlaybackModule) {
+            val p = m.player
+            if (p.currentTrack == null) {
+                if (!VoiceSearch.play(m, VoiceRequest(""))) Log.i("widget", "play: nothing to play")
+            } else {
+                p.togglePause()
+            }
+        }
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
@@ -32,11 +45,7 @@ class WidgetAction : ActionCallback {
             val m = PlaybackModule.instance ?: return@withContext
             val p = m.player
             when (cmd) {
-                PLAY_PAUSE -> if (p.currentTrack == null) {
-                    if (!VoiceSearch.play(m, VoiceRequest(""))) Log.i("widget", "play: nothing to play")
-                } else {
-                    p.togglePause()
-                }
+                PLAY_PAUSE -> playPause(m)
                 NEXT -> p.next()
                 PREVIOUS -> p.previous()
                 SHUFFLE -> m.smartShuffle.cycleMode()

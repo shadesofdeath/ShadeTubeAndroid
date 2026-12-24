@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Owned by ui/profile (docs/UI.md). Turkish (default). -->
+<!-- Owned by ui/profile (docs/UI.md). English (default). -->
 <resources>
-    <string name="profile_title">Profil</string>
-    <string name="profile_guest">Misafir</string>
-    <string name="profile_guest_body">Spotify\'a bağlanınca kitaplığın ve listelerin burada olur.</string>
-    <string name="profile_group_library">Dinleme</string>
-    <string name="profile_group_app">Uygulama</string>
-    <string name="profile_top_artist">en çok: %1$s</string>
-    <string name="profile_unit_h">sa</string>
-    <string name="profile_unit_min">dk</string>
-    <string name="profile_week_empty">Bu hafta henüz dinleme yok.</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_guest">Guest</string>
+    <string name="profile_guest_body">Connect Spotify to bring your library and playlists.</string>
+    <string name="profile_group_library">Listening</string>
+    <string name="profile_group_app">App</string>
+    <string name="profile_top_artist">top: %1$s</string>
+    <string name="profile_unit_h">h</string>
+    <string name="profile_unit_min">min</string>
+    <string name="profile_week_empty">No listening this week yet.</string>
 </resources>

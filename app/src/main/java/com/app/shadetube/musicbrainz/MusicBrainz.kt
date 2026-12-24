@@ -192,6 +192,15 @@ object MusicBrainz {
         return MbParse.rankRecordingSearch(hits, query, freeText, limit)
     }
 
+    /** Recordings with their albums for a Lucene [query], for tagging files (see TagLookup). */
+    suspend fun recordingReleases(query: String, limit: Int = 100): List<MbParse.RecordingRelease> =
+        if (query.isEmpty()) emptyList()
+        else MbParse.parseRecordingReleases(mbGet("recording?query=${enc(query)}&limit=$limit", MbNet.Ttl.SEARCH))
+
+    /** Artist, first date and genre of an album. */
+    suspend fun albumDetails(releaseGroupId: String): MbParse.AlbumDetails =
+        MbParse.parseAlbumDetails(mbGet("release-group/$releaseGroupId?inc=artist-credits+genres", MbNet.Ttl.LOOKUP))
+
     suspend fun search(query: String, limit: Int = 12): SearchResults = SearchResults(
         artists = searchArtists(query, maxOf(1, limit / 2)),
         albums = searchAlbums(query, limit),
@@ -237,6 +246,16 @@ object MusicBrainz {
         if (releaseId.isEmpty()) return a
         val release = mbGet("release/$releaseId?inc=recordings+artist-credits+labels+media", MbNet.Ttl.LOOKUP)
         return MbParse.applyRelease(a, release)
+    }
+
+    class AlbumForFiles(val details: MbParse.AlbumDetails, val tracks: List<MbParse.AlbumTrack>)
+
+    /** An album with its genre and the tracks of the edition that suits [songs] files. */
+    suspend fun albumForFiles(releaseGroupId: String, songs: Int): AlbumForFiles {
+        val rg = mbGet("release-group/$releaseGroupId?inc=artist-credits+releases+genres+media", MbNet.Ttl.LOOKUP)
+        val releaseId = MbParse.pickReleaseFor(rg, songs)
+        val release = if (releaseId.isEmpty()) null else mbGet("release/$releaseId?inc=recordings+artist-credits+labels+media", MbNet.Ttl.LOOKUP)
+        return AlbumForFiles(MbParse.parseAlbumDetails(rg), MbParse.parseAlbumTracks(release))
     }
 
     /** The release group of one release (a pasted musicbrainz.org/release/ link). "" when MusicBrainz names none. */

@@ -13,12 +13,15 @@ import com.app.shadetube.ui.broadcast.PodcastEpisodeScreen
 import com.app.shadetube.ui.broadcast.PodcastShowScreen
 import com.app.shadetube.ui.broadcast.RadioListScreen
 import com.app.shadetube.ui.collection.CollectionScreen
+import com.app.shadetube.ui.collection.SmartListEditorScreen
 import com.app.shadetube.ui.collection.SmartListScreen
 import com.app.shadetube.ui.downloads.DownloadsScreen
 import com.app.shadetube.ui.home.HomeScreen
 import com.app.shadetube.ui.home.HomeSectionScreen
 import com.app.shadetube.ui.library.LibraryScreen
+import com.app.shadetube.ui.localfiles.BatchTagScreen
 import com.app.shadetube.ui.localfiles.LocalFilesScreen
+import com.app.shadetube.ui.localfiles.TagEditorScreen
 import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.onboarding.WelcomeScreen
 import com.app.shadetube.ui.profile.ProfileScreen
@@ -58,6 +61,7 @@ private fun ScreenBody(screen: Screen, contentPadding: PaddingValues, onWelcomeD
         is Screen.Broadcast -> key(screen.tab) { BroadcastScreen(contentPadding, screen.tab) }
         is Screen.Collection -> CollectionScreen(contentPadding, screen.kind, screen.id, screen.autoplay)
         is Screen.SmartList -> SmartListScreen(contentPadding, screen.id)
+        is Screen.SmartListEditor -> SmartListEditorScreen(contentPadding, screen.id)
         is Screen.Artist -> ArtistScreen(contentPadding, screen.id)
         is Screen.HomeSection -> HomeSectionScreen(contentPadding, screen.key)
         is Screen.RadioList -> RadioListScreen(contentPadding, screen.kind, screen.value, screen.title)
@@ -71,6 +75,8 @@ private fun ScreenBody(screen: Screen, contentPadding: PaddingValues, onWelcomeD
         Screen.Blocklist -> BlocklistScreen(contentPadding)
         Screen.Downloads -> DownloadsScreen(contentPadding)
         Screen.LocalFiles -> LocalFilesScreen(contentPadding)
+        is Screen.TagEditor -> TagEditorScreen(contentPadding, screen.trackId)
+        is Screen.TagBatch -> BatchTagScreen(contentPadding, screen.trackIds)
         Screen.Welcome -> WelcomeScreen(contentPadding, onWelcomeDone)
         is Screen.Import -> ImportScreen(contentPadding, screen.pendingFromIntent, screen.youtubeUrl)
     }

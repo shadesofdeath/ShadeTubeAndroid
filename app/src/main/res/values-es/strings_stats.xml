@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by ui/stats (docs/UI.md). Spanish. -->
+<resources>
+    <string name="stats_show_less">Ver menos</string>
+    <string name="stats_streams">Reproducciones</string>
+    <string name="stats_songs">Canciones</string>
+    <string name="stats_artists">Artistas</string>
+    <string name="stats_new_artists">Artistas nuevos</string>
+    <string name="stats_active_days">Días activos</string>
+    <string name="stats_longest_streak">Racha más larga</string>
+    <string name="stats_various_artists">Varios artistas</string>
+    <string name="stats_empty_title">No hay escuchas en este periodo</string>
+    <string name="stats_empty_body">Tus estadísticas crecen a medida que escuchas. También puedes importar tu historial de Spotify.</string>
+    <string name="stats_heatmap_sub">¿Cuándo escuchas? Toca una celda.</string>
+    <string name="stats_heatmap_cd">Mapa de calor de escucha por día y hora</string>
+    <string name="stats_history">Historial</string>
+    <string name="stats_import_sub">Exportación de datos de la cuenta de Spotify (JSON o ZIP)</string>
+    <string name="stats_import_reading">Leyendo… %1$d / %2$d</string>
+    <string name="stats_import_merging">Combinando…</string>
+    <string name="stats_import_busy">Ya hay una importación en curso.</string>
+    <string name="stats_import_unavailable">El historial aún no se ha cargado; inténtalo en un momento.</string>
+    <string name="stats_import_failed">Error al importar: %1$s</string>
+    <string name="stats_import_write_failed">No se pudo guardar el historial; no ha cambiado nada.</string>
+    <string name="stats_import_no_history">Los archivos elegidos no contienen historial de escucha de Spotify.</string>
+    <string name="stats_import_nothing_new">Este historial ya se importó; no hay nada nuevo.</string>
+    <string name="stats_import_done">%1$d reproducciones añadidas · %2$d duplicados omitidos.</string>
+    <string name="stats_import_unreadable">%1$d archivos no se pudieron leer.</string>
+    <string name="stats_imported_count">%1$d reproducciones importadas</string>
+    <string name="stats_remove_imported">Quitar el historial importado</string>
+    <string name="stats_remove_imported_title">¿Quitar las reproducciones importadas?</string>
+    <string name="stats_remove_imported_body">Se eliminan las %1$d reproducciones importadas de Spotify. Lo que escuchaste en ShadeTube se conserva.</string>
+    <string name="stats_clear">Borrar historial de escucha</string>
+    <string name="stats_clear_title">¿Borrar todo el historial?</string>
+    <string name="stats_clear_body">Se eliminan todas las reproducciones, de este dispositivo e importadas. Esta acción no se puede deshacer.</string>
+    <string name="stats_year_title">Resumen de %1$d</string>
+    <string name="stats_year_empty_title">No hay escuchas en %1$d</string>
+    <string name="stats_year_empty_body">No hay reproducciones registradas en este año.</string>
+    <string name="stats_first_stream">Primera canción del año</string>
+    <string name="stats_by_month">Por mes</string>
+    <string name="stats_by_weekday">Por día de la semana</string>
+    <string name="stats_top_month">Tu mes top: %1$s</string>
+    <string name="stats_top_weekday">Tu día top: %1$s</string>
+    <string name="stats_story_minutes">minutos escuchados</string>
+    <string name="stats_story_counts">%1$d reproducciones · %2$d canciones · %3$d artistas</string>
+    <string name="stats_story_top_artist">Artista del año</string>
+    <string name="stats_story_cd">Tarjeta de historia del resumen de %1$d</string>
+    <string name="stats_share_unavailable">Compartir no está disponible en este dispositivo (requiere Android 10 o posterior).</string>
+</resources>

@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "ShadeTube"
 include(":app")
+include(":baselineprofile")
  

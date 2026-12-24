@@ -198,7 +198,9 @@ object LocalScanner {
                             } catch (t: Throwable) {
                                 null
                             }
-                            if (e == null) ok[i] = false else entries[i] = e
+                            // A file whose tags were edited here stays as old as it was.
+                            val added = prev[found[i].path.lowercase(Locale.ROOT)]?.addedAt ?: 0
+                            if (e == null) ok[i] = false else entries[i] = if (added > 0) e.copy(addedAt = added) else e
                             val d = done.incrementAndGet()
                             o.progress?.invoke(d, total)
                         }

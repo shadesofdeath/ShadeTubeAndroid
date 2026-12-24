@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="custom_list_matches">
+        <item quantity="one">%d titre correspond</item>
+        <item quantity="many">%d titres correspondent</item>
+        <item quantity="other">%d titres correspondent</item>
+    </plurals>
+    <plurals name="custom_plays">
+        <item quantity="one">%d écoute</item>
+        <item quantity="many">%d écoutes</item>
+        <item quantity="other">%d écoutes</item>
+    </plurals>
+    <plurals name="custom_last_days">
+        <item quantity="one">dans le dernier %d jour</item>
+        <item quantity="many">dans les %d derniers jours</item>
+        <item quantity="other">dans les %d derniers jours</item>
+    </plurals>
+    <plurals name="custom_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+</resources>

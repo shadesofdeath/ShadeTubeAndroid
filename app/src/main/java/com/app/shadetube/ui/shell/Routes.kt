@@ -1,6 +1,7 @@
 package com.app.shadetube.ui.shell
 
 import android.net.Uri
+import androidx.navigation.NavBackStackEntry
 import com.app.shadetube.catalog.LIKED_SONGS_URI
 import com.app.shadetube.library.CollectionKind
 import com.app.shadetube.library.Destination
@@ -22,6 +23,9 @@ internal object Routes {
     fun root(tab: Tab) = "${tab.name}/root"
     fun detailPattern(tab: Tab) = "${tab.name}/s/{$ARG}"
     fun detail(tab: Tab, screen: Screen) = "${tab.name}/s/${Uri.encode(ScreenCodec.encode(screen))}"
+
+    /** The detail screen of a back stack entry; null for a tab root. */
+    fun screenOf(entry: NavBackStackEntry?): Screen? = entry?.arguments?.getString(ARG)?.let(ScreenCodec::decode)
 
     /** The decoded detail argument is an import screen. */
     fun isImport(code: String?): Boolean = code != null && ScreenCodec.decode(code) is Screen.Import
@@ -46,6 +50,7 @@ internal object ScreenCodec {
         is Screen.Broadcast -> join("Broadcast", s.tab.name)
         is Screen.Collection -> join("Collection", s.kind.name, s.id, s.autoplay)
         is Screen.SmartList -> join("SmartList", s.id)
+        is Screen.SmartListEditor -> join("SmartListEditor", s.id)
         is Screen.Artist -> join("Artist", s.id)
         is Screen.HomeSection -> join("HomeSection", s.key)
         is Screen.RadioList -> join("RadioList", s.kind.name, s.value, s.title)
@@ -59,6 +64,8 @@ internal object ScreenCodec {
         Screen.Blocklist -> join("Blocklist")
         Screen.Downloads -> join("Downloads")
         Screen.LocalFiles -> join("LocalFiles")
+        is Screen.TagEditor -> join("TagEditor", s.trackId)
+        is Screen.TagBatch -> join("TagBatch", s.trackIds.joinToString(","))
         Screen.Welcome -> join("Welcome")
         is Screen.Import -> join("Import", s.pendingFromIntent, s.youtubeUrl)
     }
@@ -73,6 +80,7 @@ internal object ScreenCodec {
             "Broadcast" -> Screen.Broadcast(BroadcastTab.valueOf(a(1)))
             "Collection" -> Screen.Collection(CollectionKind.valueOf(a(1)), a(2), a(3).toBoolean())
             "SmartList" -> Screen.SmartList(a(1))
+            "SmartListEditor" -> Screen.SmartListEditor(a(1))
             "Artist" -> Screen.Artist(a(1))
             "HomeSection" -> Screen.HomeSection(a(1))
             "RadioList" -> Screen.RadioList(RadioListKind.valueOf(a(1)), a(2), a(3))
@@ -86,6 +94,8 @@ internal object ScreenCodec {
             "Blocklist" -> Screen.Blocklist
             "Downloads" -> Screen.Downloads
             "LocalFiles" -> Screen.LocalFiles
+            "TagEditor" -> Screen.TagEditor(a(1))
+            "TagBatch" -> Screen.TagBatch(a(1).split(',').filter { it.isNotEmpty() })
             "Welcome" -> Screen.Welcome
             "Import" -> Screen.Import(a(1).toBoolean(), a(2))
             else -> null

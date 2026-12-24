@@ -1,13 +1,15 @@
 import java.util.Properties
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
-    // The UI language is picked in the app (Settings › Görünüm › Dil): every language must ship in the base APK.
+    // The UI language is picked in the app (Settings › Appearance › Language): every language must ship in the base APK.
     bundle {
         language {
             enableSplit = false
@@ -23,8 +25,13 @@ android {
         minSdk = 28
         targetSdk = 37
         // versionName must equal the GitHub release tag the APK is attached to (update/Updater verifies it).
-        versionCode = 70
-        versionName = "0.7.0"
+        versionCode = 80
+        versionName = "0.8.0"
+
+        // GitHub repository for in-app updates, the About link and User-Agents. Override with
+        // -Pshadetube.githubRepo=owner/name or in gradle.properties.
+        val githubRepo = providers.gradleProperty("shadetube.githubRepo").getOrElse("feguino/ShadeTubeAndroid")
+        buildConfigField("String", "GITHUB_REPO", "\"$githubRepo\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -74,6 +81,17 @@ android {
     }
 }
 
+// The Baseline Profile plugin adds nonMinified* and benchmark* copies of the release build types. They only run on
+// test devices, so without a release key they get the debug key and can be installed.
+androidComponents {
+    onVariants { variant ->
+        val type = variant.buildType ?: return@onVariants
+        if ((type.startsWith("nonMinified") || type.startsWith("benchmark")) && !rootProject.file("keystore.properties").exists()) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -105,6 +123,9 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.jump3r) // pure-Java LAME port (LGPL): MP3 downloads without the NDK
+    // Installs the Baseline Profile (src/main/generated/baselineProfiles) on devices that don't get it from Play.
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
@@ -114,4 +135,20 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Resolve external artifacts without scheduling compilation or APK packaging.
+tasks.register("downloadDependencies") {
+    group = "build setup"
+    description = "Downloads app and test libraries into the Gradle cache."
+    configurations.filter {
+        it.isCanBeResolved && (it.name.endsWith("CompileClasspath") || it.name.endsWith("RuntimeClasspath"))
+    }.forEach { configuration ->
+        inputs.files(configuration.incoming.artifactView {
+            componentFilter { it is ModuleComponentIdentifier }
+        }.files)
+    }
+    doLast {
+        logger.lifecycle("Resolved ${inputs.files.files.size} dependency files.")
+    }
 }

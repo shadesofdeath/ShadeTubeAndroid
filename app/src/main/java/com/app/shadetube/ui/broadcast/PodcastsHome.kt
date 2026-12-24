@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.app.shadetube.ui.nav.ScrollToTopEffect
-import com.app.shadetube.ui.nav.Tab
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -74,7 +72,6 @@ internal fun PodcastsHome(contentPadding: PaddingValues) {
     PodcastEventMessages()
 
     val listState = rememberLazyListState()
-    ScrollToTopEffect(Tab.Broadcast, listState)
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
         EpisodeInteractions(vm, showShowLink = true) { onLongClick, onDownload ->
             LazyColumn(

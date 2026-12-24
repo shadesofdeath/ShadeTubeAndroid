@@ -1,61 +1,61 @@
-ShadeTube adında bir Android müzik uygulaması için sıfırdan, özgün bir arayüz ve eksiksiz bir geliştirici handoff paketi tasarlamanı istiyorum. Uygulama Kotlin + Jetpack Compose ile yazılacak; tasarımın doğrudan koda çevrilebilir olması şart.
+I want you to design a completely original interface and an exhaustive developer handoff package from scratch for an Android music app called ShadeTube. The app will be written in Kotlin + Jetpack Compose, and the design must be directly convertible into code.
 
-## Uygulama ne yapıyor
-ShadeTube, kullanıcının Spotify hesabındaki kitaplığı (çalma listeleri, beğenilen şarkılar, kaydedilen albümler, takip edilen sanatçılar, kişisel ana sayfa akışı) gösteren, ama her şarkıyı YouTube'daki eşleşen kayıttan çalan bir müzik çalar. Reklam yok, Premium gerekmiyor. Spotify bağlamadan da açık müzik kataloğuyla (MusicBrainz) kullanılabiliyor. Ayrıca internet radyosu, podcast, yerel müzik dosyaları, MP3 indirme, senkronize şarkı sözleri ve dinleme istatistikleri var. Hiçbir sunucusu yok, veri toplamıyor; kullanıcı kitlesi müziği ciddiye alan, reklamdan bıkmış, "hafif ve hızlı" uygulama seven insanlar.
+## What the app does
+ShadeTube is a music player that displays a user's Spotify library (playlists, liked songs, saved albums, followed artists, and personalized home feed), but plays each track from the matching recording on YouTube. It has no ads and requires no Premium subscription. It can also be used without Spotify through an open music catalog (MusicBrainz). It also includes internet radio, podcasts, local music files, MP3 downloads, synchronized lyrics, and listening statistics. It has no servers and collects no data. Its audience consists of people who take music seriously, are tired of ads, and prefer an app that is lightweight and fast.
 
-## Görsel kimlik — sen oluştur
-- Spotify, YouTube Music veya jenerik Material 3 kopyası OLMASIN. Kendine ait, akılda kalan, karakterli bir kimlik istiyorum. Logoyu, uygulama ikonunu, renk paletini, tipografiyi, ikon setini, şekil dilini ve hareket dilini sen belirle.
-- Koyu tema öncelikli; açık tema da tam karşılığıyla olacak. Sistem teması seçeneği.
-- Vurgu rengi 3 modda çalışmalı: çalan şarkının albüm kapağından otomatik çıkarılan renk (varsayılan), kullanıcının seçtiği sabit renk, Material You (duvar kağıdı rengi). Bu yüzden tasarımı tek bir renge bağımlı kurma; ekranları en az iki farklı vurgu rengiyle göster ve kapaktan renk çıkarma kuralını (doygunluk/açıklık sınırları, vurgunun üstündeki yazının kontrast kuralı, türetilmiş tonlar) tanımla.
-- Tipografi: Google Fonts'ta bulunan, OFL lisanslı fontlar seç (Android'de res/font ile kullanılacak). Süreler, sayaçlar, bitrate gibi teknik bilgiler için tabular rakamlı ikincil bir font kullanabilirsin.
-- Material 3 davranışlarını kullan (bottom sheet, snackbar, navigation bar, predictive back, edge-to-edge, pull-to-refresh) ama görünüş tamamen ShadeTube'a ait olsun.
-- Arayüz dili Türkçe. Uygulama 11 dili destekliyor (TR, EN, DE, ES, FR, PT-BR, RU, UK, ID, JA, KO); kritik bileşenlerin uzun Almanca/Rusça metinle taşmadığını da göster.
+## Visual identity — you create it
+- It must not resemble Spotify, YouTube Music, or a generic Material 3 clone. I want a memorable, distinctive identity of its own. Choose the logo, app icon, color palette, typography, icon set, shape language, and motion language.
+- Dark theme is the priority; a complete light-theme counterpart must also be provided. Include a system theme option.
+- The accent color must work in three modes: a color automatically extracted from the artwork of the currently playing track (default), a fixed color selected by the user, and Material You (wallpaper color). Do not make the design depend on one single color. Show the screens with at least two different accent colors and define the artwork extraction rules (saturation/lightness limits, contrast rules for text over accents, and derived tones).
+- Typography: choose OFL-licensed fonts available on Google Fonts (for use via `res/font/` on Android). You may use a secondary tabular-number font for technical information such as durations, counters, and bitrate.
+- Use Material 3 behaviors (bottom sheet, snackbar, navigation bar, predictive back, edge-to-edge, and pull-to-refresh), but make the appearance entirely ShadeTube-specific.
+- The interface language is Turkish. The app supports 11 languages (TR, EN, DE, ES, FR, PT-BR, RU, UK, ID, JA, KO); demonstrate that critical components do not overflow with longer German or Russian text.
 
-## Navigasyon
-Alt navigation bar + her ekranda navigasyon barının üstünde duran mini oynatıcı. Sekme sayısını ve hangi bölümlerin nerede duracağını sen öner (Ana sayfa, Ara, Kitaplık, Radyo/Podcast, İndirilenler, İstatistikler, Ayarlar). Kararını gerekçesiyle yaz ve bir navigasyon haritası çiz.
+## Navigation
+Bottom navigation bar, plus a mini player fixed above the navigation bar on every screen. Recommend the number of tabs and decide where each section belongs (Home, Search, Library, Radio/Podcast, Downloads, Statistics, Settings). Explain the rationale and draw a navigation map.
 
-## Ekranlar (412×915dp telefon, koyu tema; ana ekranlar açık temada da)
-1. Splash (Android 12+ SplashScreen API uyumlu).
-2. Karşılama / giriş: "Spotify'a bağlan" (Spotify'ın kendi giriş sayfası WebView'da açılır, uygulama şifreyi görmez) veya "Spotify olmadan keşfet". Bildirim ve müzik dosyası izin istekleri.
-3. Ana sayfa: selamlama; Son çalınanlar; Sana özel (Daily Mix, Discover Weekly gibi Spotify listeleri); Senin için yapıldı (cihazda üretilen akıllı listeler: günlük mixler, Bu ayın favorileri, Yeni keşiflerin, Yeniden keşfet, Unutulan beğeniler, Tüm zamanların en iyileri, 2025'in en iyileri); Yeni çıkanlar; Popüler sanatçılar; Çalma listelerin; "X dinleyenler bunları da seviyor".
-4. Ara: arama kutusu, son aramalar, tür/kategori karoları, sonuç sekmeleri (Şarkılar, Albümler, Sanatçılar, Listeler, Podcastler). Spotify/YouTube linki yapıştırılınca "Link algılandı — aç / çal" kartı.
-5. Kitaplık: filtre çipleri (Listeler, Albümler, Sanatçılar, İndirilenler, Yerel, Podcastler), liste klasörleri, en üstte sabit Beğenilen Şarkılar, grid/liste görünümü, sıralama, "+" ile yeni liste veya içe aktar.
-6. Çalma listesi detayı: kapak, başlık, sahibi, şarkı sayısı ve toplam süre; Çal, Karıştır, Geliştir, Çevrimdışı yap, Diğer. "Geliştir" açılınca listeye uyan önerilen şarkılar aralara karışır, "Önerilen" işaretiyle görünür; her birinde "listeye ekle" ve "gizle". Listede ara, sıralama, çevrimdışı senkron ilerlemesi, boş liste durumu.
-7. Beğenilen Şarkılar (boş durum dahil).
-8. Albüm detayı. 9. Sanatçı detayı: popüler şarkılar, Albümler/Tekliler, benzer sanatçılar, Takip et, Radyo başlat.
-10. Mini oynatıcı: kapak, başlık/sanatçı, çal/duraklat, ince ilerleme çizgisi; yana kaydırınca sonraki/önceki, yukarı kaydırınca Şimdi Çalıyor.
-11. Şimdi Çalıyor (tam ekran): büyük kapak; başlık, sanatçı, beğen; ilerleme çubuğu (tamponlanan kısım dahil) ve süreler; karıştır (ikinci dokunuşta "akıllı karıştır": sıraya öneri şarkılar karışır), önceki, çal/duraklat, sonraki, tekrar/tek şarkı tekrar. Kaynak bilgisi ("YouTube · 320 kbps · %94 eşleşme") ve "Yanlış eşleşme?" bağlantısı; hız (0.5×–3×), uyku zamanlayıcı, çıkış cihazı, paylaş. Alttan çekilen sekmeler: Sıradaki · Şarkı sözleri · İlgili.
-12. Senkronize şarkı sözleri: Şimdi Çalıyor içinde (aktif satır öne çıkar, satıra dokununca oraya atlar, söz kaynağı yazar, zamanlama ±0.25 sn kaydırılabilir) ve tam ekran karaoke görünümü (satırlar söylendikçe dolar, kontroller kendiliğinden gizlenir). "Söz bulunamadı" ve "Enstrümantal" durumları.
-13. Sıra: sürükle-bırak sıralama, kaydırarak kaldırma, akıllı karıştırmanın eklediği "Önerilen" şarkılar, Az önce çalanlar, Sırayı temizle / Dışa aktar.
-14. YouTube kaynağını değiştir (bottom sheet): aday videolar (küçük resim, kanal, süre, eşleşme yüzdesi), önizle, seç.
-15. Şarkı menüsü (bottom sheet): Sonra çal, Sıraya ekle, Listeye ekle, Beğen, İndir, Radyo başlat, Sanatçıya git, Albüme git, Kaynağı değiştir, Engelle (şarkı/sanatçı), Paylaş, Bağlantıyı kopyala, Çevrimdışından çıkar, İndirileni sil.
-16. İnternet radyosu: türler, ülkeler, popüler istasyonlar, arama, favoriler, son dinlenenler; canlı yayın oynatma durumu ("Canlı" rozeti, şu an çalan şarkı, "Bağlanıyor…").
-17. Podcastler: arama, ülkendeki popüler programlar, RSS adresiyle ekle, abonelikler (yeni bölüm sayısı rozeti), program detayı, bölüm detayı (açıklama, kaldığın yerden devam ilerlemesi, oynatıldı işaretle, indir).
-18. İndirilenler: aktif indirmeler, çevrimdışı senkronize koleksiyonlar (ilerleme, Şimdi senkronla, Duraklat, Tekrar dene), hariç tutulan şarkılar, depolama kullanımı.
-19. Yerel dosyalar: klasör ekle, şarkı / albüm / sanatçı görünümleri.
-20. İstatistikler: 7 gün / 30 gün / Tüm zamanlar; toplam dinleme süresi, en çok dinlenen şarkılar/sanatçılar/albümler, gün × saat ısı haritası, Yıl özeti (paylaşılabilir 9:16 story kartı), "Spotify geçmişini içe aktar".
-21. Ayarlar ve alt sayfaları: Spotify hesabı / çıkış; Bağlantılar (Last.fm, ListenBrainz); Oynatma (ses kalitesi, sonrakini önceden yükle, sponsor/intro atlama, akıllı karıştırma, sıra bitince benzer şarkılarla devam, yedek ses kaynağı); Ses (crossfade 0–12 sn, ses seviyesi eşitleme, hız); Engellenenler; Görünüm (tema, vurgu modu ve renk paleti, hareketi azalt, dil); İndirme (MP3 kalitesi, sözleri dosyaya yaz, klasör, yalnızca Wi-Fi, depolama sınırı); Yerel müzik; Depolama (önbelleği temizle); Hakkında (sürüm, güncelleme, lisanslar).
-22. Ekolayzer: 10 bant, parmakla sürüklenen eğri, preamp, hazır ayarlar.
-23. İçe/dışa aktarma: dosya seç → önizleme (bulunan şarkılar / okunamayan satırlar) → oluştur; YouTube playlist linkinden içe aktarma; dışa aktarma formatı seçimi (M3U8, CSV, XSPF, JSON).
-24. Genel durumlar: yükleme iskeletleri (shimmer), boş durumlar, hata, çevrimdışı uyarısı, snackbar, onay diyaloğu, izin reddedildi.
-25. Sistem yüzeyleri: medya bildirimi, kilit ekranı, ana ekran widget'ları (4×1 ve 4×2, Jetpack Glance ile yapılabilir), Android Auto göz atma listesi.
-26. Tablet / katlanabilir (≥840dp): navigation rail + liste-detay düzeni; Şimdi Çalıyor'da kapak bir yanda, sözler/sıra diğer yanda. En az Ana sayfa ve Şimdi Çalıyor için.
+## Screens (412×915dp phone, dark theme; main screens also in light theme)
+1. Splash (compatible with Android 12+ SplashScreen API).
+2. Onboarding/sign-in: “Connect to Spotify” (Spotify’s own sign-in page opens in a WebView; the app never sees the password) or “Explore without Spotify.” Notification and music-file permission requests.
+3. Home: greeting; Recently Played; Made for You (Daily Mix, Discover Weekly-like Spotify playlists); Made for You (smart playlists generated on-device: daily mixes, this month’s favorites, new discoveries, rediscover, forgotten likes, all-time favorites, 2025 favorites); New Releases; Popular Artists; Your Playlists; “X listeners also love these.”
+4. Search: search field, recent searches, genre/category tiles, and result tabs (Songs, Albums, Artists, Playlists, Podcasts). When a Spotify/YouTube link is pasted, show a “Link detected — Open / Play” card.
+5. Library: filter chips (Playlists, Albums, Artists, Downloads, Local, Podcasts), playlist folders, a pinned Liked Songs row at the top, grid/list view, sorting, and “+” for a new playlist or import.
+6. Playlist detail: cover, title, owner, track count, and total duration; Play, Shuffle, Enhance, Make available offline, and More. When “Enhance” is enabled, recommended tracks are inserted into the list and marked “Recommended,” with “Add to playlist” and “Hide” actions. Include in-list search, sorting, offline-sync progress, and an empty-list state.
+7. Liked Songs (including empty state).
+8. Album detail. 9. Artist detail: popular songs, Albums/Singles, similar artists, Follow, and Start Radio.
+10. Mini player: cover, title/artist, play/pause, thin progress line; swipe horizontally for next/previous, swipe upward for Now Playing.
+11. Now Playing (full screen): large cover; title, artist, and like; progress bar including buffered portion and duration labels; shuffle (second tap opens “smart shuffle”: recommendation tracks are inserted into the queue), previous, play/pause, next, repeat/one-track repeat. Source information (“YouTube · 320 kbps · 94% match”) and “Wrong match?” link; speed (0.5×–3×), sleep timer, output device, and share. Bottom-draggable tabs: Up Next · Lyrics · Related.
+12. Synced lyrics: within Now Playing (active line emphasized, tap a line to seek, show lyric source, timing adjustable in ±0.25 s steps) and fullscreen karaoke (lines fill as they are sung, controls hide automatically). “Lyrics not found” and “Instrumental” states.
+13. Queue: drag-and-drop sorting, swipe-to-remove, “Recommended” tracks added by smart shuffle, Recently Played, Clear Queue / Export.
+14. Change YouTube source (bottom sheet): candidate videos (thumbnail, channel, duration, match percentage), preview, select.
+15. Song menu (bottom sheet): Play next, Add to queue, Add to playlist, Like, Download, Start radio, Go to artist, Go to album, Change source, Block (song/artist), Share, Copy link, Remove from offline, Delete download.
+16. Internet radio: genres, countries, popular stations, search, favorites, and recently listened; live playback state (“Live” badge, currently playing track, “Connecting…”).
+17. Podcasts: search, popular shows in your country, add by RSS URL, subscriptions (new episode count badge), show detail, and episode detail (description, continue-from-progress state, mark played, download).
+18. Downloads: active downloads, offline-synchronized collections (progress, Sync now, Pause, Retry), excluded tracks, and storage usage.
+19. Local files: add folder, Songs / Albums / Artists views.
+20. Statistics: 7 days / 30 days / All time; total listening time, top songs/artists/albums, day × hour heatmap, Year in Review (shareable 9:16 story card), “Import Spotify history.”
+21. Settings and subpages: Spotify account / log out; Connections (Last.fm, ListenBrainz); Playback (audio quality, preload next track, skip sponsors/intros, smart shuffle, continue with similar tracks when the queue ends, fallback audio source); Audio (crossfade 0–12 s, volume normalization, speed); Blocked; Appearance (theme, accent mode and color palette, reduce motion, language); Downloads (MP3 quality, write lyrics to file, folder, Wi-Fi only, storage limit); Local Music; Storage (clear cache); About (version, update, licenses).
+22. Equalizer: 10 bands, finger-dragged curve, preamp, presets.
+23. Import/export: choose file → preview (matched songs / unreadable lines) → create; import from a YouTube playlist link; export format selection (M3U8, CSV, XSPF, JSON).
+24. General states: loading skeletons (shimmer), empty states, error, offline banner, snackbar, confirmation dialog, and permission denied.
+25. System surfaces: media notification, lock screen, home-screen widgets (4×1 and 4×2, can be built with Jetpack Glance), and Android Auto browsing list.
+26. Tablet/foldable (≥840dp): navigation rail + list-detail layout; in Now Playing, cover on one side and lyrics/queue on the other. At minimum, provide Home and Now Playing.
 
-## Handoff paketi
-Bir geliştiricinin hiçbir şey sormadan uygulayabileceği bir paket:
-- README: tasarım sisteminin kuralları, ekran haritası, navigasyon haritası, Compose'da nasıl uygulanacağına dair notlar (özel çizimler için: kapak glow'u, bulanık arka plan ve Android 12 altı fallback'i, ısı haritası, ekolayzer eğrisi, karaoke dolum efekti).
-- Design token'ları (koyu + açık) JSON olarak: renkler, tipografi ölçeği (sp, ağırlık, satır yüksekliği, harf aralığı), spacing (dp, 4dp ızgara), köşe yarıçapları, elevation, motion (süreler, easing eğrileri, spring parametreleri). Ayrıca bunları uygulayan örnek bir Theme.kt (ColorScheme, Typography, Shapes + Material'de karşılığı olmayan token'lar için özel CompositionLocal).
-- Uygulama ikonu: adaptive icon katmanları ayrı SVG olarak (foreground 108dp tuval / 66dp güvenli alan, background, Android 13 temalı ikon için monochrome), 512×512 Play Store ikonu, 1024×500 feature graphic. Tek renkli bildirim ikonu (24dp). Splash ikonu (SplashScreen ölçülerinde). Logo: işaret, yazı, tam logo, tek renk siyah/beyaz versiyonlar.
-- İkon seti: 24dp grid, tutarlı çizgi kalınlığı, Android VectorDrawable'a çevrilebilir SVG (yalnızca path/rect/circle/g; filter, mask, text, style, use, clipPath yok), kebab-case isimler; alt navigasyon ikonlarının boş + dolu (seçili) çiftleri. En az şunlar: home, search, library, radio, podcast, stats, settings, user, play, pause, stop, next, prev, shuffle, shuffle-smart, repeat, repeat-one, queue, play-next, add-to-queue, lyrics, fullscreen, heart, heart-filled, download, downloaded, offline-sync, offline, wifi, playlist, album, artist, music-note, plus, minus, check, close, more-vertical, drag-handle, edit, trash, share, link, external-link, filter, sort, grid, list, folder, import, export, equalizer, speed, sleep-timer, speaker, headphones, bluetooth, volume-mute/low/mid/high, block, sparkle, swap-source, explicit, rss, live, history, calendar, clock, storage, info, warning, error, refresh, lock, logout, palette, chevron-up/down/left/right, arrow-back.
-- Animasyonlar: play↔pause morph, "çalıyor" ekolayzer göstergesi, beğeni kalbi, indirme ilerlemesi — AnimatedVectorDrawable'a uygun (morph edilen path'ler aynı komut yapısında) ya da Lottie JSON; her animasyon için süre ve easing.
-- Yer tutucu görseller: albüm, sanatçı, çalma listesi, podcast, radyo istasyonu.
-- Bileşen sayfaları: her bileşenin tüm durumları (normal, basılı, odaklı, devre dışı, seçili, yükleniyor) ve dp ölçüleri.
-- Tüm ekranlar ve ana ekranların ölçü/boşluk işaretli (redline) versiyonları: Ana sayfa, Çalma listesi, Mini oynatıcı, Şimdi Çalıyor.
-- Tüm ekranlardaki Türkçe metinlerin listesi, strings.xml anahtar önerileriyle.
+## Handoff package
+A complete package that a developer could implement without asking questions:
+- README: design-system rules, screen map, navigation map, Compose implementation notes (custom drawings: cover glow, blurred background and Android 12-and-earlier fallback, heatmap, equalizer curve, and karaoke fill effect).
+- Design tokens (dark + light) in JSON: colors, typography scale (sp, weight, line height, letter spacing), spacing (dp, 4dp grid), corner radii, elevation, and motion (durations, easing curves, spring parameters). Also provide a sample Theme.kt implementing them (ColorScheme, Typography, Shapes, and custom CompositionLocals for tokens with no Material equivalent).
+- App icon: separate SVGs for adaptive icon layers (foreground 108dp canvas / 66dp safe area, background, and monochrome Android 13 themed icon), 512×512 Play Store icon, 1024×500 feature graphic, monochrome notification icon (24dp), splash icon (SplashScreen dimensions), and logo: mark, wordmark, full logo, and monochrome black/white versions.
+- Icon set: 24dp grid, consistent stroke weight, SVG convertible to Android VectorDrawable (path/rect/circle/g only; no filter, mask, text, style, use, or clipPath), kebab-case names, and inactive + filled (selected) pairs for bottom-navigation icons. Include at least: home, search, library, radio, podcast, stats, settings, user, play, pause, stop, next, prev, shuffle, shuffle-smart, repeat, repeat-one, queue, play-next, add-to-queue, lyrics, fullscreen, heart, heart-filled, download, downloaded, offline-sync, offline, wifi, playlist, album, artist, music-note, plus, minus, check, close, more-vertical, drag-handle, edit, trash, share, link, external-link, filter, sort, grid, list, folder, import, export, equalizer, speed, sleep-timer, speaker, headphones, bluetooth, volume-mute/low/mid/high, block, sparkle, swap-source, explicit, rss, live, history, calendar, clock, storage, info, warning, error, refresh, lock, logout, palette, chevron-up/down/left/right, arrow-back.
+- Animations: play↔pause morph, “playing” equalizer indicator, like heart, and download progress — suitable for AnimatedVectorDrawable (morphing paths must use the same command structure) or Lottie JSON; include duration and easing for each animation.
+- Placeholder images: album, artist, playlist, podcast, and radio station.
+- Component pages: all states for every component (normal, pressed, focused, disabled, selected, loading) with dp measurements.
+- Redline versions of all screens and main screens with measurement and spacing annotations: Home, Playlist, Mini Player, and Now Playing.
+- A list of all Turkish text used across the screens, with suggested `strings.xml` keys.
 
-## Kısıtlar
-- Dokunma hedefleri en az 48dp; WCAG AA kontrast (dinamik vurgu renginde de); %200 font ölçeğinde bozulmayan düzen; ikon butonları için erişilebilirlik etiketi önerileri.
-- Kapaklar ve isimler sahte ama gerçekçi olsun; gerçek sanatçı fotoğrafı veya marka logosu kullanma (Spotify/YouTube kaynak bilgisi düz metin rozet olarak gösterilsin).
+## Constraints
+- Touch targets at least 48dp; WCAG AA contrast, including with dynamic accent colors; layouts that do not break at 200% font scale; accessibility label recommendations for icon buttons.
+- Covers and names should be fictional but realistic; do not use real artist photos or brand logos (Spotify/YouTube source information should be shown as a plain-text badge).
 
-## Çalışma şekli
-Önce görsel kimlik önerini (logo + uygulama ikonu, renk paleti, fontlar, birkaç örnek ikon) ve navigasyon önerini göster; ardından Ana sayfa, Şimdi Çalıyor ve Çalma listesi detayı ekranlarını koyu temada tasarla. Onayımdan sonra kalan ekranlara ve handoff paketinin tamamına geç.
+## Workflow
+First present the visual identity proposal (logo + app icon, color palette, fonts, and several sample icons) and navigation proposal. Then design Home, Now Playing, and Playlist Detail in dark theme. After approval, proceed to the remaining screens and the complete handoff package.

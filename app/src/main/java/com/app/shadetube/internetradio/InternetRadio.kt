@@ -1,6 +1,6 @@
 package com.app.shadetube.internetradio
 
-import com.app.shadetube.BuildConfig
+import com.app.shadetube.core.AppRepo
 import com.app.shadetube.catalog.Track
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.Log
@@ -47,7 +47,7 @@ object InternetRadio {
     private val initialized = AtomicBoolean(false)
     private var housekeeping: Job? = null
 
-    val userAgent: String get() = "ShadeTube/${BuildConfig.VERSION_NAME} (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    val userAgent: String get() = AppRepo.userAgent()
 
     /** Loads radio.json (blocking: one small file) and starts saving changes in the background. Idempotent. */
     fun init() {

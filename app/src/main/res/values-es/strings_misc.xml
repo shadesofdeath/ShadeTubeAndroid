@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish: ui/artist, ui/onboarding, ui/profile, tablet gaps and the widget (strings_artist / _onboarding / _profile /
+     _tablet / _widget in values/). -->
+<resources>
+    <!-- ui/artist -->
+    <string name="artist_unfollow">Dejar de seguir</string>
+    <string name="artist_releases">Lanzamientos</string>
+    <string name="artist_other_releases">Otros</string>
+    <string name="artist_show_more">Ver más</string>
+    <string name="artist_show_less">Ver menos</string>
+    <string name="artist_plays">%1$s reproducciones</string>
+    <string name="artist_listens">%1$s escuchas · ListenBrainz</string>
+    <string name="artist_no_popular">No hay datos de canciones populares de este artista</string>
+    <string name="artist_only_spotify_follow">Solo se puede seguir a artistas de Spotify</string>
+
+    <!-- ui/onboarding -->
+    <string name="onboarding_continue">Continuar</string>
+
+    <!-- ui/profile -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_guest">Invitado</string>
+    <string name="profile_guest_body">Conecta Spotify para traer tu biblioteca y tus playlists.</string>
+    <string name="profile_group_library">Escucha</string>
+    <string name="profile_group_app">Aplicación</string>
+    <string name="profile_top_artist">top: %1$s</string>
+    <string name="profile_unit_h">h</string>
+    <string name="profile_unit_min">min</string>
+    <string name="profile_week_empty">Aún no has escuchado nada esta semana.</string>
+
+    <!-- Tablet layouts, Home week card, source preview -->
+    <string name="home_week_card_cd">Has escuchado %1$s esta semana. Abrir estadísticas</string>
+    <string name="home_week_streams">%1$d reproducciones</string>
+    <string name="sheets_preview_stop">Detener</string>
+    <string name="sheets_preview_cd">Escuchar 30 segundos de %1$s</string>
+    <string name="sheets_preview_stop_cd">Detener la vista previa</string>
+    <string name="sheets_preview_failed">No se pudo reproducir la vista previa</string>
+
+    <!-- Widget / voice search -->
+    <string name="widget_small_label">Reproductor</string>
+    <string name="widget_large_label">Reproductor (ancho)</string>
+    <string name="widget_small_description">Portada, canción y controles de reproducción</string>
+    <string name="widget_large_description">Portada, progreso y todos los controles, incluidos aleatorio y me gusta</string>
+    <string name="widget_empty_title">Reproduce algo</string>
+    <string name="widget_empty_subtitle">Toca para empezar a escuchar</string>
+    <string name="widget_preview_title">Viaje nocturno</string>
+    <string name="voice_search_nothing_found">Nada coincide con tu búsqueda</string>
+</resources>

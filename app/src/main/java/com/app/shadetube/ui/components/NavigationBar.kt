@@ -49,7 +49,10 @@ import com.app.shadetube.ui.theme.PillShape
 import com.app.shadetube.ui.theme.ShadeMotion
 import com.app.shadetube.ui.theme.ShadeTheme
 
-/** One bottom-nav destination. [progress] (0..1, or null) draws the 2dp download ring; [badge] the 6dp accent dot. */
+/**
+ * One bottom-nav item. [progress] (0..1, or null) draws the 2dp download ring; [badge] the 6dp accent dot; [opensMenu] =
+ * a button that opens a menu instead of a tab.
+ */
 @Immutable
 data class ShadeNavItem(
     val label: String,
@@ -58,9 +61,10 @@ data class ShadeNavItem(
     val badge: Boolean = false,
     val progress: Float? = null,
     val badgeDescription: String? = null,
+    val opensMenu: Boolean = false,
 )
 
-/** The 4 top-level tabs (README §2): Home · Search · Library · Broadcast (radio + podcasts). */
+/** The 4 nav bar items: the tabs Home · Search · Library, and More (the menu with everything else). */
 enum class ShadeTab(
     @param:StringRes val label: Int,
     @param:DrawableRes val icon: Int,
@@ -69,37 +73,39 @@ enum class ShadeTab(
     Home(R.string.nav_home, R.drawable.ic_home, R.drawable.ic_home_filled),
     Search(R.string.nav_search, R.drawable.ic_search, R.drawable.ic_search_filled),
     Library(R.string.nav_library, R.drawable.ic_library, R.drawable.ic_library_filled),
-    Broadcast(R.string.nav_broadcast, R.drawable.ic_radio, R.drawable.ic_radio_filled),
+    More(R.string.nav_more, R.drawable.ic_more_vertical, R.drawable.ic_more_vertical),
 }
 
 /**
- * Bottom navigation for the 4 [ShadeTab]s. [libraryBadge] = new download dot; [libraryProgress] = active download
- * ring on the Library icon (0..1; null hides it).
+ * Bottom navigation for the 4 [ShadeTab]s. [downloadBadge] = new download dot; [downloadProgress] = active download
+ * ring on the More icon (0..1; null hides it).
  */
 @Composable
 fun ShadeNavigationBar(
     selected: ShadeTab,
     onSelect: (ShadeTab) -> Unit,
     modifier: Modifier = Modifier,
-    libraryBadge: Boolean = false,
-    libraryProgress: Float? = null,
+    downloadBadge: Boolean = false,
+    downloadProgress: Float? = null,
 ) {
-    val newCd = stringResource(R.string.nav_new_badge_cd)
-    val downloadingCd = stringResource(R.string.nav_downloads_active_cd)
-    val items = ShadeTab.entries.map { tab ->
-        val lib = tab == ShadeTab.Library
-        ShadeNavItem(
-            label = stringResource(tab.label), icon = tab.icon, selectedIcon = tab.selectedIcon,
-            badge = lib && libraryBadge,
-            progress = if (lib) libraryProgress else null,
-            badgeDescription = when {
-                lib && libraryProgress != null -> downloadingCd
-                lib && libraryBadge -> newCd
-                else -> null
-            },
-        )
-    }
+    val items = ShadeTab.entries.map { navItem(it, downloadBadge, downloadProgress) }
     ShadeNavigationBar(items, selected.ordinal, { onSelect(ShadeTab.entries[it]) }, modifier)
+}
+
+@Composable
+private fun navItem(tab: ShadeTab, downloadBadge: Boolean, downloadProgress: Float?): ShadeNavItem {
+    val more = tab == ShadeTab.More
+    return ShadeNavItem(
+        label = stringResource(tab.label), icon = tab.icon, selectedIcon = tab.selectedIcon,
+        badge = more && downloadBadge,
+        progress = if (more) downloadProgress else null,
+        badgeDescription = when {
+            more && downloadProgress != null -> stringResource(R.string.nav_downloads_active_cd)
+            more && downloadBadge -> stringResource(R.string.nav_new_badge_cd)
+            else -> null
+        },
+        opensMenu = more,
+    )
 }
 
 /**
@@ -144,7 +150,7 @@ private fun NavItem(item: ShadeNavItem, selected: Boolean, onClick: () -> Unit, 
     Column(
         modifier
             .selectable(
-                selected = selected, onClick = onClick, role = Role.Tab,
+                selected = selected, onClick = onClick, role = if (item.opensMenu) Role.Button else Role.Tab,
                 interactionSource = interaction, indication = null,
             )
             .then(if (badgeDesc != null) Modifier.semantics { stateDescription = badgeDesc } else Modifier),
@@ -188,15 +194,13 @@ fun ShadeNavigationRail(
     selected: ShadeTab,
     onSelect: (ShadeTab) -> Unit,
     modifier: Modifier = Modifier,
-    libraryBadge: Boolean = false,
-    libraryProgress: Float? = null,
+    downloadBadge: Boolean = false,
+    downloadProgress: Float? = null,
     compact: Boolean = false,
     containerColor: Color = ShadeTheme.extras.surface0,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
-    val newCd = stringResource(R.string.nav_new_badge_cd)
-    val downloadingCd = stringResource(R.string.nav_downloads_active_cd)
     Column(
         modifier
             .fillMaxHeight()
@@ -219,19 +223,8 @@ fun ShadeNavigationRail(
             verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp),
         ) {
             ShadeTab.entries.forEach { tab ->
-                val lib = tab == ShadeTab.Library
-                val item = ShadeNavItem(
-                    label = stringResource(tab.label), icon = tab.icon, selectedIcon = tab.selectedIcon,
-                    badge = lib && libraryBadge,
-                    progress = if (lib) libraryProgress else null,
-                    badgeDescription = when {
-                        lib && libraryProgress != null -> downloadingCd
-                        lib && libraryBadge -> newCd
-                        else -> null
-                    },
-                )
                 NavItem(
-                    item, tab == selected, { onSelect(tab) },
+                    navItem(tab, downloadBadge, downloadProgress), tab == selected, { onSelect(tab) },
                     Modifier.width(80.dp).height(if (compact) 56.dp else 64.dp),
                     indicatorWidth = 56.dp,
                 )

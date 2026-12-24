@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/collection. Spanish. -->
+<resources>
+    <string name="collection_no_recommendations">No se encontraron recomendaciones para esta lista</string>
+    <string name="collection_save">Guardar</string>
+    <string name="collection_saved">Guardado</string>
+    <string name="collection_album_saved">Álbum guardado en tu biblioteca</string>
+    <string name="collection_album_removed">Álbum quitado de tu biblioteca</string>
+    <string name="collection_only_spotify_albums">Solo se pueden guardar álbumes de Spotify</string>
+    <string name="collection_add_to_queue">Añadir a la cola</string>
+    <string name="collection_go_to_artist">Ir al artista</string>
+    <string name="collection_copy_spotify_link">Copiar enlace de Spotify</string>
+    <string name="collection_copy_mb_link">Copiar enlace de MusicBrainz</string>
+    <string name="collection_remove_from_library">Quitar de la biblioteca</string>
+    <string name="collection_sort_custom">Orden personalizado</string>
+    <string name="collection_sort_added">Fecha de adición</string>
+    <string name="collection_sort_title">Título</string>
+    <string name="collection_sort_artist">Artista</string>
+    <string name="collection_sort_album">Álbum</string>
+    <string name="collection_sort_duration">Duración</string>
+    <string name="collection_not_found_title">Playlist no encontrada</string>
+    <string name="collection_not_found_body">Puede que se haya eliminado.</string>
+    <string name="collection_filter_empty">No hay \"%1$s\" en esta lista</string>
+    <string name="collection_badge_local">Local</string>
+    <string name="collection_owner_you">Tú</string>
+    <string name="collection_smart_badge">En el dispositivo</string>
+    <string name="collection_smart_not_found_title">Esta lista ya no existe</string>
+    <string name="collection_smart_not_found_body">Las listas hechas para ti se regeneran cada día a partir de lo que escuchas.</string>
+    <string name="collection_save_as_playlist">Guardar como playlist</string>
+</resources>

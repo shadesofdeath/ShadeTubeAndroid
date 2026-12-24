@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (values-fr/); English is the default (values/). Keys: screen_item; %1$s / %1$d placeholders. -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_search">Rechercher</string>
+    <string name="nav_library">Bibliothèque</string>
+    <string name="nav_more">Plus</string>
+    <string name="more_radio_sub">Stations en direct</string>
+    <string name="more_podcasts_sub">Émissions et épisodes</string>
+    <string name="more_settings_sub">Compte, son, téléchargements et fichiers locaux</string>
+    <string name="nav_profile_cd">Profil, statistiques et paramètres</string>
+    <string name="common_step_cd">Étape %1$d sur %2$d</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">Votre bibliothèque de Spotify, votre son de YouTube.</string>
+    <string name="welcome_subtitle">Sans pub, sans Premium, sans serveurs.</string>
+    <string name="welcome_connect_spotify">Se connecter à Spotify</string>
+    <string name="welcome_explore_without">Explorer sans Spotify</string>
+    <string name="welcome_spotify_note">La connexion se fait sur la page de Spotify ; ShadeTube ne voit jamais votre mot de passe.</string>
+    <string name="perm_notifications_title">Autoriser les notifications</string>
+    <string name="perm_notifications_body">Pour afficher le titre en cours sur l\'écran de verrouillage et dans la notification.</string>
+    <string name="perm_audio_title">Accès aux fichiers musicaux</string>
+    <string name="perm_audio_body">Pour ajouter à votre bibliothèque les fichiers MP3 et FLAC de votre appareil.</string>
+    <string name="perm_allow">Autoriser</string>
+    <string name="perm_later">Pas maintenant</string>
+    <string name="perm_denied_title">Autorisation refusée</string>
+    <string name="perm_denied_body">Vous devez l\'autoriser dans les paramètres pour utiliser cette fonction.</string>
+    <string name="perm_open_settings">Ouvrir les paramètres</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Bonjour, %1$s</string>
+    <string name="home_greeting_day">Bon après-midi, %1$s</string>
+    <string name="home_greeting_evening">Bonsoir, %1$s</string>
+    <string name="home_greeting_night">Bonne nuit, %1$s</string>
+    <string name="home_recently_played">Écoutés récemment</string>
+    <string name="home_for_you">Pour vous</string>
+    <string name="home_made_for_you">Conçu pour vous</string>
+    <string name="home_made_for_you_sub">Généré sur votre appareil · sans serveurs</string>
+    <string name="home_new_releases">Nouveautés</string>
+    <string name="home_popular_artists">Artistes populaires</string>
+    <string name="home_your_playlists">Vos playlists</string>
+    <string name="home_fans_also_like">Les fans de %1$s aiment aussi</string>
+    <string name="home_see_all">Tout afficher</string>
+    <string name="home_this_week_stats">Cette semaine</string>
+    <string name="mix_daily">Daily Mix %1$d</string>
+    <string name="mix_month_favorites">Favoris du mois</string>
+    <string name="mix_new_discoveries">Vos nouvelles découvertes</string>
+    <string name="mix_rediscover">Redécouvrir</string>
+    <string name="mix_forgotten_likes">Favoris oubliés</string>
+    <string name="mix_all_time">Le meilleur de tous les temps</string>
+    <string name="mix_year_best">Le meilleur de %1$d</string>
+
+    <!-- Search -->
+    <string name="search_hint">Titres, artistes, albums, podcasts…</string>
+    <string name="search_recent">Recherches récentes</string>
+    <string name="search_clear_recent">Effacer</string>
+    <string name="search_browse">Parcourir les genres</string>
+    <string name="search_tab_songs">Titres</string>
+    <string name="search_tab_albums">Albums</string>
+    <string name="search_tab_artists">Artistes</string>
+    <string name="search_tab_playlists">Playlists</string>
+    <string name="search_tab_podcasts">Podcasts</string>
+    <string name="search_link_detected">Lien détecté</string>
+    <string name="search_link_open">Ouvrir</string>
+    <string name="search_link_play">Lire</string>
+    <string name="search_no_results">Aucun résultat pour « %1$s »</string>
+
+    <!-- Library -->
+    <string name="library_liked_songs">Titres likés</string>
+    <string name="library_filter_playlists">Playlists</string>
+    <string name="library_filter_albums">Albums</string>
+    <string name="library_filter_artists">Artistes</string>
+    <string name="library_sort">Trier</string>
+    <string name="library_view_grid_cd">Affichage en grille</string>
+    <string name="library_view_list_cd">Affichage en liste</string>
+    <string name="library_add_cd">Nouvelle playlist ou importer</string>
+    <string name="library_new_playlist">Nouvelle playlist</string>
+    <string name="library_import">Importer</string>
+    <string name="library_new_folder">Nouveau dossier</string>
+    <string name="library_count_songs">%1$d titres</string>
+    <string name="library_empty_liked_title">Aucun titre liké pour l\'instant</string>
+    <string name="library_empty_liked_body">Touchez le cœur d\'un titre et il apparaîtra ici.</string>
+
+    <!-- Playlist / album / artist -->
+    <string name="playlist_meta">%1$d titres · %2$s</string>
+    <string name="duration_h_m">%1$d h %2$d min</string>
+    <string name="duration_m">%1$d min</string>
+    <string name="action_play">Lire</string>
+    <string name="action_shuffle">Aléatoire</string>
+    <string name="action_enhance">Enrichir</string>
+    <string name="action_make_offline">Hors connexion</string>
+    <string name="action_more">Plus</string>
+    <string name="playlist_search_hint">Rechercher dans la playlist</string>
+    <string name="playlist_suggested_badge">Suggéré</string>
+    <string name="playlist_suggested_add_cd">Ajouter à la playlist</string>
+    <string name="playlist_suggested_hide_cd">Masquer la suggestion</string>
+    <string name="playlist_sync_progress">Synchronisation hors connexion</string>
+    <string name="playlist_sync_count">%1$d / %2$d</string>
+    <string name="playlist_sync_pause">Pause</string>
+    <string name="playlist_sync_resume">Reprendre</string>
+    <string name="playlist_empty_title">Cette playlist est vide</string>
+    <string name="playlist_empty_body">Pour ajouter des titres, choisissez « Ajouter à une playlist » depuis la recherche ou le menu d\'un titre.</string>
+    <string name="playlist_empty_cta">Ajouter des titres</string>
+    <string name="artist_popular">Populaires</string>
+    <string name="artist_albums">Albums</string>
+    <string name="artist_singles">Singles</string>
+    <string name="artist_similar">Artistes similaires</string>
+    <string name="artist_follow">Suivre</string>
+    <string name="artist_following">Abonné</string>
+    <string name="artist_start_radio">Lancer la radio</string>
+    <string name="album_year_tracks">%1$d · %2$d titres</string>
+
+    <!-- Mini player / Now playing -->
+    <string name="player_play_cd">Lire</string>
+    <string name="player_pause_cd">Pause</string>
+    <string name="player_next_cd">Suivant</string>
+    <string name="player_prev_cd">Précédent</string>
+    <string name="player_shuffle_cd">Aléatoire</string>
+    <string name="player_shuffle_smart_cd">Aléatoire intelligent : des suggestions sont ajoutées à la file d\'attente</string>
+    <string name="player_repeat_cd">Répéter</string>
+    <string name="player_repeat_one_cd">Répéter le titre</string>
+    <string name="player_like_cd">J\'aime</string>
+    <string name="player_unlike_cd">Retirer le j\'aime</string>
+    <string name="player_collapse_cd">Réduire</string>
+    <string name="player_open_cd">Ouvrir En cours de lecture</string>
+    <string name="player_playing_from_playlist">Lecture depuis la playlist</string>
+    <string name="player_playing_from_album">Lecture depuis l\'album</string>
+    <string name="player_playing_from_radio">Radio de l\'artiste</string>
+    <string name="player_source_badge">YouTube · %1$d kbps · correspondance %2$d %%</string>
+    <string name="player_speed">Vitesse</string>
+    <string name="player_speed_value">%1$s×</string>
+    <string name="player_sleep_timer">Minuteur de veille</string>
+    <string name="player_sleep_remaining">%1$d min</string>
+    <string name="player_sleep_end_of_track">Fin du titre</string>
+    <string name="player_output">Appareil de sortie</string>
+    <string name="player_output_phone">Ce téléphone</string>
+    <string name="player_output_headphones">Écouteurs</string>
+    <string name="player_share">Partager</string>
+    <string name="player_tab_queue">À suivre</string>
+    <string name="player_tab_lyrics">Paroles</string>
+    <string name="player_tab_related">Similaires</string>
+    <string name="player_buffering">Mise en mémoire tampon…</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_source">Source : %1$s</string>
+    <string name="lyrics_offset">Synchronisation</string>
+    <string name="lyrics_offset_value">%1$+.2f s</string>
+    <string name="lyrics_not_found_title">Aucunes paroles trouvées</string>
+    <string name="lyrics_not_found_body">Il n\'y a pas de paroles synchronisées pour ce titre.</string>
+    <string name="lyrics_instrumental">Instrumental</string>
+    <string name="lyrics_fullscreen_cd">Vue karaoké</string>
+
+    <!-- Queue -->
+    <string name="queue_title">File d\'attente</string>
+    <string name="queue_now_playing">En cours de lecture</string>
+    <string name="queue_up_next">À suivre</string>
+    <string name="queue_recently_played">Écoutés à l\'instant</string>
+    <string name="queue_clear">Vider la file d\'attente</string>
+    <string name="queue_export">Exporter</string>
+    <string name="queue_drag_cd">Faire glisser pour réorganiser</string>
+    <string name="queue_removed">Retiré de la file d\'attente</string>
+    <string name="action_undo">Annuler</string>
+
+    <!-- Change source -->
+    <string name="source_title">Changer la source YouTube</string>
+    <string name="source_match">Correspondance %1$d %%</string>
+    <string name="source_preview">Aperçu</string>
+    <string name="source_select">Choisir</string>
+    <string name="source_current">Actuelle</string>
+
+    <!-- Song menu -->
+    <string name="menu_play_next">Lire ensuite</string>
+    <string name="menu_add_to_queue">Ajouter à la file d\'attente</string>
+    <string name="menu_add_to_playlist">Ajouter à une playlist</string>
+    <string name="menu_like">J\'aime</string>
+    <string name="menu_download">Télécharger</string>
+    <string name="menu_start_radio">Lancer la radio</string>
+    <string name="menu_go_to_artist">Aller à l\'artiste</string>
+    <string name="menu_go_to_album">Aller à l\'album</string>
+    <string name="menu_change_source">Changer de source</string>
+    <string name="menu_block_song">Bloquer le titre</string>
+    <string name="menu_block_artist">Bloquer l\'artiste</string>
+    <string name="menu_share">Partager</string>
+    <string name="menu_copy_link">Copier le lien</string>
+    <string name="menu_remove_offline">Retirer du hors connexion</string>
+    <string name="menu_delete_download">Supprimer le téléchargement</string>
+
+    <!-- Broadcasts: radio -->
+    <string name="radio_title">Radio</string>
+    <string name="radio_genres">Genres</string>
+    <string name="radio_countries">Pays</string>
+    <string name="radio_popular">Stations populaires</string>
+    <string name="radio_favorites">Favoris</string>
+    <string name="radio_recent">Écoutées récemment</string>
+    <string name="radio_live">En direct</string>
+    <string name="radio_connecting">Connexion…</string>
+    <string name="radio_now_on_air">À l\'antenne</string>
+    <string name="radio_search_hint">Rechercher des stations</string>
+
+    <!-- Broadcasts: podcasts -->
+    <string name="podcast_title">Podcasts</string>
+    <string name="podcast_subscriptions">Abonnements</string>
+    <string name="podcast_popular_in_country">Populaires dans votre pays</string>
+    <string name="podcast_add_rss">Ajouter par URL RSS</string>
+    <string name="podcast_new_episodes">%1$d nouveaux</string>
+    <string name="podcast_subscribe">S\'abonner</string>
+    <string name="podcast_subscribed">Abonné</string>
+    <string name="podcast_episodes">Épisodes</string>
+    <string name="podcast_resume">Reprenez là où vous vous étiez arrêté</string>
+    <string name="podcast_remaining">%1$d min restantes</string>
+    <string name="podcast_mark_played">Marquer comme écouté</string>
+    <string name="podcast_mark_unplayed">Marquer comme non écouté</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Téléchargements</string>
+    <string name="downloads_active">Téléchargements en cours</string>
+    <string name="downloads_sync_now">Synchroniser maintenant</string>
+    <string name="downloads_pause">Pause</string>
+    <string name="downloads_retry">Réessayer</string>
+    <string name="downloads_excluded">Titres exclus</string>
+    <string name="downloads_storage_value">%1$s / %2$s</string>
+    <string name="downloads_empty_title">Aucun téléchargement pour l\'instant</string>
+    <string name="downloads_empty_body">Rendez une playlist disponible « Hors connexion » et elle apparaîtra ici.</string>
+
+    <!-- Local -->
+    <string name="local_title">Fichiers locaux</string>
+    <string name="local_add_folder">Ajouter un dossier</string>
+    <string name="local_tab_songs">Titres</string>
+    <string name="local_tab_albums">Albums</string>
+    <string name="local_tab_artists">Artistes</string>
+    <string name="sort_recently_added">Ajouts récents</string>
+    <string name="local_tab_folders">Dossiers</string>
+    <string name="downloads_tab_collections">Collections</string>
+    <string name="downloads_no_collections">Aucune collection hors connexion</string>
+    <string name="downloads_search_hint">Rechercher dans les téléchargements</string>
+    <string name="local_scanning">Analyse…</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_range_7d">7 jours</string>
+    <string name="stats_range_30d">30 jours</string>
+    <string name="stats_range_all">Depuis le début</string>
+    <string name="stats_total_time">Temps d\'écoute total</string>
+    <string name="stats_top_songs">Titres les plus écoutés</string>
+    <string name="stats_top_artists">Artistes les plus écoutés</string>
+    <string name="stats_top_albums">Albums les plus écoutés</string>
+    <string name="stats_heatmap">Jour × heure</string>
+    <string name="stats_year_review">Bilan de l\'année</string>
+    <string name="stats_share_story">Partager en story</string>
+    <string name="stats_import_spotify">Importer l\'historique Spotify</string>
+    <string name="stats_plays">%1$d écoutes</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_spotify_account">Compte Spotify</string>
+    <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_connections">Connexions</string>
+    <string name="settings_lastfm">Last.fm</string>
+    <string name="settings_listenbrainz">ListenBrainz</string>
+    <string name="settings_playback">Lecture</string>
+    <string name="settings_audio_quality">Qualité audio</string>
+    <string name="settings_preload_next">Précharger le titre suivant</string>
+    <string name="settings_skip_sponsor">Passer les sponsors / intros</string>
+    <string name="settings_smart_shuffle">Aléatoire intelligent</string>
+    <string name="settings_autoplay_similar">Continuer avec des titres similaires à la fin de la file</string>
+    <string name="settings_fallback_source">Source audio de secours</string>
+    <string name="settings_sound">Son</string>
+    <string name="settings_crossfade">Fondu enchaîné</string>
+    <string name="settings_crossfade_value">%1$d s</string>
+    <string name="settings_normalize">Normaliser le volume</string>
+    <string name="settings_speed">Vitesse</string>
+    <string name="settings_equalizer">Égaliseur</string>
+    <string name="settings_blocked">Bloqués</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="settings_accent_mode">Couleur d\'accent</string>
+    <string name="accent_from_artwork">D\'après la pochette</string>
+    <string name="accent_fixed">Couleur fixe</string>
+    <string name="accent_material_you">Fond d\'écran (Material You)</string>
+    <string name="settings_reduce_motion">Réduire les animations</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_mp3_quality">Qualité MP3</string>
+    <string name="settings_embed_lyrics">Intégrer les paroles au fichier</string>
+    <string name="settings_download_folder">Dossier</string>
+    <string name="settings_wifi_only">Wi-Fi uniquement</string>
+    <string name="settings_storage_limit">Limite de stockage</string>
+    <string name="settings_download_title">Paramètres des téléchargements</string>
+    <string name="settings_download_sub">Dossier, qualité, réseau et synchronisation</string>
+    <string name="settings_local_title">Paramètres des fichiers locaux</string>
+    <string name="settings_local_sub">Dossiers, analyse et autorisations</string>
+    <string name="settings_group_files">Fichiers</string>
+    <string name="settings_group_network">Réseau</string>
+    <string name="settings_local_last_scan">Dernière analyse : %1$s</string>
+    <string name="settings_perm_allowed">Autorisé</string>
+    <string name="settings_storage">Stockage</string>
+    <string name="settings_clear_cache">Vider le cache</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_check_update">Rechercher des mises à jour</string>
+    <string name="settings_licenses">Licences</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Égaliseur</string>
+    <string name="eq_preamp">Préampli</string>
+    <string name="eq_presets">Préréglages</string>
+    <string name="eq_preset_flat">Plat</string>
+    <string name="eq_preset_bass">Basses</string>
+    <string name="eq_preset_vocal">Voix</string>
+    <string name="eq_preset_custom">Personnalisé</string>
+    <string name="eq_db">%1$+d dB</string>
+
+    <!-- Import / export -->
+    <string name="import_title">Importer</string>
+    <string name="import_pick_file">Choisir un fichier</string>
+    <string name="import_from_link">Depuis un lien de playlist YouTube</string>
+    <string name="import_preview">Aperçu</string>
+    <string name="import_found">%1$d titres trouvés</string>
+    <string name="import_unreadable">%1$d lignes illisibles</string>
+    <string name="import_create">Créer</string>
+    <string name="export_title">Exporter</string>
+    <string name="export_format">Format</string>
+
+    <!-- General states -->
+    <string name="state_loading">Chargement…</string>
+    <string name="state_offline">Vous êtes hors connexion : seuls les téléchargements seront lus</string>
+    <string name="state_error_title">Un problème est survenu</string>
+    <string name="state_error_body">Vérifiez votre connexion et réessayez.</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="confirm_delete_playlist_title">Supprimer la playlist ?</string>
+    <string name="confirm_delete_playlist_body">« %1$s » sera retirée de votre bibliothèque. Sa copie sur Spotify n\'est pas affectée.</string>
+    <string name="snackbar_added_to_queue">Ajouté à la file d\'attente</string>
+    <string name="snackbar_added_to_playlist">Ajouté à « %1$s »</string>
+    <string name="snackbar_liked">Ajouté aux Titres likés</string>
+    <string name="snackbar_download_started">Téléchargement lancé</string>
+    <string name="snackbar_link_copied">Lien copié</string>
+    <string name="snackbar_blocked">Bloqué · ne sera plus suggéré</string>
+
+    <!-- System surfaces -->
+    <string name="notification_channel_playback">Lecture</string>
+    <string name="widget_description">Titre en cours et commandes</string>
+    <string name="widget_nothing_playing">Aucune lecture en cours</string>
+    <string name="auto_browse_home">Accueil</string>
+    <string name="auto_browse_library">Bibliothèque</string>
+    <string name="auto_browse_radio">Radio</string>
+
+    <!-- Components (UI layer, extra keys outside the design) -->
+    <string name="common_more_cd">Plus d\'options</string>
+    <string name="common_close_cd">Fermer</string>
+    <string name="common_back_cd">Retour</string>
+    <string name="search_clear_cd">Effacer la recherche</string>
+    <string name="track_downloaded_cd">Téléchargé</string>
+    <string name="track_explicit_cd">Explicite</string>
+    <string name="track_now_playing_cd">En cours de lecture</string>
+    <string name="track_blocked_cd">Bloqué</string>
+    <string name="track_remove_cd">Retirer</string>
+    <string name="sheet_drag_handle_cd">Poignée de déplacement</string>
+    <string name="seek_bar_cd">Position dans le titre</string>
+    <string name="download_progress_cd">Téléchargement, %1$d %%</string>
+    <string name="nav_downloads_active_cd">Téléchargement en cours</string>
+    <string name="nav_new_badge_cd">Nouveau</string>
+    <string name="fonts_license">Polices : Bricolage Grotesque, Instrument Sans, JetBrains Mono — SIL Open Font License 1.1</string>
+    <!-- Backend labels (AppGraph.applyLabels) -->
+    <string name="label_playlist">Playlist</string>
+    <string name="label_artist">Artiste</string>
+    <string name="home_saved_albums">Vos albums enregistrés</string>
+    <string name="home_followed_artists">Artistes que vous suivez</string>
+    <string name="auto_browse_recent">Écoutés récemment</string>
+    <string name="auto_browse_playlists">Playlists</string>
+    <string name="downloads_notification_channel">Téléchargements</string>
+    <string name="downloads_notification_title">Téléchargement de musique</string>
+    <string name="downloads_notification_queued">%1$d autres en attente</string>
+    <string name="radio_internet_radio">Radio Internet</string>
+    <!-- Radio genre chips (internetradio RadioGenres keys) -->
+    <string name="radio_genre_pop">Pop</string>
+    <string name="radio_genre_rock">Rock</string>
+    <string name="radio_genre_news">Actualités</string>
+    <string name="radio_genre_jazz">Jazz</string>
+    <string name="radio_genre_classical">Classique</string>
+    <string name="radio_genre_lofi">Lo-fi</string>
+    <string name="radio_genre_dance">Dance</string>
+    <string name="radio_genre_electronic">Électronique</string>
+    <string name="radio_genre_80s">Années 80</string>
+    <string name="radio_genre_90s">Années 90</string>
+    <string name="radio_genre_70s">Années 70</string>
+    <string name="radio_genre_60s">Années 60</string>
+    <string name="radio_genre_hiphop">Hip-hop</string>
+    <string name="radio_genre_chillout">Chillout</string>
+    <string name="radio_genre_ambient">Ambient</string>
+    <string name="radio_genre_oldies">Rétro</string>
+    <string name="radio_genre_talk">Talk</string>
+    <string name="radio_genre_metal">Metal</string>
+    <string name="radio_genre_blues">Blues</string>
+    <string name="radio_genre_soul">Soul</string>
+    <string name="radio_genre_reggae">Reggae</string>
+    <string name="radio_genre_country">Country</string>
+    <string name="radio_genre_sports">Sport</string>
+    <string name="radio_genre_house">House</string>
+    <string name="radio_genre_top40">Top 40</string>
+    <string name="radio_genre_hits">Tubes</string>
+    <string name="radio_genre_classic_rock">Rock classique</string>
+    <string name="radio_genre_alternative">Alternatif</string>
+    <string name="radio_genre_indie">Indé</string>
+    <string name="radio_genre_folk">Folk</string>
+    <string name="radio_genre_turkish">Turc</string>
+    <string name="radio_genre_arabesk">Arabesk</string>
+    <string name="radio_genre_religious">Religieux</string>
+    <string name="radio_genre_christian">Chrétien</string>
+    <string name="radio_genre_kids">Enfants</string>
+    <string name="radio_genre_latin">Latino</string>
+    <string name="radio_genre_techno">Techno</string>
+    <string name="radio_genre_trance">Trance</string>
+    <string name="radio_genre_rnb">R&amp;B</string>
+    <string name="radio_genre_funk">Funk</string>
+    <string name="radio_genre_disco">Disco</string>
+    <string name="radio_genre_world_music">Musiques du monde</string>
+    <string name="radio_genre_public_radio">Radio publique</string>
+    <string name="radio_genre_community_radio">Radio associative</string>
+    <string name="radio_genre_instrumental">Instrumental</string>
+    <string name="radio_genre_lounge">Lounge</string>
+    <string name="radio_genre_soundtrack">Bandes originales</string>
+    <string name="radio_genre_rap">Rap</string>
+    <string name="radio_genre_punk">Punk</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browse (ui/home + shared browse texts). French. -->
+<resources>
+    <string name="home_greeting_morning_plain">Bonjour</string>
+    <string name="home_greeting_day_plain">Bon après-midi</string>
+    <string name="home_greeting_evening_plain">Bonsoir</string>
+    <string name="home_greeting_night_plain">Bonne nuit</string>
+    <string name="home_trending_week">Populaires cette semaine</string>
+    <string name="home_trending_week_sub">ListenBrainz · cette semaine</string>
+    <string name="home_new_releases_sub">14 derniers jours</string>
+    <string name="home_popular_artists_sub">Cette semaine</string>
+    <string name="home_more_trending">Albums tendance</string>
+    <string name="home_empty_title">Commencez à écouter</string>
+    <string name="home_empty_body">Trouvez un titre dans Rechercher ou connectez votre compte Spotify ; l\'Accueil se remplit au fil de vos écoutes.</string>
+    <string name="home_section_empty_title">Rien ici pour l\'instant</string>
+    <string name="home_untitled_folder">Dossier sans titre</string>
+    <string name="home_album_type_single">Single</string>
+    <string name="home_album_type_ep">EP</string>
+    <string name="home_album_type_album">Album</string>
+    <string name="home_artist_kind_group">Groupe</string>
+    <string name="home_similar_artist">Artiste similaire</string>
+    <string name="home_duration_hm">%1$d h %2$d min</string>
+    <string name="home_duration_m">%1$d min</string>
+    <string name="home_compact_thousand">%1$s k</string>
+    <string name="home_compact_million">%1$s M</string>
+    <string name="home_smart_month">Favoris du mois</string>
+    <string name="home_smart_best">Le meilleur de tous les temps</string>
+    <string name="home_smart_rediscover">Redécouvrir</string>
+    <string name="home_smart_discoveries">Vos nouvelles découvertes</string>
+    <string name="home_smart_forgotten">Favoris oubliés</string>
+    <string name="home_smart_mix">Mix du jour %1$d</string>
+    <string name="home_smart_year">Le meilleur de %1$d</string>
+</resources>

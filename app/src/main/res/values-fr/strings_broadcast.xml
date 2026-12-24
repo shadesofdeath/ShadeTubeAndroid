@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/broadcast (Broadcast: Radio + Podcasts). French. -->
+<resources>
+    <string name="broadcast_tab_podcasts">Podcasts</string>
+    <string name="broadcast_show_more">Afficher plus</string>
+    <string name="broadcast_show_less">Afficher moins</string>
+
+    <!-- Radio -->
+    <string name="broadcast_radio_world_popular">Populaires dans le monde</string>
+    <string name="broadcast_radio_search_title">Rechercher « %1$s »</string>
+    <string name="broadcast_radio_favorite_cd">Ajouter aux favoris</string>
+    <string name="broadcast_radio_unfavorite_cd">Retirer des favoris</string>
+    <string name="broadcast_radio_favorites_empty_title">Aucune station favorite pour l\'instant</string>
+    <string name="broadcast_radio_favorites_empty_body">Touchez le cœur à côté d\'une station pour la retrouver ici.</string>
+    <string name="broadcast_radio_recent_empty_title">Aucune station écoutée pour l\'instant</string>
+    <string name="broadcast_radio_recent_empty_body">Les stations que vous écoutez apparaissent ici.</string>
+    <string name="broadcast_radio_no_results_title">Aucune station trouvée</string>
+    <string name="broadcast_radio_no_results_body">Essayez un autre nom ou genre.</string>
+
+    <!-- Podcasts -->
+    <string name="broadcast_podcast_search_hint">Rechercher des podcasts</string>
+    <string name="broadcast_podcast_subscriptions_empty">Les podcasts auxquels vous vous abonnez apparaissent ici. Parcourez les émissions populaires ci-dessous ou faites une recherche.</string>
+    <string name="broadcast_podcast_new_episodes">Nouveaux épisodes</string>
+    <string name="broadcast_podcast_new_empty">Aucun épisode dans vos abonnements pour l\'instant. Tirez vers le bas pour actualiser.</string>
+    <string name="broadcast_podcast_no_results_title">Aucun podcast trouvé</string>
+    <string name="broadcast_podcast_no_results_body">Essayez un autre nom ou ajoutez-le par son adresse RSS.</string>
+    <string name="broadcast_podcast_no_episodes">Cette émission n\'a pas encore d\'épisodes</string>
+    <string name="broadcast_podcast_played">Écouté</string>
+    <string name="broadcast_podcast_minutes">%1$d min</string>
+    <string name="broadcast_podcast_download">Télécharger l\'épisode</string>
+    <string name="broadcast_podcast_cancel_download">Annuler le téléchargement</string>
+    <string name="broadcast_podcast_delete_download">Supprimer le téléchargement</string>
+    <string name="broadcast_podcast_delete_title">Supprimer l\'épisode téléchargé ?</string>
+    <string name="broadcast_podcast_delete_body">« %1$s » est supprimé de cet appareil ; vous pourrez toujours l\'écouter en streaming.</string>
+    <string name="broadcast_podcast_details">Détails de l\'épisode</string>
+    <string name="broadcast_podcast_go_to_show">Aller à l\'émission</string>
+    <string name="broadcast_podcast_from_start">Lire depuis le début</string>
+    <string name="broadcast_podcast_notes">Notes de l\'émission</string>
+    <string name="broadcast_podcast_episode_missing_title">Épisode introuvable</string>
+    <string name="broadcast_podcast_episode_missing_body">Ouvrez la page de l\'émission et choisissez l\'épisode à partir de là.</string>
+    <string name="broadcast_podcast_rss_body">Collez l\'adresse du flux d\'un podcast hébergé sur votre propre serveur ou absent de l\'annuaire.</string>
+    <string name="broadcast_podcast_rss_hint">https://…/feed.xml</string>
+    <string name="broadcast_podcast_rss_add">Ajouter</string>
+    <string name="broadcast_podcast_rss_adding">Ajout…</string>
+    <string name="broadcast_podcast_error_local">Cette adresse se trouve sur le réseau local ; seuls les podcasts ajoutés par leur adresse RSS peuvent être lus depuis celui-ci.</string>
+    <string name="broadcast_podcast_error_not_feed">Il n\'y a aucun flux de podcast à cette adresse.</string>
+    <string name="broadcast_podcast_error_gone">Ce podcast n\'est plus publié.</string>
+    <string name="broadcast_podcast_up_to_date">Aucun nouvel épisode</string>
+    <string name="broadcast_podcast_downloaded">Téléchargé : %1$s</string>
+    <string name="broadcast_podcast_download_failed">Impossible de télécharger %1$s. %2$s</string>
+    <string name="broadcast_podcast_download_deleted">Épisode téléchargé supprimé</string>
+    <string name="broadcast_podcast_wait_wifi">Les téléchargements d\'épisodes attendent le Wi-Fi</string>
+    <string name="broadcast_podcast_wait_offline">Les téléchargements d\'épisodes attendent une connexion</string>
+</resources>

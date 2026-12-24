@@ -184,4 +184,46 @@ class PlayQueueTest {
         assertEquals(5000, q.current!!.durationMs)
         assertNull(queue().current)
     }
+
+    @Test
+    fun snapshotKnowsWhatPlaysNext() {
+        fun PlayQueue.next() = snapshot(PlayContext(), 0).next?.id
+        val q = queue(setOf("b"))
+        assertNull(q.next()) // empty
+        q.reset(listOf(T("a"), T("b"), T("c")), 0)
+        assertEquals("c", q.next()) // blocked "b" is passed over
+        q.repeat = RepeatMode.One
+        assertEquals("a", q.next())
+        q.repeat = RepeatMode.Off
+        q.pos = 2
+        assertNull(q.next()) // the end
+        q.repeat = RepeatMode.All
+        assertEquals("a", q.next())
+        q.shuffle = true
+        assertNull(q.next()) // the order is drawn again on wrap
+    }
+
+    @Test
+    fun snapshotKnowsTheNeighboursOfASwipe() {
+        val q = queue(setOf("b"))
+        fun sides() = q.snapshot(PlayContext(), 0).let { s -> s.trackAt(s.skipPreviousIndex)?.id to s.trackAt(s.skipNextIndex)?.id }
+        assertEquals(null to null, sides())
+        q.reset(listOf(T("a"), T("b"), T("c")), 0)
+        assertEquals(null to "c", sides())
+        q.repeat = RepeatMode.One // "next" by the user still moves on
+        assertEquals(null to "c", sides())
+        q.repeat = RepeatMode.Off
+        q.pos = 2
+        assertEquals("a" to "a", sides()) // "next" on the last one wraps
+        // the prediction is what advance() does
+        val slot = q.skipNextSlot()
+        q.advance(true)
+        assertEquals(slot, q.pos)
+        q.pos = 2
+        q.shuffle = true
+        assertEquals("a" to null, sides()) // a new order is drawn on wrap
+        q.shuffle = false
+        q.reset(listOf(T("a")), 0)
+        assertEquals(null to null, sides())
+    }
 }

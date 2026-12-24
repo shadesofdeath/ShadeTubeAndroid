@@ -18,6 +18,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.PlaceholderDataSource
+import androidx.media3.datasource.cache.CacheDataSink
+import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
@@ -76,6 +79,8 @@ class ExoEngine(
     private val replayGain: ReplayGainReader? = null,
     /** User-Agent for stations (InternetRadio.userAgent). */
     private val stationUserAgent: String = Http.USER_AGENT,
+    /** Keeps YouTube songs on disk ([EngineSource.cacheKey]); null = stream only. */
+    private val songCache: SongCache? = null,
 ) : Engine {
     private val app = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
@@ -175,18 +180,31 @@ class ExoEngine(
             .setMediaId(mediaIdOf(s.tag))
             .setUri(if (file != null) Uri.fromFile(file) else Uri.parse(s.url))
             .apply {
+                if (s.cacheKey.isNotEmpty()) setCustomCacheKey(s.cacheKey)
                 if (s.isHls) setMimeType(MimeTypes.APPLICATION_M3U8)
                 else if (s.mimeType.isNotEmpty() && s.kind != EngineSource.Kind.Live) setMimeType(s.mimeType)
             }
             .build()
         return when (s.kind) {
             EngineSource.Kind.Youtube -> {
-                val ds: DataSource.Factory = if (s.googleVideo) {
-                    GoogleVideoDataSource.Factory(s.requestHeaders, s.contentLength)
-                } else { // backup-source proxies take a normal Range header
-                    OkHttpDataSource.Factory(Http.client).setDefaultRequestProperties(s.requestHeaders).setUserAgent(s.requestHeaders["User-Agent"] ?: Http.USER_AGENT)
+                val network: DataSource.Factory = when {
+                    s.cacheOnly -> PlaceholderDataSource.FACTORY // fails: the player then fetches the stream again
+                    s.googleVideo -> GoogleVideoDataSource.Factory(s.requestHeaders, s.contentLength)
+                    // backup-source proxies take a normal Range header
+                    else -> OkHttpDataSource.Factory(Http.client).setDefaultRequestProperties(s.requestHeaders).setUserAgent(s.requestHeaders["User-Agent"] ?: Http.USER_AGENT)
                 }
-                ProgressiveMediaSource.Factory(ds, extractors).createMediaSource(item)
+                val cache = if (s.cacheKey.isNotEmpty()) songCache?.cache else null
+                val ds: DataSource.Factory = if (cache == null) network else {
+                    CacheDataSource.Factory()
+                        .setCache(cache)
+                        .setUpstreamDataSourceFactory(network)
+                        .setCacheWriteDataSinkFactory(if (s.cacheOnly) null else CacheDataSink.Factory().setCache(cache))
+                        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+                }
+                val factory = ProgressiveMediaSource.Factory(ds, extractors)
+                // A missing piece of a cache-only song fails at once (no load retries), so the stream is fetched sooner.
+                if (s.cacheOnly) factory.setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(0))
+                factory.createMediaSource(item)
             }
             EngineSource.Kind.Local -> ProgressiveMediaSource.Factory(DefaultDataSource.Factory(app), extractors).createMediaSource(item)
             EngineSource.Kind.Direct -> {

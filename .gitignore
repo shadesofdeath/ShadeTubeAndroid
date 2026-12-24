@@ -22,3 +22,10 @@ keystore.properties
 __pycache__/
 # emulator check screenshots (large, local only)
 /design/check/
+# working notes and plans (local only)
+/docs/temp/
+# built APK / AAB (publish them as GitHub release assets, not in git)
+/app/dist/
+/app/release/
+*.apk
+*.aab

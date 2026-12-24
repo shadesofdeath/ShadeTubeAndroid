@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/library. French. -->
+<resources>
+    <string name="library_tab_history">Historique</string>
+    <string name="library_sort_recent">Utilisés récemment</string>
+    <string name="library_sort_name">Nom</string>
+    <string name="library_offline_make">Rendre disponible hors connexion</string>
+    <string name="library_offline_remove">Retirer du hors connexion</string>
+    <string name="library_offline_on">Synchronisation hors connexion activée ; téléchargement des titres</string>
+    <string name="library_offline_off">Synchronisation hors connexion désactivée</string>
+    <string name="library_offline_disable_title">Supprimer les titres téléchargés ?</string>
+    <string name="library_offline_disable_body">Les titres téléchargés de cette liste peuvent rester sur l\'appareil ou être supprimés.</string>
+    <string name="library_offline_delete_songs">Supprimer</string>
+    <string name="library_offline_keep_songs">Garder les titres</string>
+    <string name="library_export">Exporter</string>
+    <string name="library_rename">Renommer</string>
+    <string name="library_rename_title">Renommer la playlist</string>
+    <string name="library_rename_hint">Nom de la playlist</string>
+    <string name="library_rename_save">Enregistrer</string>
+    <string name="library_rename_failed">Impossible de renommer la playlist</string>
+    <string name="library_no_spotify_connection">Pas de connexion à Spotify</string>
+    <string name="library_delete">Supprimer la playlist</string>
+    <string name="library_delete_title">Supprimer la playlist ?</string>
+    <string name="library_delete_spotify_body">« %1$s » sera supprimée de votre compte Spotify.</string>
+    <string name="library_delete_local_body">« %1$s » sera supprimée définitivement.</string>
+    <string name="library_remove">Retirer</string>
+    <string name="library_remove_title">Retirer de la bibliothèque ?</string>
+    <string name="library_remove_body">« %1$s » n\'apparaîtra plus dans votre bibliothèque.</string>
+    <string name="library_deleted">« %1$s » supprimée</string>
+    <string name="library_removed_from_library">« %1$s » retiré de votre bibliothèque</string>
+    <string name="library_delete_failed">Impossible de supprimer « %1$s »</string>
+    <string name="library_empty_playlists_title">Aucune playlist pour l\'instant</string>
+    <string name="library_empty_playlists_body">Créez une playlist avec le + en haut, ou importez-en une.</string>
+    <string name="library_empty_albums_title">Aucun album enregistré</string>
+    <string name="library_empty_albums_body">Enregistrez des albums ici avec le cœur sur la page d\'un album.</string>
+    <string name="library_empty_artists_title">Aucun artiste suivi</string>
+    <string name="library_empty_artists_body">Suivez des artistes depuis leur page.</string>
+    <string name="library_empty_history_title">Pas encore d\'historique</string>
+    <string name="library_empty_history_body">Les titres que vous écoutez apparaissent ici.</string>
+    <string name="library_empty_folder_title">Ce dossier est vide</string>
+    <string name="library_empty_folder_body">Vous pouvez ajouter des playlists à ce dossier dans Spotify.</string>
+</resources>

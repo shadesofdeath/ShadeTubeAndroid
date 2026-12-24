@@ -1,5 +1,6 @@
 package com.app.shadetube.ui.settings
 
+import com.app.shadetube.core.AppRepo
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,7 @@ import com.app.shadetube.ui.theme.ShadeTheme
 import com.app.shadetube.update.UpdateError
 import com.app.shadetube.update.UpdateState
 
-internal const val GITHUB_URL = "https://github.com/shadesofdeath/ShadeTubeAndroid"
+internal const val GITHUB_URL = AppRepo.URL
 
 @Composable
 internal fun AboutSection(vm: SettingsViewModel, contentPadding: PaddingValues) {

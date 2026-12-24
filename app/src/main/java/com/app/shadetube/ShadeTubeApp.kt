@@ -3,6 +3,7 @@ package com.app.shadetube
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import com.app.shadetube.core.Backup
 import com.app.shadetube.core.AppLocale
 import com.app.shadetube.core.Log
 import com.app.shadetube.core.Paths
@@ -15,6 +16,9 @@ import com.app.shadetube.core.SettingsStore
 class ShadeTubeApp : Application() {
     /** Settings.language below Android 13 (no per-app locale there): see [AppLocale]. */
     override fun attachBaseContext(base: Context) {
+        // A restore staged before the restart (Settings › Storage) goes into place before anything reads the files.
+        runCatching { Backup.applyPending(base.filesDir) }
+            .onFailure { android.util.Log.e("ShadeTube", "applying the restored backup failed", it) }
         super.attachBaseContext(AppLocale.wrap(base, AppLocale.storedLanguage(base)))
     }
 

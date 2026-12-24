@@ -89,6 +89,7 @@ internal fun SettingsScaffold(
     listState: LazyListState = rememberLazyListState(),
     actions: @Composable RowScope.() -> Unit = {},
     header: (@Composable ColumnScope.() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val nav = LocalNavigator.current
@@ -97,7 +98,7 @@ internal fun SettingsScaffold(
     Column(modifier.fillMaxSize().background(x.surface0)) {
         ShadeTopBar(
             modifier = Modifier.statusBarsPadding(),
-            onNavigate = { nav.back() },
+            onNavigate = onBack ?: { nav.back() },
             title = title,
             actions = actions,
         )

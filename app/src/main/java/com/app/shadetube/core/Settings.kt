@@ -38,6 +38,10 @@ data class Settings(
     /** LUFS target of the normalisation: -19 quiet, -14 normal, -11 loud. */
     val loudnessTarget: Int = -14,
     val preloadNext: Boolean = true,
+    /** Sleep timer: the volume fades out over this many seconds before the pause. */
+    val sleepFadeSec: Int = 30,
+    /** Sleep timer: a shake in its last minute adds 5 minutes. */
+    val sleepShake: Boolean = true,
     // Equalizer: 10 peaking bands 31 Hz .. 16 kHz in dB, a preamp, and the preset they came from ("custom" once edited)
     val eqEnabled: Boolean = false,
     val eqPreset: String = "flat",
@@ -59,6 +63,10 @@ data class Settings(
     // Downloads
     /** Empty = default ([Paths.defaultDownloadsDir]). */
     val downloadsDir: String = "",
+    /** Space for songs kept from streaming ([com.app.shadetube.playback.engine.SongCache]), in MB of 1 000 000 bytes; 0 = keep none. */
+    val songCacheMb: Int = 500,
+    /** Play only songs that need no connection (downloads, local files, songs kept whole); others are skipped. */
+    val offlineMode: Boolean = false,
     /** MP3 transcode bitrate (320 / 256 / 192, like the desktop); 0 = keep the original stream (m4a / webm). */
     val downloadMp3Kbps: Int = 320,
     /** Android: downloads (manual and sync) only on Wi-Fi / unmetered networks. */
@@ -70,6 +78,8 @@ data class Settings(
     val syncCapGb: Int = 0,
     val lyricsEnabled: Boolean = true,
     val lyricsInDownloads: Boolean = true,
+    /** Lyrics panel: romanized reading under Cyrillic, Greek, Hangul and kana lines. */
+    val lyricsRomanize: Boolean = false,
 
     // Integrations
     val scrobbleEnabled: Boolean = true,
@@ -84,6 +94,15 @@ data class Settings(
     /** Local music folders (Android: SAF tree URIs or absolute paths). */
     val localFolders: List<String> = emptyList(),
     val expandedFolders: List<String> = emptyList(),
+    /** Sort of the Local files / Downloads song lists (a library.TrackSort name); "" = the list's default. */
+    val localSort: String = "",
+    /** The Albums tab of Local files goes by: "" = the album artist, "artist" = the artist of the songs. */
+    val localAlbumSort: String = "",
+    /** Local folders: rescan by themselves when files change, on return to the app and every 15 min while open. */
+    val localAutoSync: Boolean = true,
+    /** The user's artist names with a "," or "/" that must not be split (localfiles.ArtistNames). */
+    val localArtistNames: List<String> = emptyList(),
+    val downloadsSort: String = "",
     // Updates (GitHub releases)
     val updateCheck: Boolean = true,
     val lastUpdateCheck: Long = 0,
@@ -102,6 +121,8 @@ data class Settings(
         "normalizeVolume" to normalizeVolume,
         "loudnessTarget" to loudnessTarget,
         "preloadNext" to preloadNext,
+        "sleepFadeSec" to sleepFadeSec,
+        "sleepShake" to sleepShake,
         "eqEnabled" to eqEnabled,
         "eqPreset" to eqPreset,
         "eqGains" to eqGains,
@@ -115,6 +136,8 @@ data class Settings(
         "reduceMotion" to reduceMotion,
         "libraryGrid" to libraryGrid,
         "downloadsDir" to downloadsDir,
+        "songCacheMb" to songCacheMb,
+        "offlineMode" to offlineMode,
         "downloadMp3Kbps" to downloadMp3Kbps,
         "downloadWifiOnly" to downloadWifiOnly,
         "syncPaused" to syncPaused,
@@ -123,6 +146,7 @@ data class Settings(
         "syncCapGb" to syncCapGb,
         "lyricsEnabled" to lyricsEnabled,
         "lyricsInDownloads" to lyricsInDownloads,
+        "lyricsRomanize" to lyricsRomanize,
         "scrobbleEnabled" to scrobbleEnabled,
         "sponsorBlockEnabled" to sponsorBlockEnabled,
         "endlessPlayback" to endlessPlayback,
@@ -132,6 +156,11 @@ data class Settings(
         "altSourceInstance" to altSourceInstance,
         "localFolders" to localFolders,
         "expandedFolders" to expandedFolders,
+        "localSort" to localSort,
+        "localAlbumSort" to localAlbumSort,
+        "localAutoSync" to localAutoSync,
+        "localArtistNames" to localArtistNames,
+        "downloadsSort" to downloadsSort,
         "updateCheck" to updateCheck,
         "lastUpdateCheck" to lastUpdateCheck,
         "skippedVersion" to skippedVersion,
@@ -165,6 +194,8 @@ data class Settings(
                 normalizeVolume = j.bool("normalizeVolume", d.normalizeVolume),
                 loudnessTarget = j.int("loudnessTarget", d.loudnessTarget).coerceIn(-23, -8),
                 preloadNext = j.bool("preloadNext", d.preloadNext),
+                sleepFadeSec = j.int("sleepFadeSec", d.sleepFadeSec).coerceIn(0, 600),
+                sleepShake = j.bool("sleepShake", d.sleepShake),
                 eqEnabled = j.bool("eqEnabled", d.eqEnabled),
                 eqPreset = j.str("eqPreset", d.eqPreset),
                 eqGains = gains,
@@ -178,6 +209,8 @@ data class Settings(
                 reduceMotion = j.bool("reduceMotion", d.reduceMotion),
                 libraryGrid = j.bool("libraryGrid", d.libraryGrid),
                 downloadsDir = j.str("downloadsDir", d.downloadsDir),
+                songCacheMb = j.int("songCacheMb", d.songCacheMb).coerceIn(0, 32 * 1024),
+                offlineMode = j.bool("offlineMode", d.offlineMode),
                 downloadMp3Kbps = j.int("downloadMp3Kbps", d.downloadMp3Kbps)
                     .let { if (version < 2 && it == 0) d.downloadMp3Kbps else it },
                 downloadWifiOnly = j.bool("downloadWifiOnly", d.downloadWifiOnly),
@@ -187,6 +220,7 @@ data class Settings(
                 syncCapGb = j.int("syncCapGb", d.syncCapGb).coerceIn(0, 1024),
                 lyricsEnabled = j.bool("lyricsEnabled", d.lyricsEnabled),
                 lyricsInDownloads = j.bool("lyricsInDownloads", d.lyricsInDownloads),
+                lyricsRomanize = j.bool("lyricsRomanize", d.lyricsRomanize),
                 scrobbleEnabled = j.bool("scrobbleEnabled", d.scrobbleEnabled),
                 sponsorBlockEnabled = j.bool("sponsorBlockEnabled", d.sponsorBlockEnabled),
                 endlessPlayback = j.bool("endlessPlayback", d.endlessPlayback),
@@ -196,6 +230,11 @@ data class Settings(
                 altSourceInstance = j.str("altSourceInstance", d.altSourceInstance),
                 localFolders = j.strings("localFolders"),
                 expandedFolders = j.strings("expandedFolders"),
+                localSort = j.str("localSort", d.localSort),
+                localAlbumSort = j.str("localAlbumSort", d.localAlbumSort),
+                localAutoSync = j.bool("localAutoSync", d.localAutoSync),
+                localArtistNames = j.strings("localArtistNames"),
+                downloadsSort = j.str("downloadsSort", d.downloadsSort),
                 updateCheck = j.bool("updateCheck", d.updateCheck),
                 lastUpdateCheck = j.long("lastUpdateCheck", d.lastUpdateCheck),
                 skippedVersion = j.str("skippedVersion", d.skippedVersion),

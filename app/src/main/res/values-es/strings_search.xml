@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/search. Spanish. -->
+<resources>
+    <string name="search_tab_all">Todo</string>
+    <string name="search_tab_empty">No hay resultados en esta pestaña</string>
+    <string name="search_no_results_body">Revisa la ortografía o busca otra cosa.</string>
+    <string name="search_browse_sub">Etiquetas de MusicBrainz</string>
+    <string name="search_remove_recent_cd">Quitar la búsqueda \"%1$s\"</string>
+    <string name="search_clipboard_link">Enlace en el portapapeles</string>
+    <string name="search_genre_empty">No se encontró nada para este género</string>
+    <string name="search_link_generic">Enlace</string>
+    <string name="search_link_verb_play_song">Reproducir canción</string>
+    <string name="search_link_verb_play_video">Reproducir vídeo como canción</string>
+    <string name="search_link_verb_import">Importar playlist</string>
+    <string name="search_link_verb_open_album">Abrir álbum</string>
+    <string name="search_link_verb_open_playlist">Abrir playlist</string>
+    <string name="search_link_verb_open_artist">Abrir artista</string>
+    <string name="search_link_unsupported_title">No se puede abrir este enlace</string>
+    <string name="search_link_unsupported_body">Se admiten enlaces de canciones, álbumes, playlists y artistas.</string>
+    <string name="search_link_connect_title">Conectar Spotify</string>
+    <string name="search_link_connect_body">%1$s · Conecta tu cuenta de Spotify para abrirlo</string>
+    <string name="search_link_connect">Conectar</string>
+    <string name="search_link_fail_spotify_track">No se encontró esta canción en Spotify</string>
+    <string name="search_link_fail_mb_recording">No se encontró esta grabación en MusicBrainz</string>
+    <string name="search_link_fail_mb_release">No se encontró este álbum en MusicBrainz</string>
+    <string name="search_link_fail_youtube">No se pudo abrir este vídeo de YouTube</string>
+    <string name="search_link_fail_live">No se pueden reproducir emisiones en directo</string>
+    <string name="search_genre_turkish_pop">Pop turco</string>
+    <string name="search_genre_anatolian_rock">Rock anatolio</string>
+    <string name="search_genre_arabesque">Arabesk</string>
+    <string name="search_genre_turkish_folk">Folk turco</string>
+    <string name="search_genre_rock">Rock</string>
+    <string name="search_genre_hiphop">Hip hop</string>
+    <string name="search_genre_electronic">Electrónica</string>
+    <string name="search_genre_jazz">Jazz</string>
+    <string name="search_genre_classical">Clásica</string>
+    <string name="search_genre_metal">Metal</string>
+    <string name="search_genre_indie">Indie</string>
+    <string name="search_genre_rnb">R&amp;B</string>
+    <string name="search_genre_lofi">Lo-fi</string>
+    <string name="search_genre_ambient">Ambient</string>
+    <string name="search_genre_soul">Soul</string>
+    <string name="search_genre_blues">Blues</string>
+</resources>

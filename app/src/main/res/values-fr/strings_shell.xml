@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ui/shell. French. -->
+<resources>
+    <string name="shell_err_all_blocked">Tous les titres de cette liste sont bloqués</string>
+    <string name="shell_err_no_match">Aucune correspondance YouTube trouvée pour « %1$s »</string>
+    <string name="shell_err_no_match_generic">Aucune correspondance YouTube trouvée</string>
+    <string name="shell_err_nothing_playable">Aucun titre lisible trouvé</string>
+    <string name="shell_err_episode_failed">Impossible de lire l\'épisode ; passage au suivant</string>
+    <string name="shell_err_episode_format">Le format audio de cet épisode n\'est pas pris en charge ; passage au suivant</string>
+    <string name="shell_err_station_unsupported">Le format de flux de cette station n\'est pas pris en charge</string>
+    <string name="shell_err_station_unreachable">Impossible de se connecter à la station</string>
+    <string name="shell_err_file_unsupported">Ce format de fichier ne peut pas être lu ; passage au titre suivant</string>
+    <string name="shell_err_file_unreadable">Impossible de lire le fichier ; passage au titre suivant</string>
+    <string name="shell_err_playback_failed">Erreur de lecture ; passage au titre suivant</string>
+    <string name="shell_mf_unavailable">vidéo indisponible</string>
+    <string name="shell_mf_age_restricted">vidéo soumise à une limite d\'âge</string>
+    <string name="shell_mf_purchase">la vidéo doit être achetée</string>
+    <string name="shell_mf_unplayable">la vidéo ne peut pas être lue</string>
+    <string name="shell_mf_rate_limited">YouTube limite les requêtes</string>
+    <string name="shell_mf_network">erreur de connexion</string>
+    <string name="shell_mf_cipher">erreur de déchiffrement YouTube</string>
+    <string name="shell_mf_backup">la source de secours n\'a pas répondu</string>
+    <string name="shell_segment_skipped">Passé : %1$s</string>
+    <string name="shell_segment_sponsor">segment sponsorisé</string>
+    <string name="shell_segment_selfpromo">autopromotion</string>
+    <string name="shell_segment_interaction">rappel d\'interaction</string>
+    <string name="shell_segment_offtopic">section non musicale</string>
+    <string name="shell_segment_intro">intro</string>
+    <string name="shell_segment_outro">outro</string>
+    <string name="shell_segment_preview">aperçu</string>
+    <string name="shell_segment_filler">remplissage</string>
+    <string name="shell_segment_other">segment</string>
+    <string name="shell_radio_preparing">Préparation de la radio…</string>
+    <string name="shell_radio_ready">Radio %1$s en cours</string>
+    <string name="shell_radio_ready_generic">La radio est en cours</string>
+    <string name="shell_radio_unavailable">Il n\'y a pas de radio Spotify pour ceci</string>
+    <string name="shell_radio_needs_spotify">La radio nécessite une connexion Spotify</string>
+    <string name="shell_radio_not_offered">Spotify ne propose pas de radio pour ceci</string>
+    <string name="shell_radio_empty">Aucun titre lisible dans cette radio</string>
+    <string name="shell_radio_rate_limited">Spotify limite les requêtes ; réessayez dans un instant</string>
+    <string name="shell_radio_auth">Votre session Spotify doit être renouvelée</string>
+    <string name="shell_radio_failed">Impossible de lancer la radio</string>
+    <string name="shell_sleep_track_end">Minuteur : à la fin de ce titre</string>
+    <string name="shell_sleep_off">Minuteur désactivé</string>
+    <string name="shell_sleep_extended">Minuteur : %1$d min de plus</string>
+    <string name="shell_sleep_stopped">Le minuteur a arrêté la lecture</string>
+    <string name="shell_smart_shuffle_on">Aléatoire intelligent activé · suggestions ajoutées à la file d\'attente</string>
+    <string name="shell_recommendations_off">Suggestions désactivées</string>
+    <string name="shell_added_to_playlist_generic">Ajouté à la playlist</string>
+    <string name="shell_open_nothing_playable">Rien de lisible dans les fichiers ouverts</string>
+    <string name="shell_open_playlist_unreadable">Impossible de lire le fichier de playlist</string>
+    <string name="shell_open_files_context">Fichiers ouverts</string>
+</resources>

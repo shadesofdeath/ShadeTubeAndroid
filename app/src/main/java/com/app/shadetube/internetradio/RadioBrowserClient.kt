@@ -1,5 +1,6 @@
 package com.app.shadetube.internetradio
 
+import com.app.shadetube.core.AppRepo
 import com.app.shadetube.core.executeCancellable
 import com.app.shadetube.core.readCapped
 import com.app.shadetube.core.AppDispatchers
@@ -67,9 +68,9 @@ class RadioBrowserClient {
      */
     private class Unreachable(message: String) : RadioError(message)
 
-    /** "ShadeTube/<version> (+https://github.com/shadesofdeath/ShadeTubeAndroid)"; set once at startup. */
+    /** "ShadeTube/<version> (+https://github.com/<owner>/<name>)"; set once at startup. */
     @Volatile
-    var userAgent: String = "ShadeTube (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    var userAgent: String = AppRepo.userAgent(version = null)
 
     private val lock = Any()
     private val discovery = Mutex() // serializes server discovery

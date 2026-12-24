@@ -38,6 +38,7 @@ import com.app.shadetube.app.statsCatalogSearch
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.Log
 import com.app.shadetube.core.SettingsStore
+import com.app.shadetube.core.Paths
 import com.app.shadetube.core.appScope
 import com.app.shadetube.downloads.DownloadManager
 import com.app.shadetube.downloads.DownloadNotificationLabels
@@ -66,9 +67,12 @@ import com.app.shadetube.library.UserLibrary
 import com.app.shadetube.links.LinkLookups
 import com.app.shadetube.localfiles.LocalFileResolver
 import com.app.shadetube.localfiles.LocalFormats
+import com.app.shadetube.localfiles.LocalAutoSync
+import com.app.shadetube.localfiles.LocalAutoSyncWatcher
 import com.app.shadetube.localfiles.LocalLibrary
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.localfiles.OpenedFiles
+import com.app.shadetube.localfiles.tags.LocalTagEdits
 import com.app.shadetube.lyrics.LyricsService
 import com.app.shadetube.musicbrainz.MusicBrainz
 import com.app.shadetube.playback.EndReason
@@ -93,6 +97,7 @@ import com.app.shadetube.podcasts.Podcasts
 import com.app.shadetube.scrobble.Scrobbler
 import com.app.shadetube.spotify.Session
 import com.app.shadetube.spotify.SpotifyLabels
+import com.app.shadetube.stats.CustomListsService
 import com.app.shadetube.stats.ListenStatsService
 import com.app.shadetube.stats.SmartListsService
 import com.app.shadetube.stats.SmartMixRecommender
@@ -109,6 +114,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -154,9 +160,14 @@ object AppGraph {
     // ---- Local files ------------------------------------------------------------------------------------------------
     lateinit var localLibrary: LocalLibrary
         private set
+    /** Rescans the local folders by itself (Settings.localAutoSync). */
+    lateinit var localAutoSync: LocalAutoSync
+        private set
     lateinit var openedFiles: OpenedFiles
         private set
     lateinit var localFiles: LocalFileResolver
+        private set
+    lateinit var tagEdits: LocalTagEdits
         private set
 
     // ---- Library ----------------------------------------------------------------------------------------------------
@@ -197,6 +208,9 @@ object AppGraph {
     lateinit var statsArtwork: StatsArtwork
         private set
     lateinit var smartLists: SmartListsService
+        private set
+    /** The user's own smart playlists. */
+    lateinit var customLists: CustomListsService
         private set
     lateinit var recommender: SmartMixRecommender
         private set
@@ -290,9 +304,11 @@ object AppGraph {
                 collectionWriter = AppCollectionWriter(session, library, playlistActions),
                 browse = AppBrowseSource(session, library) { collections.labels.likedSongs },
                 likes = AppLikeHandler(library),
+                network = network,
             ),
         )
         playerControls = AppPlayerControls { playback.player }
+        tagEdits = LocalTagEdits(ctx, Paths.file("tag-edits"), localLibrary, openedFiles, localFiles, library, { playback.player }, appScope)
         enhancer = AppCollectionEnhancer({ playback.smartShuffle }, recommender)
         artists = ArtistRepository(catalog, library, playerControls)
         collections = CollectionDeps(account, library, catalog, playerControls, enhancer)
@@ -309,6 +325,7 @@ object AppGraph {
             blocked = playback.blacklist::isBlocked,
             artwork = statsArtwork,
         )
+        customLists = CustomListsService(stats.store, smartLists::likedSongs, blocked = playback.blacklist::isBlocked)
 
         // Download sync, playlist import / export.
         sync = DownloadSync(
@@ -370,7 +387,14 @@ object AppGraph {
             }
         }
         // Blocklist edits: smart lists re-filter (the player / radio follow it inside PlaybackModule).
-        playback.blacklist.onChanged { smartLists.onBlocklistChanged() }
+        playback.blacklist.onChanged {
+            smartLists.onBlocklistChanged()
+            customLists.refresh()
+        }
+        // Liked songs changed (local hearts, Spotify's library, or the smart lists fetched them): custom lists follow.
+        mainScope.launch { library.revision.drop(1).collect { customLists.refresh() } }
+        mainScope.launch { session.library.map { it.likedIds }.distinctUntilChanged().drop(1).collect { customLists.refresh() } }
+        mainScope.launch { smartLists.lists.drop(1).collect { customLists.refresh() } }
         // Hearts changed in the app: refresh the notification's like button.
         mainScope.launch { library.revision.drop(1).collect { playback.invalidateMediaButtons() } }
         mainScope.launch { session.library.map { it.likedIds }.distinctUntilChanged().drop(1).collect { playback.invalidateMediaButtons() } }
@@ -387,11 +411,42 @@ object AppGraph {
     private fun startBackground(ctx: Context) {
         network.start()
         localLibrary.start()
+        localAutoSync = LocalAutoSync(
+            mainScope,
+            rescan = { localLibrary.requestRescan() },
+            active = { SettingsStore.current.localAutoSync && SettingsStore.current.localFolders.isNotEmpty() },
+        )
+        val watcher = LocalAutoSyncWatcher(ctx, localAutoSync)
+        // Already in the foreground (the lifecycle hook ran before this existed): start the periodic rescans.
+        mainScope.launch {
+            if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) localAutoSync.onForeground()
+        }
+        mainScope.launch {
+            SettingsStore.flow.map { it.localFolders to it.localAutoSync }.distinctUntilChanged()
+                .collect { (folders, on) -> watcher.watch(folders, on) }
+        }
         appScope.launch(AppDispatchers.io) {
+            step("interrupted tag edits") { tagEdits.recover() }
             step("scrobbler") { scrobbler.load() }
             step("library") { library.load() }
             step("opened files") { openedFiles.load() }
             step("match cache") { matchService.preload() }
+            // Copies of local songs in playlists and the history: with the artists told apart as in the library.
+            step("local artists") {
+                localLibrary.flow.first { it.loaded }
+                library.refreshTracks(localLibrary.splitTracks())
+            }
+        }
+        appScope.launch(AppDispatchers.io) {
+            SettingsStore.flow.map { it.localArtistNames }.distinctUntilChanged().drop(1).collect {
+                step("local artists") {
+                    val changed = localLibrary.splitArtistsAgain()
+                    if (changed.isNotEmpty()) {
+                        library.refreshTracks(changed)
+                        withContext(AppDispatchers.main) { playback.player.refreshTracks(changed) }
+                    }
+                }
+            }
         }
         appScope.launch(AppDispatchers.io) {
             step("downloads") {
@@ -416,7 +471,16 @@ object AppGraph {
 
     private fun installLifecycleHooks() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(
-            LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) flush("background") },
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> if (::localAutoSync.isInitialized) localAutoSync.onForeground()
+                    Lifecycle.Event.ON_STOP -> {
+                        if (::localAutoSync.isInitialized) localAutoSync.onBackground()
+                        flush("background")
+                    }
+                    else -> Unit
+                }
+            },
         )
     }
 
@@ -430,15 +494,26 @@ object AppGraph {
         Log.i(TAG, "flush ($reason)")
         runCatching { stats.persist() }.onFailure { Log.w(TAG, "stats persist failed: ${it.message}") }
         runCatching { playback.player.saveSession() }
-        appScope.launch(AppDispatchers.io) {
-            step("settings") { SettingsStore.flush() }
-            step("library") { library.flush() }
-            step("downloads") { downloads.flush() }
-            step("sync") { sync.flush() }
-            step("podcasts") { Podcasts.flush() }
-            step("radio") { InternetRadio.flush() }
-            step("matches") { matchService.flush() }
-        }
+        appScope.launch(AppDispatchers.io) { flushStores() }
+    }
+
+    /** [flush] that returns when everything is written (a backup reads the files next). */
+    suspend fun flushNow() {
+        if (!initialized) return
+        runCatching { stats.persist() }.onFailure { Log.w(TAG, "stats persist failed: ${it.message}") }
+        withContext(AppDispatchers.main) { runCatching { playback.player.saveSession() } }
+        withContext(AppDispatchers.io) { flushStores() }
+    }
+
+    private suspend fun flushStores() {
+        step("settings") { SettingsStore.flush() }
+        step("library") { library.flush() }
+        step("downloads") { downloads.flush() }
+        step("sync") { sync.flush() }
+        step("podcasts") { Podcasts.flush() }
+        step("radio") { InternetRadio.flush() }
+        step("matches") { matchService.flush() }
+        step("song cache") { playback.songCache.index.flush() }
     }
 
     // ---- Localized labels -----------------------------------------------------------------------------------------------

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French plurals (all plurals_*.xml of values/). "one" covers 0 and 1; "many" is CLDR's form for millions. -->
+<resources>
+    <!-- broadcast -->
+    <plurals name="broadcast_radio_station_count">
+        <item quantity="one">%1$s station</item>
+        <item quantity="many">%1$s de stations</item>
+        <item quantity="other">%1$s stations</item>
+    </plurals>
+    <plurals name="broadcast_podcast_episode_count">
+        <item quantity="one">%1$d épisode</item>
+        <item quantity="many">%1$d d\'épisodes</item>
+        <item quantity="other">%1$d épisodes</item>
+    </plurals>
+    <plurals name="broadcast_podcast_new_found">
+        <item quantity="one">%1$d nouvel épisode trouvé</item>
+        <item quantity="many">%1$d de nouveaux épisodes trouvés</item>
+        <item quantity="other">%1$d nouveaux épisodes trouvés</item>
+    </plurals>
+
+    <!-- collection -->
+    <plurals name="collection_smart_streams">
+        <item quantity="one">Créée sur cet appareil à partir de %d écoute</item>
+        <item quantity="many">Créée sur cet appareil à partir de %d d\'écoutes</item>
+        <item quantity="other">Créée sur cet appareil à partir de %d écoutes</item>
+    </plurals>
+
+    <!-- downloads -->
+    <plurals name="downloads_songs">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d de titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="downloads_rule_active">
+        <item quantity="one">%d titre en téléchargement</item>
+        <item quantity="many">%d de titres en téléchargement</item>
+        <item quantity="other">%d titres en téléchargement</item>
+    </plurals>
+    <plurals name="downloads_rule_failed">
+        <item quantity="one">%d titre en échec</item>
+        <item quantity="many">%d de titres en échec</item>
+        <item quantity="other">%d titres en échec</item>
+    </plurals>
+
+    <!-- home -->
+    <plurals name="home_songs_count">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d de titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="home_playlists_count">
+        <item quantity="one">%d playlist</item>
+        <item quantity="many">%d de playlists</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+
+    <!-- localfiles -->
+    <plurals name="localfiles_songs">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d de titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="localfiles_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="many">%d d\'albums</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="localfiles_artists">
+        <item quantity="one">%d artiste</item>
+        <item quantity="many">%d d\'artistes</item>
+        <item quantity="other">%d artistes</item>
+    </plurals>
+    <plurals name="localfiles_folder_count">
+        <item quantity="one">%d dossier</item>
+        <item quantity="many">%d de dossiers</item>
+        <item quantity="other">%d dossiers</item>
+    </plurals>
+
+    <!-- profile -->
+    <plurals name="profile_songs">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d de titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="profile_downloads_active">
+        <item quantity="one">%d en téléchargement</item>
+        <item quantity="many">%d en téléchargement</item>
+        <item quantity="other">%d en téléchargement</item>
+    </plurals>
+
+    <!-- settings -->
+
+    <!-- sheets -->
+    <plurals name="sheets_track_count">
+        <item quantity="one">%d titre</item>
+        <item quantity="many">%d de titres</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="sheets_skipped_not_spotify">
+        <item quantity="one">(%d titre absent de Spotify a été ignoré)</item>
+        <item quantity="many">(%d de titres absents de Spotify ont été ignorés)</item>
+        <item quantity="other">(%d titres absents de Spotify ont été ignorés)</item>
+    </plurals>
+    <plurals name="sheets_created_with_songs">
+        <item quantity="one">« %1$s » créée · %2$d titre ajouté</item>
+        <item quantity="many">« %1$s » créée · %2$d de titres ajoutés</item>
+        <item quantity="other">« %1$s » créée · %2$d titres ajoutés</item>
+    </plurals>
+    <plurals name="sheets_sync_excluded">
+        <item quantity="one">%d titre retiré de la synchronisation</item>
+        <item quantity="many">%d de titres retirés de la synchronisation</item>
+        <item quantity="other">%d titres retirés de la synchronisation</item>
+    </plurals>
+    <plurals name="sheets_sync_included">
+        <item quantity="one">%d titre de nouveau synchronisé</item>
+        <item quantity="many">%d de titres de nouveau synchronisés</item>
+        <item quantity="other">%d titres de nouveau synchronisés</item>
+    </plurals>
+    <plurals name="sheets_sync_deleted">
+        <item quantity="one">%d téléchargement supprimé</item>
+        <item quantity="many">%d de téléchargements supprimés</item>
+        <item quantity="other">%d téléchargements supprimés</item>
+    </plurals>
+
+    <!-- shell -->
+    <plurals name="shell_endless_appended">
+        <item quantity="one">%d titre similaire ajouté à la file d\'attente</item>
+        <item quantity="many">%d de titres similaires ajoutés à la file d\'attente</item>
+        <item quantity="other">%d titres similaires ajoutés à la file d\'attente</item>
+    </plurals>
+    <plurals name="shell_sleep_set">
+        <item quantity="one">Minuteur : %d min</item>
+        <item quantity="many">Minuteur : %d min</item>
+        <item quantity="other">Minuteur : %d min</item>
+    </plurals>
+    <plurals name="shell_open_skipped">
+        <item quantity="one">%d fichier n\'a pas pu être ouvert</item>
+        <item quantity="many">%d de fichiers n\'ont pas pu être ouverts</item>
+        <item quantity="other">%d fichiers n\'ont pas pu être ouverts</item>
+    </plurals>
+
+    <!-- stats -->
+    <plurals name="stats_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d de jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+
+    <!-- transfer -->
+    <plurals name="transfer_more_rows">
+        <item quantity="one">et %1$d ligne de plus</item>
+        <item quantity="many">et %1$d de lignes de plus</item>
+        <item quantity="other">et %1$d lignes de plus</item>
+    </plurals>
+    <plurals name="transfer_create_summary">
+        <item quantity="one">%1$d titre sera ajouté à une nouvelle playlist locale.</item>
+        <item quantity="many">%1$d de titres seront ajoutés à une nouvelle playlist locale.</item>
+        <item quantity="other">%1$d titres seront ajoutés à une nouvelle playlist locale.</item>
+    </plurals>
+    <plurals name="transfer_also_spotify_body">
+        <item quantity="one">Avec le %1$d titre qui a un identifiant Spotify</item>
+        <item quantity="many">Avec les %1$d de titres qui ont un identifiant Spotify</item>
+        <item quantity="other">Avec les %1$d titres qui ont un identifiant Spotify</item>
+    </plurals>
+    <plurals name="transfer_import_done">
+        <item quantity="one">« %1$s » créée · %2$d titre</item>
+        <item quantity="many">« %1$s » créée · %2$d de titres</item>
+        <item quantity="other">« %1$s » créée · %2$d titres</item>
+    </plurals>
+    <plurals name="transfer_spotify_partial">
+        <item quantity="one">seul %1$d titre a pu être ajouté sur Spotify</item>
+        <item quantity="many">seuls %1$d de titres ont pu être ajoutés sur Spotify</item>
+        <item quantity="other">seuls %1$d titres ont pu être ajoutés sur Spotify</item>
+    </plurals>
+    <plurals name="transfer_export_done">
+        <item quantity="one">%1$d titre exporté</item>
+        <item quantity="many">%1$d de titres exportés</item>
+        <item quantity="other">%1$d titres exportés</item>
+    </plurals>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French: ui/artist, ui/onboarding, ui/profile, tablet gaps and the widget (strings_artist / _onboarding / _profile /
+     _tablet / _widget in values/). -->
+<resources>
+    <!-- ui/artist -->
+    <string name="artist_unfollow">Ne plus suivre</string>
+    <string name="artist_releases">Sorties</string>
+    <string name="artist_other_releases">Autres</string>
+    <string name="artist_show_more">Afficher plus</string>
+    <string name="artist_show_less">Afficher moins</string>
+    <string name="artist_plays">%1$s écoutes</string>
+    <string name="artist_listens">%1$s écoutes · ListenBrainz</string>
+    <string name="artist_no_popular">Aucune donnée de titres populaires pour cet artiste</string>
+    <string name="artist_only_spotify_follow">Seuls les artistes Spotify peuvent être suivis</string>
+
+    <!-- ui/onboarding -->
+    <string name="onboarding_continue">Continuer</string>
+
+    <!-- ui/profile -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_guest">Invité</string>
+    <string name="profile_guest_body">Connectez Spotify pour retrouver votre bibliothèque et vos playlists.</string>
+    <string name="profile_group_library">Écoute</string>
+    <string name="profile_group_app">Application</string>
+    <string name="profile_top_artist">top : %1$s</string>
+    <string name="profile_unit_h">h</string>
+    <string name="profile_unit_min">min</string>
+    <string name="profile_week_empty">Aucune écoute cette semaine pour l\'instant.</string>
+
+    <!-- Tablet layouts, Home week card, source preview -->
+    <string name="home_week_card_cd">Vous avez écouté %1$s cette semaine. Ouvrir les statistiques</string>
+    <string name="home_week_streams">%1$d écoutes</string>
+    <string name="sheets_preview_stop">Arrêter</string>
+    <string name="sheets_preview_cd">Écouter un extrait de 30 secondes de %1$s</string>
+    <string name="sheets_preview_stop_cd">Arrêter l\'extrait</string>
+    <string name="sheets_preview_failed">Impossible de lire l\'extrait</string>
+
+    <!-- Widget / voice search -->
+    <string name="widget_small_label">Lecteur</string>
+    <string name="widget_large_label">Lecteur (large)</string>
+    <string name="widget_small_description">Pochette, titre et commandes de lecture</string>
+    <string name="widget_large_description">Pochette, progression et toutes les commandes, aléatoire et j\'aime compris</string>
+    <string name="widget_empty_title">Lancez une écoute</string>
+    <string name="widget_empty_subtitle">Touchez pour commencer à écouter</string>
+    <string name="widget_preview_title">Virée nocturne</string>
+    <string name="voice_search_nothing_found">Rien ne correspond à votre recherche</string>
+</resources>

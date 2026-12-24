@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.shadetube.R
-import com.app.shadetube.ui.components.CrescentMark
+import com.app.shadetube.ui.components.LogoMark
 import com.app.shadetube.ui.components.LinearProgress
 import com.app.shadetube.ui.components.MonoTag
 import com.app.shadetube.ui.components.PrimaryButton
@@ -201,7 +201,7 @@ fun SyncCard(sync: SyncUi, onPause: () -> Unit, onResume: () -> Unit, modifier: 
     }
 }
 
-/** Cover of a generated ("Senin için yapıldı") list: its tint over surface3 and the crescent. */
+/** Cover of a generated ("Senin için yapıldı") list: its tint over surface3 and the brand mark. */
 @Composable
 fun SmartCover(tint: Color, size: Dp = 148.dp) {
     val x = ShadeTheme.extras
@@ -212,7 +212,7 @@ fun SmartCover(tint: Color, size: Dp = 148.dp) {
             .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.85f), x.surface3))),
         contentAlignment = Alignment.Center,
     ) {
-        CrescentMark(size = size * 0.55f, color = x.surface0.copy(alpha = 0.85f))
+        LogoMark(size = size * 0.55f, color = x.surface0.copy(alpha = 0.85f))
     }
 }
 

@@ -9,8 +9,37 @@ import com.app.shadetube.playback.Status
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Texts of the Now Playing top bar and source badge. */
+/** State of the tools' source icon. All but [Info] (files: shows the format) open the source picker. */
+internal enum class SourceState { Normal, Doubtful, Searching, Choose, Info }
+
+/** Texts of the Now Playing top bar and audio source. */
 internal object NowPlayingTexts {
+    /** Below this match score the song may be the wrong version (same limit as the source picker's colours). */
+    private const val DOUBTFUL_BELOW = 70
+
+    /** null = no source icon (live radio, podcasts). */
+    fun sourceState(src: CurrentSource, status: Status, kind: ItemKind): SourceState? {
+        if (kind == ItemKind.Station || src.live || src.direct || kind == ItemKind.Episode) return null
+        if (src.local) return SourceState.Info
+        val m = src.match
+        return when {
+            m == null -> if (status == Status.Resolving || status == Status.Buffering) SourceState.Searching else SourceState.Choose
+            !m.manual && m.score.roundToInt() < DOUBTFUL_BELOW -> SourceState.Doubtful
+            else -> SourceState.Normal
+        }
+    }
+
+    /** What TalkBack reads on the source icon, and the message of [SourceState.Info]. */
+    fun sourceText(res: Resources, state: SourceState, src: CurrentSource, status: Status, kind: ItemKind, downloaded: Boolean): String {
+        val full = source(res, src, status, kind, downloaded).orEmpty()
+        return when (state) {
+            SourceState.Normal, SourceState.Info -> full
+            SourceState.Doubtful -> res.getString(R.string.np_source_doubtful) + " " + full
+            SourceState.Searching -> res.getString(R.string.np_source_resolving)
+            SourceState.Choose -> res.getString(R.string.np_source_choose)
+        }
+    }
+
     /** (overline, name) of the playing context ("ÇALMA LİSTESİNDEN" / "Gece Sürüşü"). */
     fun context(res: Resources, ctx: PlayContext, kind: ItemKind): Pair<String, String> {
         val uri = ctx.uri
@@ -40,7 +69,7 @@ internal object NowPlayingTexts {
         return res.getString(overline) to name
     }
 
-    /** The plain-text source badge (README: "YouTube · 320 kbps · %94 eşleşme"); null = none (live: the Canlı badge). */
+    /** The full source text (README: "YouTube · 320 kbps · %94 eşleşme"); null = none (live: the Canlı badge). */
     fun source(res: Resources, src: CurrentSource, status: Status, kind: ItemKind, downloaded: Boolean): String? {
         if (kind == ItemKind.Station || src.live) return null
         val codec = codecName(src.codec, src.mimeType)

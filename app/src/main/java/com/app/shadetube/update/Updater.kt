@@ -1,5 +1,6 @@
 package com.app.shadetube.update
 
+import com.app.shadetube.core.AppRepo
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -117,8 +118,8 @@ class Updater(
     /** The running version ("0.6.0"). */
     val currentVersion: String get() = Versions.normalize(currentVersionProvider())
 
-    /** "ShadeTube/<ver> (+https://github.com/shadesofdeath/ShadeTubeAndroid)". */
-    val userAgent: String get() = "ShadeTube/$currentVersion (+https://github.com/shadesofdeath/ShadeTubeAndroid)"
+    /** "ShadeTube/<ver> (+https://github.com/<owner>/<name>)". */
+    val userAgent: String get() = AppRepo.userAgent(currentVersion)
 
     // ---- startup ------------------------------------------------------------------------------------------------------
 

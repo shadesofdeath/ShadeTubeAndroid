@@ -11,7 +11,7 @@ import java.util.Locale
  * [Settings.language] below Android 13 (API 28–32), where there is no per-app locale (LocaleManager): the application
  * and the activity wrap their base context with a configuration override ([wrap]); a change at runtime updates the
  * application resources ([applyToApp]) and the activity is recreated. On 33+ everything here is a no-op and the
- * system's per-app locale (set by Settings › Görünüm) applies.
+ * system's per-app locale (set by Settings › Appearance, or by the system's app language settings) applies.
  */
 object AppLocale {
     val needsOverride: Boolean get() = Build.VERSION.SDK_INT < 33

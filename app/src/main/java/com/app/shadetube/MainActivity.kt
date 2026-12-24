@@ -21,6 +21,7 @@ import com.app.shadetube.core.SettingsStore
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.spotify.SpotifyLoginContract
 import com.app.shadetube.ui.shell.AppRoot
+import com.app.shadetube.ui.shell.AppShortcuts
 import com.app.shadetube.ui.shell.ShellRequests
 import com.app.shadetube.ui.theme.ShadeTubeTheme
 import com.app.shadetube.ui.theme.rememberArtworkAccent
@@ -49,7 +50,9 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        syncLanguageFromSystem()
         AppGraph.applyLabels(this) // the activity's (per-app) locale
+        AppShortcuts.publish(this) // labels in the activity's language
         if (savedInstanceState == null) handleIntent(intent)
         requestNotificationPermission()
         setContent {
@@ -71,11 +74,27 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
         ShellRequests.handle(intent)
+        AppShortcuts.reportUsed(this, intent)
         when (intent.action) {
             Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> {
                 val uris = LocalPlatform.urisOf(intent)
                 if (uris.isNotEmpty()) AppGraph.openUris(uris, intent.type)
             }
+        }
+    }
+
+    /**
+     * Android 13+: the per-app language can also be changed in the system settings (Apps › ShadeTube › Language, listed
+     * from res/xml/locales_config.xml), which recreates the activity. Mirror it into Settings.language so the in-app
+     * picker and the language sent to Spotify / YouTube follow it. Empty = follow the system language.
+     */
+    private fun syncLanguageFromSystem() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val locales = runCatching { getSystemService(android.app.LocaleManager::class.java).applicationLocales }.getOrNull() ?: return
+        val code = if (locales.isEmpty) "" else locales[0].toLanguageTag()
+        if (code != SettingsStore.current.language) {
+            SettingsStore.update { it.copy(language = code) }
+            AppGraph.home.shelfCache.invalidate() // shelf titles come localized from Spotify
         }
     }
 

@@ -38,7 +38,7 @@ import com.app.shadetube.ui.components.ArtworkKind
 import com.app.shadetube.ui.components.CountBadge
 import com.app.shadetube.ui.components.CoverTile
 import com.app.shadetube.ui.components.CoverTileSkeleton
-import com.app.shadetube.ui.components.CrescentMark
+import com.app.shadetube.ui.components.LogoMark
 import com.app.shadetube.ui.components.DownloadIndicator
 import com.app.shadetube.ui.components.DownloadUiState
 import com.app.shadetube.ui.components.EmptyState
@@ -265,12 +265,12 @@ fun ComponentGallery(modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CrescentMark(size = 48.dp)
-                CrescentMark(size = 48.dp, color = x.text1)
+                LogoMark(size = 48.dp)
+                LogoMark(size = 48.dp, color = x.text1)
             }
         }
-        ShadeNavigationBar(ShadeTab.Library, {}, libraryProgress = 0.45f)
-        ShadeNavigationBar(ShadeTab.Home, {}, libraryBadge = true)
+        ShadeNavigationBar(ShadeTab.Library, {}, downloadProgress = 0.45f)
+        ShadeNavigationBar(ShadeTab.Home, {}, downloadBadge = true)
     }
 }
 

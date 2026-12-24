@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by ui/localfiles (docs/UI.md). Spanish. -->
+<resources>
+    <string name="localfiles_folders">Carpetas (%1$d)</string>
+    <string name="localfiles_folder_covered">Esta carpeta ya está dentro de una carpeta de la lista.</string>
+    <string name="localfiles_folder_unavailable">No accesible en el último escaneo</string>
+    <string name="localfiles_remove_folder_cd">Quitar carpeta</string>
+    <string name="localfiles_remove_title">¿Quitar carpeta?</string>
+    <string name="localfiles_remove_body">\"%1$s\" sale de la lista; los archivos no se eliminan.</string>
+    <string name="localfiles_remove">Quitar</string>
+    <string name="localfiles_permission_sub">Para escanear la biblioteca de música del dispositivo. Las carpetas elegidas con \"Añadir carpeta\" no necesitan permiso.</string>
+    <string name="localfiles_empty_title">Aún no hay carpetas</string>
+    <string name="localfiles_empty_body">Añade tu carpeta de música; ShadeTube escanea los archivos MP3, FLAC, M4A y otros formatos de audio que contenga.</string>
+    <string name="localfiles_no_songs_title">No se encontraron canciones</string>
+    <string name="localfiles_no_songs_body">Las carpetas añadidas no contienen archivos de audio reproducibles.</string>
+    <string name="localfiles_capped">La biblioteca alcanzó su límite de archivos; algunas canciones no aparecen.</string>
+    <string name="localfiles_search_hint">Buscar en archivos locales</string>
+    <string name="localfiles_narrow_search">%1$d más; acota con la búsqueda.</string>
+</resources>

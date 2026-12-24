@@ -118,6 +118,15 @@ class SmartListsService(
 
     fun find(id: String): SmartList? = shownFlow.value.firstOrNull { it.id == id }
 
+    /**
+     * The liked songs the lists use: logged in, Spotify's as last fetched (empty before the first build of the day);
+     * logged out, the local library's.
+     */
+    fun likedSongs(): List<Track> {
+        if (sources.currentUser().isEmpty()) return runCatching { sources.localLiked() }.getOrDefault(emptyList())
+        return synchronized(lock) { liked }
+    }
+
     private fun today(): Long = Listen.dayNumber(systemLocalClock().toLocal(nowUnix()))
 
     private fun wire() {

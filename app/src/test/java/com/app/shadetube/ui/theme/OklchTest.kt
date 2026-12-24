@@ -84,7 +84,7 @@ class OklchTest {
     fun onAccentContrastIsAtLeast4_5() {
         val rnd = Random(7)
         val samples = List(4000) { Color(rnd.nextFloat(), rnd.nextFloat(), rnd.nextFloat()) } +
-            AccentPresets.all.map { it.second } + listOf(BrandAmber, Color(0xFFDDFF47))
+            AccentPresets.all.map { it.second } + listOf(BrandLime, Color(0xFFF0B35A), Color(0xFFE3D15A))
         for (raw in samples) for (dark in listOf(true, false)) {
             val fallback = if (dark) ShadeDark.accentFallback else ShadeLight.accentFallback
             val accent = clampAccent(raw, dark, fallback)

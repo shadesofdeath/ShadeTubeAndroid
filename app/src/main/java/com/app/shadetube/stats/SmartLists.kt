@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 
 /** One smart list (port of smart::List). */
 data class SmartList(
-    /** "month", "best", "rediscover", "discoveries", "forgotten", "mix:2", "year:2025". */
+    /** "month", "best", "rediscover", "discoveries", "forgotten", "mix:2", "year:2025", "custom:<id>". */
     val id: String,
     val kind: SmartLists.Kind,
     /** mix: 1..3; year: the year. */
@@ -26,6 +26,8 @@ data class SmartList(
     val streams: Int = 0,
     /** Local day it was built for ([Listen.dayNumber]). */
     val day: Long = 0,
+    /** custom: the name the user gave it. */
+    val name: String = "",
 )
 
 /**
@@ -52,7 +54,8 @@ data class SmartList(
  * is stable for the day and changes the next. Thread-agnostic (pure).
  */
 object SmartLists {
-    enum class Kind { Month, Best, Rediscover, Discoveries, Forgotten, Mix, Year }
+    /** Custom: a list the user defined ([CustomLists]); never in the built lists or their cache. */
+    enum class Kind { Month, Best, Rediscover, Discoveries, Forgotten, Mix, Year, Custom }
 
     // Minimum songs for a list to be shown, and the most it holds.
     const val MIN_SONGS = 8

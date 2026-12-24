@@ -1,7 +1,14 @@
 package com.app.shadetube.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,13 +19,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.shadetube.R
 import com.app.shadetube.core.AudioQuality
+import com.app.shadetube.core.Backup
+import com.app.shadetube.core.Paths
+import com.app.shadetube.localfiles.AlbumOrder
 import com.app.shadetube.ui.components.ShadeDialog
+import com.app.shadetube.ui.components.ShadeIconButton
 import com.app.shadetube.ui.components.ShadeTextButton
+import com.app.shadetube.ui.localfiles.AudioPermissionRow
+import com.app.shadetube.ui.localfiles.LocalFolderItem
+import com.app.shadetube.ui.localfiles.LocalFolderRow
+import com.app.shadetube.ui.localfiles.RemoveFolderDialog
+import com.app.shadetube.ui.localfiles.ScanProgress
+import com.app.shadetube.ui.localfiles.rememberAddFolder
 import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.Screen
 import java.util.Locale
@@ -63,6 +82,12 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
                 icon = R.drawable.ic_next, subtitle = stringResource(R.string.settings_preload_next_sub),
             )
         }
+        item(key = "offline") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_offline_mode), s.offlineMode, { v -> vm.change { it.copy(offlineMode = v) } },
+                icon = R.drawable.ic_offline, subtitle = stringResource(R.string.settings_offline_mode_sub),
+            )
+        }
         item(key = "sponsor") {
             SettingsSwitchRow(
                 stringResource(R.string.settings_skip_sponsor), s.sponsorBlockEnabled, { v -> vm.change { it.copy(sponsorBlockEnabled = v) } },
@@ -79,6 +104,19 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
             SettingsSwitchRow(
                 stringResource(R.string.settings_autoplay_similar), s.endlessPlayback, { v -> vm.change { it.copy(endlessPlayback = v) } },
                 icon = R.drawable.ic_radio,
+            )
+        }
+        item(key = "g_sleep") { SettingsGroupHeader(stringResource(R.string.player_sleep_timer)) }
+        item(key = "sleep_fade") {
+            SettingsRow(
+                stringResource(R.string.settings_sleep_fade), icon = R.drawable.ic_sleep_timer,
+                value = sleepFadeLabel(s.sleepFadeSec), onClick = { dialog = "sleep_fade" },
+            )
+        }
+        item(key = "sleep_shake") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_sleep_shake), s.sleepShake, { v -> vm.change { it.copy(sleepShake = v) } },
+                icon = R.drawable.ic_sleep_timer, subtitle = stringResource(R.string.settings_sleep_shake_sub),
             )
         }
         item(key = "g_alt") { SettingsGroupHeader(stringResource(R.string.settings_fallback_source)) }
@@ -127,8 +165,23 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
             onConfirm = { v -> vm.change { it.copy(altSourceInstance = v) } },
             onDismiss = { dialog = null },
         )
+        "sleep_fade" -> SettingsChoiceDialog(
+            title = stringResource(R.string.settings_sleep_fade),
+            options = SLEEP_FADE_SEC.map { sleepFadeLabel(it) },
+            selectedIndex = SLEEP_FADE_SEC.indexOf(s.sleepFadeSec),
+            onSelect = { i -> vm.change { it.copy(sleepFadeSec = SLEEP_FADE_SEC[i]) } },
+            onDismiss = { dialog = null },
+        )
     }
 }
+
+/** Sleep timer fade-out lengths, in seconds. */
+private val SLEEP_FADE_SEC = listOf(5, 30, 60, 120, 300)
+
+@Composable
+private fun sleepFadeLabel(sec: Int): String =
+    if (sec < 60) stringResource(R.string.settings_fade_seconds, sec)
+    else stringResource(R.string.player_sleep_remaining, sec / 60)
 
 // ------------------------------------------------------------------------------------------------------------- sound
 
@@ -227,6 +280,12 @@ private val CAPS_GB = listOf(0, 1, 2, 5, 10, 20, 50, 100)
 /** Download formats: MP3 bitrates (like the desktop) and 0 = the original stream. */
 private val MP3_KBPS = listOf(320, 256, 192, 0)
 
+/** Choices for the song cache size, in MB of 1 000 000 bytes, as Android shows sizes (0 = keep none). */
+private val SONG_CACHE_MB = listOf(0, 250, 500, 1000, 2000, 4000, 8000)
+
+private fun songCacheLabel(context: android.content.Context, mb: Int): String =
+    if (mb <= 0) context.getString(R.string.settings_song_cache_off) else formatBytes(context, mb * 1_000_000L)
+
 @Composable
 internal fun mp3KbpsLabel(kbps: Int): String =
     if (kbps <= 0) stringResource(R.string.settings_format_original) else stringResource(R.string.settings_mp3_kbps, kbps)
@@ -241,35 +300,40 @@ internal fun DownloadsSection(vm: SettingsViewModel, contentPadding: PaddingValu
     val context = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
     val caches by vm.caches.collectAsStateWithLifecycle()
-    val downloads by vm.downloads.collectAsStateWithLifecycle()
     var capDialog by remember { mutableStateOf(false) }
     var formatDialog by remember { mutableStateOf(false) }
+    var folderDialog by remember { mutableStateOf(false) }
+    // Android 9 / 10 need the storage permission to write outside the app folder; this runs once it is granted.
+    var afterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val folderRejected = stringResource(R.string.settings_download_folder_rejected)
+    val permissionNeeded = stringResource(R.string.settings_download_folder_permission)
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val path = Paths.pathOfPickedFolder(uri.toString())
+        if (path == null) nav.message(folderRejected) else vm.setDownloadsDir(path)
+    }
+    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val action = afterPermission
+        afterPermission = null
+        if (granted) action?.invoke() else nav.message(permissionNeeded)
+    }
+    fun withStorageAccess(action: () -> Unit) {
+        val needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            afterPermission = action
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            action()
+        }
+    }
     LaunchedEffect(Unit) { vm.refreshCaches() }
-    SettingsScaffold(stringResource(R.string.settings_download), contentPadding) {
-        item(key = "manage") {
-            SettingsRow(
-                stringResource(R.string.downloads_title), icon = R.drawable.ic_downloaded,
-                value = formatBytes(context, downloads.totalBytes), valueMono = true, chevron = true,
-                onClick = { nav.navigate(Screen.Downloads) },
-            )
-        }
-        item(key = "g_net") { SettingsGroupHeader(stringResource(R.string.settings_download)) }
-        item(key = "wifi") {
-            SettingsSwitchRow(
-                stringResource(R.string.settings_wifi_only), s.downloadWifiOnly, { v -> vm.change { it.copy(downloadWifiOnly = v) } },
-                icon = R.drawable.ic_wifi, subtitle = stringResource(R.string.settings_wifi_only_sub),
-            )
-        }
-        item(key = "lyrics") {
-            SettingsSwitchRow(
-                stringResource(R.string.settings_embed_lyrics), s.lyricsInDownloads, { v -> vm.change { it.copy(lyricsInDownloads = v) } },
-                icon = R.drawable.ic_lyrics, subtitle = stringResource(R.string.settings_embed_lyrics_sub),
-            )
-        }
+    SettingsScaffold(stringResource(R.string.settings_download_title), contentPadding) {
+        item(key = "g_files") { SettingsGroupHeader(stringResource(R.string.settings_group_files)) }
         item(key = "folder") {
             SettingsRow(
                 stringResource(R.string.settings_download_folder), icon = R.drawable.ic_folder,
-                subtitle = caches.downloadsDir.ifEmpty { "…" },
+                subtitle = caches.downloadsDir.ifEmpty { "…" }, onClick = { folderDialog = true },
             )
         }
         item(key = "format") {
@@ -279,11 +343,17 @@ internal fun DownloadsSection(vm: SettingsViewModel, contentPadding: PaddingValu
                 onClick = { formatDialog = true },
             )
         }
-        item(key = "g_sync") { SettingsGroupHeader(stringResource(R.string.settings_sync)) }
-        item(key = "paused") {
+        item(key = "lyrics") {
             SettingsSwitchRow(
-                stringResource(R.string.settings_sync_paused), s.syncPaused, { v -> vm.change { it.copy(syncPaused = v) } },
-                icon = R.drawable.ic_pause, subtitle = stringResource(R.string.settings_sync_paused_sub),
+                stringResource(R.string.settings_embed_lyrics), s.lyricsInDownloads, { v -> vm.change { it.copy(lyricsInDownloads = v) } },
+                icon = R.drawable.ic_lyrics, subtitle = stringResource(R.string.settings_embed_lyrics_sub),
+            )
+        }
+        item(key = "g_net") { SettingsGroupHeader(stringResource(R.string.settings_group_network)) }
+        item(key = "wifi") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_wifi_only), s.downloadWifiOnly, { v -> vm.change { it.copy(downloadWifiOnly = v) } },
+                icon = R.drawable.ic_wifi, subtitle = stringResource(R.string.settings_wifi_only_sub),
             )
         }
         item(key = "metered") {
@@ -291,6 +361,13 @@ internal fun DownloadsSection(vm: SettingsViewModel, contentPadding: PaddingValu
                 stringResource(R.string.settings_sync_metered), s.syncOnMetered, { v -> vm.change { it.copy(syncOnMetered = v) } },
                 icon = R.drawable.ic_speed, subtitle = stringResource(R.string.settings_sync_metered_sub),
                 enabled = !s.downloadWifiOnly,
+            )
+        }
+        item(key = "g_sync") { SettingsGroupHeader(stringResource(R.string.settings_sync)) }
+        item(key = "paused") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_sync_paused), s.syncPaused, { v -> vm.change { it.copy(syncPaused = v) } },
+                icon = R.drawable.ic_pause, subtitle = stringResource(R.string.settings_sync_paused_sub),
             )
         }
         item(key = "dropped") {
@@ -324,53 +401,158 @@ internal fun DownloadsSection(vm: SettingsViewModel, contentPadding: PaddingValu
             onDismiss = { formatDialog = false },
         )
     }
+    if (folderDialog) {
+        val shared = Paths.sharedDownloadsDir.absolutePath
+        val selected = when (s.downloadsDir) {
+            "" -> 0
+            shared -> 1
+            else -> 2
+        }
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_download_folder),
+            options = listOf(
+                stringResource(R.string.settings_download_folder_app),
+                stringResource(R.string.settings_download_folder_shared),
+                stringResource(R.string.settings_download_folder_choose),
+            ),
+            subtitles = listOf(
+                stringResource(R.string.settings_download_folder_app_sub),
+                stringResource(R.string.settings_download_folder_shared_sub),
+                if (selected == 2) s.downloadsDir else stringResource(R.string.settings_download_folder_choose_sub),
+            ),
+            selectedIndex = selected,
+            onSelect = { i ->
+                when (i) {
+                    0 -> vm.setDownloadsDir("")
+                    1 -> withStorageAccess { vm.setDownloadsDir(shared) }
+                    else -> withStorageAccess { runCatching { folderPicker.launch(null) } }
+                }
+            },
+            onDismiss = { folderDialog = false },
+            footer = stringResource(R.string.settings_download_folder_footer),
+        )
+    }
 }
 
 // ------------------------------------------------------------------------------------------------------- local music
 
+/** Settings › Local files: the folders of the library, scanning and access. The songs are in the Local files screen. */
 @Composable
 internal fun LocalMusicSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
-    val nav = LocalNavigator.current
-    val s by vm.settings.collectAsStateWithLifecycle()
     val local by vm.local.collectAsStateWithLifecycle()
-    SettingsScaffold(stringResource(R.string.settings_local_music), contentPadding) {
-        item(key = "open") {
-            SettingsRow(
-                stringResource(R.string.local_title), icon = R.drawable.ic_folder,
-                subtitle = pluralStringResource(R.plurals.settings_local_summary_songs, local.tracks.size, local.tracks.size) + " · " +
-                    pluralStringResource(R.plurals.settings_local_summary_folders, s.localFolders.size, s.localFolders.size),
-                chevron = true, onClick = { nav.navigate(Screen.LocalFiles) },
+    val folders by vm.localFolders.collectAsStateWithLifecycle()
+    val addFolder = rememberAddFolder()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val nav = LocalNavigator.current
+    var confirmRemove by remember { mutableStateOf<LocalFolderRow?>(null) }
+    var orderDialog by remember { mutableStateOf(false) }
+    var nameDialog by remember { mutableStateOf(false) }
+    val orders = listOf(stringResource(R.string.tags_album_artist), stringResource(R.string.localfiles_album_sort_artist))
+    val order = AlbumOrder.of(settings.localAlbumSort)
+    SettingsScaffold(stringResource(R.string.settings_local_title), contentPadding) {
+        item(key = "g_folders") { SettingsGroupHeader(stringResource(R.string.localfiles_folders, folders.size)) }
+        items(folders, key = { "f:" + it.folder }) { f -> LocalFolderItem(f) { confirmRemove = f } }
+        if (folders.isEmpty()) item(key = "empty") { SettingsNote(stringResource(R.string.localfiles_empty_body), icon = R.drawable.ic_folder) }
+        item(key = "add") { SettingsRow(stringResource(R.string.local_add_folder), icon = R.drawable.ic_plus, onClick = addFolder) }
+        item(key = "g_library") { SettingsGroupHeader(stringResource(R.string.nav_library)) }
+        if (local.scanning) {
+            item(key = "scanning") { ScanProgress(local) }
+        } else {
+            item(key = "scan") {
+                SettingsRow(
+                    stringResource(R.string.settings_local_rescan), icon = R.drawable.ic_refresh,
+                    subtitle = if (local.lastScanAt > 0) stringResource(
+                        R.string.settings_local_last_scan,
+                        DateUtils.getRelativeTimeSpanString(local.lastScanAt * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
+                    ) else null,
+                    enabled = folders.isNotEmpty(),
+                    onClick = vm::rescanLocal,
+                )
+            }
+        }
+        item(key = "autosync") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_local_autosync), settings.localAutoSync, { v -> vm.change { it.copy(localAutoSync = v) } },
+                icon = R.drawable.ic_refresh, subtitle = stringResource(R.string.settings_local_autosync_sub),
             )
         }
-        item(key = "scan") {
+        item(key = "albumSort") {
             SettingsRow(
-                stringResource(R.string.settings_local_rescan), icon = R.drawable.ic_refresh,
-                subtitle = if (local.scanning) stringResource(R.string.local_scanning) else null,
-                enabled = !local.scanning && s.localFolders.isNotEmpty(),
-                onClick = vm::rescanLocal,
+                stringResource(R.string.localfiles_album_sort), icon = R.drawable.ic_sort,
+                subtitle = orders[order.ordinal], chevron = true, onClick = { orderDialog = true },
             )
         }
+        item(key = "permission") { AudioPermissionRow(showGranted = true) }
+        if (local.capped) item(key = "capped") { SettingsNote(stringResource(R.string.localfiles_capped), icon = R.drawable.ic_warning) }
         item(key = "note") { SettingsNote(stringResource(R.string.settings_local_note)) }
+        item(key = "g_names") { SettingsGroupHeader(stringResource(R.string.localfiles_names)) }
+        items(settings.localArtistNames, key = { "n:" + it }) { name ->
+            SettingsRow(name, icon = R.drawable.ic_artist, trailing = {
+                ShadeIconButton(
+                    R.drawable.ic_trash, stringResource(R.string.localfiles_names_remove, name), { vm.forgetArtistName(name) }, size = 48.dp,
+                )
+            })
+        }
+        item(key = "addName") {
+            SettingsRow(stringResource(R.string.localfiles_names_add), icon = R.drawable.ic_plus, onClick = { nameDialog = true })
+        }
+        item(key = "namesNote") { SettingsNote(stringResource(R.string.localfiles_names_note)) }
     }
+    if (orderDialog) SettingsChoiceDialog(
+        stringResource(R.string.localfiles_album_sort), orders, order.ordinal,
+        onSelect = { vm.setAlbumOrder(AlbumOrder.entries[it]) }, onDismiss = { orderDialog = false },
+        subtitles = listOf(
+            stringResource(R.string.localfiles_album_sort_album_sub), stringResource(R.string.localfiles_album_sort_artist_sub),
+        ),
+    )
+    val plain = stringResource(R.string.localfiles_names_plain)
+    if (nameDialog) SettingsTextDialog(
+        stringResource(R.string.localfiles_names_add), "",
+        onConfirm = { if (it.isNotEmpty() && !vm.keepArtistName(it)) nav.message(plain) }, onDismiss = { nameDialog = false },
+        body = stringResource(R.string.localfiles_names_add_body), keyboardType = KeyboardType.Text,
+    )
+    confirmRemove?.let { f -> RemoveFolderDialog(f) { confirmRemove = null } }
 }
 
 // ----------------------------------------------------------------------------------------------------------- storage
 
 @Composable
 internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues) {
-    val nav = LocalNavigator.current
     val context = LocalContext.current
     val caches by vm.caches.collectAsStateWithLifecycle()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<CacheKind?>(null) }
+    var songSizeDialog by remember { mutableStateOf(false) }
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val backupBusy by vm.backupBusy.collectAsStateWithLifecycle()
+    val restore by vm.restore.collectAsStateWithLifecycle()
+    val backupSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Backup.MIME_TYPE)) { uri ->
+        if (uri != null) vm.exportBackup(uri)
+    }
+    val backupOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.openBackup(uri)
+    }
     LaunchedEffect(Unit) { vm.refreshCaches() }
     fun size(b: Long) = if (b < 0) "…" else formatBytes(context, b)
     SettingsScaffold(stringResource(R.string.settings_storage), contentPadding) {
         item(key = "downloads") {
             SettingsRow(
                 stringResource(R.string.downloads_title), icon = R.drawable.ic_downloaded,
-                value = formatBytes(context, downloads.totalBytes), valueMono = true, chevron = true,
-                onClick = { nav.navigate(Screen.Downloads) },
+                value = formatBytes(context, downloads.totalBytes), valueMono = true,
+            )
+        }
+        item(key = "g_songs") { SettingsGroupHeader(stringResource(R.string.settings_song_cache)) }
+        item(key = "song_size") {
+            SettingsRow(
+                stringResource(R.string.settings_song_cache_size), icon = R.drawable.ic_offline,
+                value = songCacheLabel(context, s.songCacheMb), subtitle = stringResource(R.string.settings_song_cache_size_sub),
+                onClick = { songSizeDialog = true },
+            )
+        }
+        item(key = CacheKind.Songs.name) {
+            SettingsRow(
+                stringResource(R.string.settings_cache_songs), icon = R.drawable.ic_music_note, subtitle = size(caches.songs),
+                trailing = { ShadeTextButton(stringResource(R.string.settings_clear), { confirm = CacheKind.Songs }, enabled = caches.songs > 0) },
             )
         }
         item(key = "g_cache") { SettingsGroupHeader(stringResource(R.string.settings_clear_cache)) }
@@ -396,6 +578,42 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
             }
         }
         item(key = "note") { SettingsNote(stringResource(R.string.settings_cache_note)) }
+        item(key = "g_backup") { SettingsGroupHeader(stringResource(R.string.settings_backup)) }
+        item(key = "backup_export") {
+            SettingsRow(
+                stringResource(R.string.settings_backup_export), icon = R.drawable.ic_export,
+                subtitle = stringResource(R.string.settings_backup_export_sub), enabled = !backupBusy,
+                onClick = { runCatching { backupSaver.launch(vm.backupFileName()) } },
+            )
+        }
+        item(key = "backup_restore") {
+            SettingsRow(
+                stringResource(R.string.settings_backup_restore), icon = R.drawable.ic_import,
+                subtitle = stringResource(R.string.settings_backup_restore_sub), enabled = !backupBusy,
+                onClick = { runCatching { backupOpener.launch(arrayOf(Backup.MIME_TYPE, "application/octet-stream")) } },
+            )
+        }
+        item(key = "backup_note") { SettingsNote(stringResource(R.string.settings_backup_note)) }
+    }
+    if (songSizeDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_song_cache_size),
+            options = SONG_CACHE_MB.map { songCacheLabel(context, it) },
+            selectedIndex = SONG_CACHE_MB.indexOf(s.songCacheMb),
+            onSelect = { i -> vm.change { it.copy(songCacheMb = SONG_CACHE_MB[i]) }; vm.refreshCaches() },
+            onDismiss = { songSizeDialog = false },
+        )
+    }
+    restore?.let { contents ->
+        val date = DateUtils.formatDateTime(context, contents.info.createdAt * 1000, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
+        ShadeDialog(
+            onDismissRequest = vm::cancelRestore,
+            title = stringResource(R.string.settings_restore_title),
+            text = stringResource(R.string.settings_restore_body, date, contents.info.version.ifEmpty { "?" }),
+            confirmLabel = stringResource(R.string.settings_restore_confirm),
+            onConfirm = vm::confirmRestore,
+            destructive = true,
+        )
     }
     confirm?.let { kind ->
         ShadeDialog(
@@ -404,6 +622,7 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
             text = stringResource(
                 when (kind) {
                     CacheKind.Matches -> R.string.settings_clear_matches_body
+                    CacheKind.Songs -> R.string.settings_clear_songs_body
                     CacheKind.CrashLogs -> R.string.settings_clear_crashes_body
                     else -> R.string.settings_clear_confirm_body
                 },

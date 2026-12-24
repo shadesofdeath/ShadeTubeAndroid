@@ -355,6 +355,14 @@ class PlayQueue(
     /** previous(): the playable slot before the current one, or -1. */
     fun previousSlot(): Int = if (pos > 0) playableFrom(pos - 1, -1) else -1
 
+    /** The slot advance(userInitiated = true) goes to; -1 = none but the current one, or a new shuffle order is drawn. */
+    fun skipNextSlot(): Int {
+        val next = playableFrom(pos + 1, 1)
+        if (next >= 0) return next
+        if (shuffle) return -1
+        return playableFrom(0, 1).takeIf { it != pos } ?: -1
+    }
+
     fun snapshot(context: PlayContext, generation: Long) = QueueSnapshot(
         items = items.toList(),
         order = order.toList(),
@@ -363,5 +371,8 @@ class PlayQueue(
         shuffle = shuffle,
         repeat = repeat,
         generation = generation,
+        nextOrderIndex = upcomingSlot(),
+        skipNextIndex = skipNextSlot(),
+        skipPreviousIndex = previousSlot(),
     )
 }

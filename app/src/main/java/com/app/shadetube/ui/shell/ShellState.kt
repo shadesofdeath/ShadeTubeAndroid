@@ -11,7 +11,6 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.app.shadetube.catalog.Track
 import com.app.shadetube.library.Destination
-import com.app.shadetube.ui.nav.BroadcastTab
 import com.app.shadetube.ui.nav.ExportRequest
 import com.app.shadetube.ui.nav.Navigator
 import com.app.shadetube.ui.nav.NowPlayingPanel
@@ -19,6 +18,7 @@ import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.ScrollToTopRequests
 import com.app.shadetube.ui.nav.Tab
 import com.app.shadetube.ui.nav.TrackMenuContext
+import com.app.shadetube.ui.nav.isMoreDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -30,6 +30,8 @@ sealed interface ShellSheet {
     data class NewPlaylist(val tracks: List<Track>) : ShellSheet
     data class Export(val request: ExportRequest) : ShellSheet
     data class SourcePicker(val track: Track) : ShellSheet
+    /** The nav bar's More menu. */
+    data object More : ShellSheet
 }
 
 /**
@@ -61,11 +63,12 @@ class ShellState(
     /** Debug builds: the backend debug screen (long-press on the nav bar). */
     var debug by mutableStateOf(false)
 
-    /** Broadcast root's segment (navigate(Screen.Broadcast(tab))). */
-    var broadcastTab by mutableStateOf(BroadcastTab.Radio)
-
     /** The selected tab (follows the back stack). */
     var currentTab by mutableStateOf(Tab.Home)
+        internal set
+
+    /** The detail screen on top of the current tab; null at its root (follows the back stack). */
+    var currentScreen by mutableStateOf<Screen?>(null)
         internal set
 
     private var snackJob: Job? = null
@@ -78,10 +81,6 @@ class ShellState(
             Screen.Home -> selectTab(Tab.Home, popToRoot = true)
             Screen.Search -> selectTab(Tab.Search, popToRoot = false)
             is Screen.Library -> if (screen.folderId.isEmpty()) selectTab(Tab.Library, popToRoot = false) else push(screen)
-            is Screen.Broadcast -> {
-                broadcastTab = screen.tab
-                selectTab(Tab.Broadcast, popToRoot = true)
-            }
             Screen.Welcome -> welcome = true
             else -> push(screen)
         }
@@ -119,12 +118,31 @@ class ShellState(
         }
     }
 
+    fun openMoreMenu() {
+        sheet = ShellSheet.More
+    }
+
+    /** An entry of the More menu: opens over the current tab, in place of the More screens already open there. */
+    fun openFromMore(screen: Screen) {
+        dismissSheet()
+        closeMoreScreens()
+        navigate(screen)
+    }
+
+    private fun closeMoreScreens() {
+        while (Routes.screenOf(nav.currentBackStackEntry)?.isMoreDestination == true) {
+            if (!nav.popBackStack()) break
+        }
+    }
+
     private fun popToRoot(tab: Tab) {
         nav.popBackStack(Routes.root(tab), inclusive = false)
     }
 
     private fun selectTab(tab: Tab, popToRoot: Boolean) {
         if (tab != currentTab) {
+            // Else coming back to the tab being left would show e.g. Downloads instead of the tab itself.
+            closeMoreScreens()
             nav.navigate(Routes.graph(tab)) {
                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true

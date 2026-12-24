@@ -5,7 +5,7 @@
     <style name="Theme.ShadeTube" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/surface0_dark</item>
         <item name="android:colorBackground">@color/surface0_dark</item>
-        <item name="android:colorAccent">@color/brand_amber</item>
+        <item name="android:colorAccent">@color/brand_lime</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>

@@ -53,6 +53,9 @@ enum class ArtworkKind(@param:DrawableRes val placeholder: Int) {
  * Cover image: Coil AsyncImage, center-crop, the kind's placeholder while loading / on error / for a null URL,
  * crossfade 250 ms (150 with reduce motion). Covers keep sharp 6dp corners; artists are circles.
  * Decorative by default ([contentDescription] null) — the row / tile around it carries the text.
+ * [decodePx]: load at this size instead of the measured one. Needed where the cover grows from a small one (shared
+ * element): the loader may otherwise take the size of the first frames and stay blurry.
+ * [showPlaceholder] false: nothing is drawn until the image is there (something else lies underneath).
  */
 @Composable
 fun Artwork(
@@ -63,6 +66,8 @@ fun Artwork(
     shape: Shape = if (kind == ArtworkKind.Artist) CircleShape else ShadeRadius.cover,
     contentDescription: String? = null,
     alpha: Float = 1f,
+    decodePx: Int? = null,
+    showPlaceholder: Boolean = true,
 ) {
     val m = modifier.then(if (size != null) Modifier.size(size) else Modifier).clip(shape).alpha(alpha)
     val placeholder = painterResource(kind.placeholder)
@@ -72,14 +77,16 @@ fun Artwork(
     }
     val context = LocalContext.current
     val fade = if (LocalReduceMotion.current) ShadeMotion.SHORT else ShadeMotion.STANDARD
-    val request = remember(url, fade) { ImageRequest.Builder(context).data(url).crossfade(fade).build() }
+    val request = remember(url, fade, decodePx) {
+        ImageRequest.Builder(context).data(url).crossfade(fade).apply { if (decodePx != null) size(decodePx) }.build()
+    }
     AsyncImage(
         model = request,
         contentDescription = contentDescription,
         modifier = m,
-        placeholder = placeholder,
-        error = placeholder,
-        fallback = placeholder,
+        placeholder = placeholder.takeIf { showPlaceholder },
+        error = placeholder.takeIf { showPlaceholder },
+        fallback = placeholder.takeIf { showPlaceholder },
         contentScale = ContentScale.Crop,
     )
 }

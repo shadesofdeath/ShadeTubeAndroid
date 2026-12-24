@@ -1,5 +1,6 @@
 package com.app.shadetube.playback
 
+import com.app.shadetube.playback.features.SleepTimer
 import com.app.shadetube.catalog.AlbumRef
 import com.app.shadetube.catalog.ArtistRef
 import com.app.shadetube.catalog.Track
@@ -155,6 +156,26 @@ class PlayerTest {
     }
 
     @Test
+    fun seekByAddsUpAndStaysInsideTheTrack() {
+        player.playContext(listOf(T("a", 300_000)), 0, PlayContext("test", "Test"))
+        run()
+        val end = player.durationMs()
+        assertEquals(300_000L, end)
+        player.seekBy(30_000)
+        player.seekBy(30_000) // a second tap before the engine answered
+        assertEquals(60_000L, player.positionMs())
+        player.seekBy(-15_000)
+        run()
+        assertEquals(45_000L, player.positionMs())
+        player.seekBy(-90_000)
+        run()
+        assertEquals(0L, player.positionMs())
+        player.seekBy(end + 30_000)
+        run()
+        assertEquals(end - 250, player.positionMs())
+    }
+
+    @Test
     fun failuresAdvanceAndStop() {
         blocked.add("b")
         engine.failing.add("x")
@@ -288,6 +309,87 @@ class PlayerTest {
         run()
         assertFalse(resolver.lastAllowWebm) // AAC for the rest of the session
         assertEquals(Status.Playing, player.statusNow)
+    }
+
+    @Test
+    fun songCacheCopiesPlayWithoutResolving() {
+        val cache = FakeSongCache()
+        player.songCache = cache
+        player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
+        run()
+        // Streamed and kept.
+        var src = engine.opened.last()
+        assertEquals("k-yt1", src.cacheKey)
+        assertFalse(src.cacheOnly)
+        assertEquals(1, resolver.resolveCalls)
+        assertFalse(player.playableOffline(T("yt1")))
+
+        // Kept whole: the next play needs no resolve and no network.
+        cache.complete.add("yt1")
+        assertTrue(player.playableOffline(T("yt1")))
+        assertTrue(player.playableOffline(T("a"))) // a local file
+        assertFalse(player.playableOffline(T("yt2")))
+        player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
+        run()
+        src = engine.opened.last()
+        assertTrue(src.cacheOnly)
+        assertEquals("k-yt1", src.cacheKey)
+        assertEquals(1000L, src.contentLength)
+        assertEquals(1, resolver.resolveCalls)
+        assertEquals("v-yt1", player.currentMatch!!.videoId)
+
+        // The copy turns out incomplete: the stream is fetched from YouTube, at the same position.
+        engine.statePlaying = false
+        engine.pos = 30_000
+        engine.fail(EngineErrorKind.Network)
+        run()
+        src = engine.opened.last()
+        assertFalse(src.cacheOnly)
+        assertEquals(1, resolver.bypassCalls)
+        assertEquals(30_000L, engine.lastStartMs)
+
+        // Another video picked by hand: the old copy is forgotten and the new video's stream is kept instead.
+        player.useMatch(Match("other", "Other"))
+        run()
+        assertEquals("other", cache.kept["yt1"]?.match?.videoId)
+        assertFalse(engine.opened.last().cacheOnly)
+    }
+
+    @Test
+    fun sleepTimerFadesSlowlyAndAShakeExtendsIt() {
+        val timer = SleepTimer(player, scope, steadyMs = { scheduler.currentTime }, fadeMs = { 30_000L })
+        timer.start()
+        player.setVolume(0.8f)
+        player.playContext(listOf(T("yt1", 3_600_000)), 0, PlayContext("t", "T"))
+        run()
+        assertTrue(player.isPlaying)
+
+        timer.set(2)
+        run()
+        assertFalse(timer.ending.value)
+        advance(61_000) // 59 s left: the last minute
+        assertTrue(timer.ending.value)
+        assertEquals(0.8f, engine.vol, 0.001f)
+        advance(44_000) // 15 s left: halfway through the fade
+        assertTrue(engine.vol < 0.8f * 0.5f) // squared: (1/2)² of the volume
+        assertTrue(engine.vol > 0f)
+        assertEquals(0.8f, player.volume.value, 0.001f) // the user's volume is untouched ...
+        assertEquals(0.8f, settings.volume, 0.001f) // ... and not saved
+
+        // A shake: 5 more minutes from now, at full volume.
+        assertTrue(timer.extend())
+        run()
+        assertEquals(0.8f, engine.vol, 0.001f)
+        assertFalse(timer.ending.value)
+        assertEquals(5L, timer.minutesLeft())
+        assertTrue(player.isPlaying)
+
+        advance(5 * 60_000L + 1_000)
+        assertFalse(player.isPlaying)
+        assertFalse(timer.state.value.active)
+        assertFalse(timer.ending.value)
+        assertEquals(0.8f, engine.vol, 0.001f) // back for the next play
+        assertFalse(timer.extend()) // nothing to extend any more
     }
 
     @Test
@@ -443,6 +545,54 @@ class PlayerTest {
         assertEquals("", Player.localMimeType(""))
     }
 
+    @Test
+    fun aFileBeingRewrittenIsLetGoAndContinues() {
+        player.playContext(listOf(T("a"), T("b")), 0, PlayContext("t", "T"))
+        run()
+        engine.pos = 700
+        val opened = engine.opened.size
+        val plays = started.size
+
+        player.holdFile("a")
+        run()
+        assertEquals(0L, engine.currentTag) // the engine has closed it
+        assertEquals(700L, player.positionMs())
+        player.play() // tapping play meanwhile doesn't open it
+        run()
+        assertEquals(opened, engine.opened.size)
+        player.refreshTracks(listOf(T("a").copy(name = "New name")))
+        player.resumeFile()
+        run()
+        assertEquals(opened + 1, engine.opened.size)
+        assertEquals(700L, engine.lastStartMs)
+        assertEquals(Status.Playing, player.statusNow)
+        assertEquals("New name", engine.opened.last().track.name)
+        assertEquals(plays, started.size) // not a new play
+
+        // Paused stays paused.
+        player.pause()
+        run()
+        player.holdFile("a")
+        player.resumeFile()
+        run()
+        assertEquals(Status.Paused, player.statusNow)
+
+        // Another song's file: nothing is interrupted.
+        val n = engine.opened.size
+        player.holdFile("b")
+        player.resumeFile()
+        run()
+        assertEquals(n, engine.opened.size)
+
+        // Skipped to another song meanwhile: the held one isn't opened afterwards.
+        player.holdFile("a")
+        player.next()
+        run()
+        player.resumeFile()
+        run()
+        assertEquals("b", engine.opened.last().track.id)
+    }
+
     // ---- fakes -----------------------------------------------------------------------------------------------------
 
     private class FakeEngine(val scope: CoroutineScope) : Engine {
@@ -505,7 +655,10 @@ class PlayerTest {
             curSpeed = speed
         }
 
-        override fun setVolume(volume: Float) = Unit
+        var vol = 1f
+        override fun setVolume(volume: Float) {
+            vol = volume
+        }
         override fun setEqualizer(eq: com.app.shadetube.playback.dsp.EqSettings) = Unit
         override val currentTag: Long get() = curTag
         override fun positionMs() = pos
@@ -541,6 +694,7 @@ class PlayerTest {
         var loudnessDb: Double? = null
         var mime = "audio/mp4"
         var bypassCalls = 0
+        var resolveCalls = 0
         var lastAllowWebm = false
         val failing = HashSet<String>()
         val pinned = HashMap<String, Match>()
@@ -553,6 +707,7 @@ class PlayerTest {
         )
 
         override suspend fun resolve(track: Track, allowWebm: Boolean, lowQuality: Boolean): Result<Resolved> {
+            resolveCalls++
             lastAllowWebm = allowWebm
             if (track.id in failing) return Result.failure(IOException("no match"))
             val m = pinned[track.id] ?: Match("v-${track.id}", track.name)
@@ -571,6 +726,26 @@ class PlayerTest {
         }
 
         override fun failureOf(t: Throwable) = MatchFailure.NoMatch
+    }
+
+    /** Every stream is kept under "k-<track id>"; the ids in [complete] are kept whole. */
+    private class FakeSongCache : SongCacheLookup {
+        val complete = HashSet<String>()
+        val kept = LinkedHashMap<String, Resolved>()
+
+        override fun keyFor(trackId: String, resolved: Resolved): String {
+            kept[trackId] = resolved
+            return "k-$trackId"
+        }
+
+        override fun completeCopy(trackId: String): CachedCopy? {
+            val r = kept[trackId]?.takeIf { trackId in complete } ?: return null
+            return CachedCopy("k-$trackId", r.match, r.stream.mimeType, r.stream.contentLength, r.stream.loudnessDb)
+        }
+
+        override fun forget(trackId: String) {
+            kept.remove(trackId)
+        }
     }
 
     private class FakeLive : LiveStreamProvider {

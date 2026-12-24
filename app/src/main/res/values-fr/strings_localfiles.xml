@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by ui/localfiles (docs/UI.md). French. -->
+<resources>
+    <string name="localfiles_folders">Dossiers (%1$d)</string>
+    <string name="localfiles_folder_covered">Ce dossier se trouve déjà dans un dossier de la liste.</string>
+    <string name="localfiles_folder_unavailable">Inaccessible lors de la dernière analyse</string>
+    <string name="localfiles_remove_folder_cd">Retirer le dossier</string>
+    <string name="localfiles_remove_title">Retirer le dossier ?</string>
+    <string name="localfiles_remove_body">« %1$s » quitte la liste ; les fichiers ne sont pas supprimés.</string>
+    <string name="localfiles_remove">Retirer</string>
+    <string name="localfiles_permission_sub">Pour analyser la musique de l\'appareil. Les dossiers choisis avec « Ajouter un dossier » ne nécessitent aucune autorisation.</string>
+    <string name="localfiles_empty_title">Aucun dossier pour l\'instant</string>
+    <string name="localfiles_empty_body">Ajoutez votre dossier de musique ; ShadeTube analyse les fichiers MP3, FLAC, M4A et autres fichiers audio qu\'il contient.</string>
+    <string name="localfiles_no_songs_title">Aucun titre trouvé</string>
+    <string name="localfiles_no_songs_body">Les dossiers ajoutés ne contiennent aucun fichier audio lisible.</string>
+    <string name="localfiles_capped">La bibliothèque a atteint sa limite de fichiers ; certains titres ne sont pas listés.</string>
+    <string name="localfiles_search_hint">Rechercher dans les fichiers locaux</string>
+    <string name="localfiles_narrow_search">%1$d de plus ; affinez avec la recherche.</string>
+</resources>

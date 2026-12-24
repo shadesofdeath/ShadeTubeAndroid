@@ -13,11 +13,17 @@ import com.app.shadetube.downloads.DownloadItem
 import com.app.shadetube.downloads.DownloadSync
 import com.app.shadetube.downloads.QueueWait
 import com.app.shadetube.downloads.SyncRules
+import com.app.shadetube.library.SongSort
+import com.app.shadetube.library.TrackSort
+import com.app.shadetube.localfiles.LocalGroups
 import com.app.shadetube.playback.Status
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -69,6 +75,31 @@ class DownloadsViewModel : ViewModel() {
         )
     }.flowOn(AppDispatchers.cpu).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+    fun setQuery(q: String) {
+        _query.value = q
+    }
+
+    val sort: StateFlow<TrackSort> = SettingsStore.flow.map { SongSort.parse(it.downloadsSort, TrackSort.Added) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SongSort.parse(SettingsStore.flow.value.downloadsSort, TrackSort.Added))
+
+    fun setSort(s: TrackSort) = SettingsStore.update { it.copy(downloadsSort = s.name) }
+
+    /** The finished downloads sorted (not again on every progress step of a running one). */
+    private val sorted: Flow<List<DownloadItem>?> =
+        combine(state.map { it?.done }.distinctUntilChanged(), sort) { done, s ->
+            done?.let { d -> SongSort.sort(d, s, { it.track }, { it.addedAt }) }
+        }
+
+    /** The finished downloads as shown: sorted, matching the search; null = not read yet. */
+    val songs: StateFlow<List<DownloadItem>?> = combine(sorted, _query) { items, q ->
+        if (items == null || q.isBlank()) items else {
+            val ids = LocalGroups.filterTracks(items.map { it.track }, q).map { it.id }.toHashSet()
+            items.filter { it.track.id in ids }
+        }
+    }.flowOn(AppDispatchers.cpu).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** Free space on the downloads volume (bytes; -1 = unknown). */
     val freeBytes = MutableStateFlow(-1L)
 
@@ -101,6 +132,13 @@ class DownloadsViewModel : ViewModel() {
 
     fun play(tracks: List<Track>, index: Int, name: String) =
         AppGraph.playerControls.playContext(tracks, index, "downloads", name)
+
+    /** Play / Shuffle of the list header. */
+    fun playAll(tracks: List<Track>, shuffle: Boolean, name: String) {
+        if (tracks.isEmpty()) return
+        AppGraph.playerControls.setShuffle(shuffle)
+        play(tracks, if (shuffle) -1 else 0, name)
+    }
 
     // ---- sync -----------------------------------------------------------------------------------------------------
 

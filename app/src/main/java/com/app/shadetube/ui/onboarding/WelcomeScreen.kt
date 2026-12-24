@@ -56,7 +56,7 @@ import com.app.shadetube.R
 import com.app.shadetube.core.appScope
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.spotify.SessionState
-import com.app.shadetube.ui.components.CrescentMark
+import com.app.shadetube.ui.components.LogoMark
 import com.app.shadetube.ui.components.PrimaryButton
 import com.app.shadetube.ui.components.SecondaryButton
 import com.app.shadetube.ui.components.ShadeIcon
@@ -206,7 +206,7 @@ private fun WelcomePage(connecting: Boolean, onConnect: () -> Unit, onExplore: (
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(0.4f), contentAlignment = Alignment.Center) {
             Box(Modifier.size(200.dp).coverGlow(spread = 1.1f), contentAlignment = Alignment.Center) {
-                CrescentMark(size = 96.dp)
+                LogoMark(size = 96.dp)
             }
         }
         Column(

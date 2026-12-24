@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Neutral palette (design/faz1/handoff/tokens/tokens.json). Compose reads ui/theme/Color.kt; these are for XML themes,
+<!-- Neutral palette (design/phase1/handoff/tokens/tokens.json). Compose reads ui/theme/Color.kt; these are for XML themes,
      the splash screen and system surfaces. -->
 <resources>
     <color name="surface0_dark">#FF0B0C10</color>
@@ -9,7 +9,7 @@
     <color name="text2_dark">#FFA6AAB6</color>
     <color name="surface0_light">#FFF7F6F1</color>
     <color name="text1_light">#FF15171D</color>
-    <color name="brand_amber">#FFF0B35A</color>
+    <color name="brand_lime">#FFDDFF47</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

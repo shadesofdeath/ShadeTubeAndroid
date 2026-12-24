@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for the Now playing redesign (not in design/phase1/handoff/icons). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 4.5a8 8 0 1 1-8 8M12 1.8L9 4.5l3 2.7"
+        android:strokeColor="@android:color/black"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.4 10.9l1.4-1v5.4M15.3 9.9h-2.7l-.2 2.3h1.2a1.55 1.55 0 0 1 0 3.1h-1.4"
+        android:strokeColor="@android:color/black"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
