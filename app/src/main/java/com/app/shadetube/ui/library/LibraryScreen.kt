@@ -101,6 +101,7 @@ fun LibraryScreen(contentPadding: PaddingValues, folderId: String) {
     val sort by vm.sort.collectAsStateWithLifecycle()
     val grid by vm.grid.collectAsStateWithLifecycle()
     val smart by vm.smartLists.collectAsStateWithLifecycle()
+    val custom by vm.customLists.collectAsStateWithLifecycle()
     val synced by vm.syncedIds.collectAsStateWithLifecycle()
     val now by vm.nowPlaying.collectAsStateWithLifecycle()
     val menu by vm.menu.collectAsStateWithLifecycle()
@@ -110,7 +111,7 @@ fun LibraryScreen(contentPadding: PaddingValues, folderId: String) {
     PlaylistOpsHost(vm.ops, nav)
 
     LibraryContent(
-        LibraryUi(view, loading && view?.cards.isNullOrEmpty(), tab, sort, grid, smart, synced, now, folderId.isNotEmpty()),
+        LibraryUi(view, loading && view?.cards.isNullOrEmpty(), tab, sort, grid, smart, synced, now, folderId.isNotEmpty(), custom),
         LibraryActions(
             onTab = vm::selectTab,
             onToggleGrid = vm::toggleGrid,
@@ -120,6 +121,7 @@ fun LibraryScreen(contentPadding: PaddingValues, folderId: String) {
             onOpen = { nav.open(it.destination) },
             onLongPress = { c, title -> vm.openMenu(c, title) },
             onSmart = { nav.navigate(Screen.SmartList(it.id)) },
+            onNewSmart = { nav.navigate(Screen.SmartListEditor()) },
             onPlayHistory = { tracks, i -> vm.playHistory(tracks, i, historyName) },
             onTrackMore = { nav.showTrackMenu(listOf(it), TrackMenuContext()) },
         ),
@@ -132,6 +134,10 @@ fun LibraryScreen(contentPadding: PaddingValues, folderId: String) {
             SheetMenuRow(R.drawable.ic_plus, stringResource(R.string.library_new_playlist), {
                 sheet = LibrarySheet.None
                 nav.showNewPlaylist()
+            })
+            SheetMenuRow(R.drawable.ic_sparkle, stringResource(R.string.custom_list_new), {
+                sheet = LibrarySheet.None
+                nav.navigate(Screen.SmartListEditor())
             })
             SheetMenuRow(R.drawable.ic_import, stringResource(R.string.library_import), {
                 sheet = LibrarySheet.None
@@ -201,6 +207,7 @@ data class LibraryUi(
     val syncedIds: Set<String> = emptySet(),
     val now: NowPlayingState = NowPlayingState(),
     val inFolder: Boolean = false,
+    val customLists: List<SmartList> = emptyList(),
 )
 
 class LibraryActions(
@@ -212,6 +219,7 @@ class LibraryActions(
     val onOpen: (Card) -> Unit = {},
     val onLongPress: (Card, String) -> Unit = { _, _ -> },
     val onSmart: (SmartList) -> Unit = {},
+    val onNewSmart: () -> Unit = {},
     val onPlayHistory: (List<Track>, Int) -> Unit = { _, _ -> },
     val onTrackMore: (Track) -> Unit = {},
 )
@@ -317,6 +325,25 @@ private fun CardsList(view: LibraryView, ui: LibraryUi, a: LibraryActions, botto
                     }
                 }
                 item(key = "smart-gap") { Spacer(Modifier.height(16.dp)) }
+            }
+            if (view.showSmartLists) {
+                item(key = "custom-h") {
+                    Text(
+                        stringResource(R.string.custom_list_section), Modifier.padding(start = 20.dp, top = if (showSmart) 0.dp else 16.dp, bottom = 10.dp),
+                        style = MaterialTheme.typography.titleMedium, color = ShadeTheme.extras.text1,
+                    )
+                }
+                item(key = "custom") {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(ui.customLists, key = { it.id }) { l ->
+                            MadeForYouCard(smartListOverline(l), smartListTitle(l), smartListTint(l), { a.onSmart(l) })
+                        }
+                        item(key = "new") {
+                            MadeForYouCard("+", stringResource(R.string.custom_list_new), ShadeTheme.extras.text2, a.onNewSmart)
+                        }
+                    }
+                }
+                item(key = "custom-gap") { Spacer(Modifier.height(16.dp)) }
             }
             if (cards.isEmpty()) {
                 val empty = view.empty

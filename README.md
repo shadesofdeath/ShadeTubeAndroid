@@ -32,6 +32,8 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - Library, playlists, albums, artists, liked songs and the home feed from your Spotify account
 - Sign in on Spotify's own page; the session cookie is stored encrypted on the device
 - "Made for you" mixes generated on the device, artist radio and smart shuffle that adds suggestions to the queue
+- Your own smart playlists: rules on play count, last or first played, liked, title, artist, album and length, kept
+  up to date from your listening history
 - **Enhance** on playlists mixes suggested songs into the list
 
 **Playback**
@@ -54,6 +56,7 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - Choose where downloads are saved: the app's own folder, `Download/ShadeTube` (visible to other music apps and kept
   after uninstalling) or any folder you pick
 - Local audio files play offline and are never searched on YouTube
+- Local folders sync by themselves: new, changed and deleted songs show up while the app is open
 - Songs you stream are kept on the device (500 MB by default, up to 8 GB, in *Settings › Storage*) and play again
   without a connection
 - **Offline mode** plays only downloads, local files and kept songs; without a connection this happens by itself

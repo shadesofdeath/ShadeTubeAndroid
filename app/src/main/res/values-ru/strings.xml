@@ -821,6 +821,8 @@
     <string name="settings_cap_none">Без ограничений</string>
     <string name="settings_cap_gb">%1$d ГБ</string>
     <string name="settings_local_rescan">Сканировать сейчас</string>
+    <string name="settings_local_autosync">Автоматически синхронизировать папки</string>
+    <string name="settings_local_autosync_sub">Сам находит новые, изменённые и удалённые песни, пока приложение открыто</string>
     <string name="settings_local_note">Локальные файлы воспроизводятся офлайн и никогда не ищутся на YouTube.</string>
     <string name="settings_cache_images">Кеш изображений</string>
     <string name="settings_cache_matches">Кеш совпадений</string>

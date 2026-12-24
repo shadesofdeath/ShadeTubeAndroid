@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="custom_list_matches">
+        <item quantity="one">%d brano corrisponde</item>
+        <item quantity="many">%d brani corrispondono</item>
+        <item quantity="other">%d brani corrispondono</item>
+    </plurals>
+    <plurals name="custom_plays">
+        <item quantity="one">%d ascolto</item>
+        <item quantity="many">%d ascolti</item>
+        <item quantity="other">%d ascolti</item>
+    </plurals>
+    <plurals name="custom_last_days">
+        <item quantity="one">nell\'ultimo %d giorno</item>
+        <item quantity="many">negli ultimi %d giorni</item>
+        <item quantity="other">negli ultimi %d giorni</item>
+    </plurals>
+    <plurals name="custom_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+</resources>

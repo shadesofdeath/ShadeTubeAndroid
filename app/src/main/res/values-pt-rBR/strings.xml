@@ -821,6 +821,8 @@
     <string name="settings_cap_none">Sem limite</string>
     <string name="settings_cap_gb">%1$d GB</string>
     <string name="settings_local_rescan">Verificar agora</string>
+    <string name="settings_local_autosync">Sincronizar pastas automaticamente</string>
+    <string name="settings_local_autosync_sub">Detecta músicas novas, alteradas e excluídas enquanto o app está aberto</string>
     <string name="settings_local_note">Os arquivos locais tocam offline e nunca são buscados no YouTube.</string>
     <string name="settings_cache_images">Cache de imagens</string>
     <string name="settings_cache_matches">Cache de correspondências</string>

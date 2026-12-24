@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="custom_list_matches">
+        <item quantity="one">Подходит %d песня</item>
+        <item quantity="few">Подходят %d песни</item>
+        <item quantity="many">Подходит %d песен</item>
+        <item quantity="other">Подходит %d песни</item>
+    </plurals>
+    <plurals name="custom_plays">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d раза</item>
+        <item quantity="many">%d раз</item>
+        <item quantity="other">%d раза</item>
+    </plurals>
+    <plurals name="custom_last_days">
+        <item quantity="one">за последний %d день</item>
+        <item quantity="few">за последние %d дня</item>
+        <item quantity="many">за последние %d дней</item>
+        <item quantity="other">за последние %d дня</item>
+    </plurals>
+    <plurals name="custom_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+</resources>

@@ -30,6 +30,7 @@ import com.app.shadetube.R
 import com.app.shadetube.catalog.ArtistRef
 import com.app.shadetube.catalog.Track
 import com.app.shadetube.library.totalDuration
+import com.app.shadetube.stats.CustomLists
 import com.app.shadetube.stats.SmartList
 import com.app.shadetube.stats.SmartLists
 import com.app.shadetube.ui.components.EmptyState
@@ -42,6 +43,7 @@ import com.app.shadetube.ui.home.smartListTint
 import com.app.shadetube.ui.home.smartListTitle
 import com.app.shadetube.ui.home.totalDurationText
 import com.app.shadetube.ui.nav.LocalNavigator
+import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.TrackMenuContext
 import com.app.shadetube.ui.theme.ShadeTheme
 import com.app.shadetube.ui.theme.ShadeTubeThemeOf
@@ -71,6 +73,7 @@ fun SmartListScreen(contentPadding: PaddingValues, id: String) {
             onRowMore = { nav.showTrackMenu(listOf(it), TrackMenuContext()) },
             onQueue = { if (vm.enqueueAll()) nav.message(localRes.getString(R.string.snackbar_added_to_queue)) },
             onSave = { list?.let { nav.showNewPlaylist(it.tracks) } },
+            onEdit = if (vm.custom) ({ nav.navigate(Screen.SmartListEditor(CustomLists.rawId(id))) }) else null,
         ),
         contentPadding = contentPadding,
     )
@@ -84,6 +87,8 @@ class SmartListActions(
     val onRowMore: (Track) -> Unit = {},
     val onQueue: () -> Unit = {},
     val onSave: () -> Unit = {},
+    /** Custom smart playlists: open the rule editor. */
+    val onEdit: (() -> Unit)? = null,
 )
 
 @Composable
@@ -132,7 +137,12 @@ fun SmartListContent(
                             cover = { SmartCover(tint) },
                             title = smartListTitle(list),
                             overline = smartListOverline(list),
-                            owner = { OwnerLine("ShadeTube", stringResource(R.string.collection_smart_badge)) },
+                            owner = {
+                                OwnerLine(
+                                    "ShadeTube",
+                                    stringResource(if (list.kind == SmartLists.Kind.Custom) R.string.custom_list_badge else R.string.collection_smart_badge),
+                                )
+                            },
                             meta = meta,
                             description = why,
                         )
@@ -142,7 +152,8 @@ fun SmartListContent(
                     }
                     item(key = "chips") {
                         ChipRow(
-                            listOf(
+                            listOfNotNull(
+                                a.onEdit?.let { ChipSpec(stringResource(R.string.custom_list_edit_chip), R.drawable.ic_edit, false, it) },
                                 ChipSpec(stringResource(R.string.collection_add_to_queue), R.drawable.ic_add_to_queue, false, a.onQueue),
                                 ChipSpec(stringResource(R.string.collection_save_as_playlist), R.drawable.ic_playlist, false, a.onSave),
                             ),
@@ -150,6 +161,14 @@ fun SmartListContent(
                         )
                     }
                     item(key = "gap") { Spacer(Modifier.height(10.dp)) }
+                    if (list.tracks.isEmpty()) {
+                        item(key = "empty") {
+                            EmptyState(
+                                R.drawable.ic_sparkle, stringResource(R.string.custom_list_empty_title),
+                                stringResource(R.string.custom_list_empty_body), Modifier.padding(top = 24.dp),
+                            )
+                        }
+                    }
                     itemsIndexed(list.tracks, key = { i, t -> "s$i:${t.id}" }) { i, t ->
                         val current = t.id.isNotEmpty() && t.id == now.trackId
                         TrackRow(

@@ -128,6 +128,8 @@
     <string name="settings_cap_none">Sans limite</string>
     <string name="settings_cap_gb">%1$d Go</string>
     <string name="settings_local_rescan">Analyser maintenant</string>
+    <string name="settings_local_autosync">Synchroniser les dossiers automatiquement</string>
+    <string name="settings_local_autosync_sub">Détecte les titres ajoutés, modifiés ou supprimés pendant que l\'app est ouverte</string>
     <string name="settings_local_note">Les fichiers locaux sont lus hors connexion et ne sont jamais recherchés sur YouTube.</string>
     <string name="settings_cache_images">Cache des images</string>
     <string name="settings_cache_matches">Cache des correspondances</string>

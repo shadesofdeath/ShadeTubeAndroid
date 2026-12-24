@@ -22,6 +22,8 @@ sealed interface Screen {
     /** Playlist / album / Liked Songs page. [autoplay] = opened from a card's play button (C++ "#play"). */
     data class Collection(val kind: CollectionKind, val id: String, val autoplay: Boolean = false) : Screen
     data class SmartList(val id: String) : Screen
+    /** A custom smart playlist's rules; [id] empty = a new one. */
+    data class SmartListEditor(val id: String = "") : Screen
     data class Artist(val id: String) : Screen
     /** "Tümünü gör" of a Home section, identified by the section's key. */
     data class HomeSection(val key: String) : Screen

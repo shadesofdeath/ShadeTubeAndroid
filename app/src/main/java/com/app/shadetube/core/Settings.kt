@@ -98,6 +98,8 @@ data class Settings(
     val localSort: String = "",
     /** The Albums tab of Local files goes by: "" = the album artist, "artist" = the artist of the songs. */
     val localAlbumSort: String = "",
+    /** Local folders: rescan by themselves when files change, on return to the app and every 15 min while open. */
+    val localAutoSync: Boolean = true,
     /** The user's artist names with a "," or "/" that must not be split (localfiles.ArtistNames). */
     val localArtistNames: List<String> = emptyList(),
     val downloadsSort: String = "",
@@ -156,6 +158,7 @@ data class Settings(
         "expandedFolders" to expandedFolders,
         "localSort" to localSort,
         "localAlbumSort" to localAlbumSort,
+        "localAutoSync" to localAutoSync,
         "localArtistNames" to localArtistNames,
         "downloadsSort" to downloadsSort,
         "updateCheck" to updateCheck,
@@ -229,6 +232,7 @@ data class Settings(
                 expandedFolders = j.strings("expandedFolders"),
                 localSort = j.str("localSort", d.localSort),
                 localAlbumSort = j.str("localAlbumSort", d.localAlbumSort),
+                localAutoSync = j.bool("localAutoSync", d.localAutoSync),
                 localArtistNames = j.strings("localArtistNames"),
                 downloadsSort = j.str("downloadsSort", d.downloadsSort),
                 updateCheck = j.bool("updateCheck", d.updateCheck),

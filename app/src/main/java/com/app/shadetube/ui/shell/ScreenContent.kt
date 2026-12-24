@@ -13,6 +13,7 @@ import com.app.shadetube.ui.broadcast.PodcastEpisodeScreen
 import com.app.shadetube.ui.broadcast.PodcastShowScreen
 import com.app.shadetube.ui.broadcast.RadioListScreen
 import com.app.shadetube.ui.collection.CollectionScreen
+import com.app.shadetube.ui.collection.SmartListEditorScreen
 import com.app.shadetube.ui.collection.SmartListScreen
 import com.app.shadetube.ui.downloads.DownloadsScreen
 import com.app.shadetube.ui.home.HomeScreen
@@ -60,6 +61,7 @@ private fun ScreenBody(screen: Screen, contentPadding: PaddingValues, onWelcomeD
         is Screen.Broadcast -> key(screen.tab) { BroadcastScreen(contentPadding, screen.tab) }
         is Screen.Collection -> CollectionScreen(contentPadding, screen.kind, screen.id, screen.autoplay)
         is Screen.SmartList -> SmartListScreen(contentPadding, screen.id)
+        is Screen.SmartListEditor -> SmartListEditorScreen(contentPadding, screen.id)
         is Screen.Artist -> ArtistScreen(contentPadding, screen.id)
         is Screen.HomeSection -> HomeSectionScreen(contentPadding, screen.key)
         is Screen.RadioList -> RadioListScreen(contentPadding, screen.kind, screen.value, screen.title)

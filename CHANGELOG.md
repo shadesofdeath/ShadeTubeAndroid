@@ -46,6 +46,22 @@
   loaded it resumes the last session or starts Liked Songs. Add it from the Quick Settings edit screen.
 - Long press the app icon for shortcuts to **Search**, **Liked Songs**, **Downloads** and **Radio**.
 
+### Local files
+
+- **Sync folders automatically** (Settings › Local music, on by default): the app now notices new, changed and deleted
+  songs in your folders. It rescans a few seconds after files change, when you come back to the app, and every 15
+  minutes while it's open. Before, new songs only appeared at the next app start or after **Rescan**.
+
+### Smart playlists
+
+- Make your own smart playlists in Library (**+** → **New smart playlist**, or the new row under the playlists).
+  Combine rules such as play count (all time or in the last 7–365 days), last or first played, liked, title, artist,
+  album and length. Pick whether all rules or any rule must match, the order (most or least played, recently played,
+  longest since played, random each day, title, artist) and how many songs to keep.
+- Three starting points: most played this month, liked but not played in 90 days, and liked but never played.
+- The editor shows how many songs match while you change the rules. The lists stay up to date as you listen and when
+  you like songs, leave out blocked songs, and are included in backups.
+
 ### Lyrics
 
 - **Romanization**: the new button in the lyrics footer shows how Russian and other Cyrillic, Greek, Korean and

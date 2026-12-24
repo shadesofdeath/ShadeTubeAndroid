@@ -67,6 +67,8 @@ import com.app.shadetube.library.UserLibrary
 import com.app.shadetube.links.LinkLookups
 import com.app.shadetube.localfiles.LocalFileResolver
 import com.app.shadetube.localfiles.LocalFormats
+import com.app.shadetube.localfiles.LocalAutoSync
+import com.app.shadetube.localfiles.LocalAutoSyncWatcher
 import com.app.shadetube.localfiles.LocalLibrary
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.localfiles.OpenedFiles
@@ -95,6 +97,7 @@ import com.app.shadetube.podcasts.Podcasts
 import com.app.shadetube.scrobble.Scrobbler
 import com.app.shadetube.spotify.Session
 import com.app.shadetube.spotify.SpotifyLabels
+import com.app.shadetube.stats.CustomListsService
 import com.app.shadetube.stats.ListenStatsService
 import com.app.shadetube.stats.SmartListsService
 import com.app.shadetube.stats.SmartMixRecommender
@@ -157,6 +160,9 @@ object AppGraph {
     // ---- Local files ------------------------------------------------------------------------------------------------
     lateinit var localLibrary: LocalLibrary
         private set
+    /** Rescans the local folders by itself (Settings.localAutoSync). */
+    lateinit var localAutoSync: LocalAutoSync
+        private set
     lateinit var openedFiles: OpenedFiles
         private set
     lateinit var localFiles: LocalFileResolver
@@ -202,6 +208,9 @@ object AppGraph {
     lateinit var statsArtwork: StatsArtwork
         private set
     lateinit var smartLists: SmartListsService
+        private set
+    /** The user's own smart playlists. */
+    lateinit var customLists: CustomListsService
         private set
     lateinit var recommender: SmartMixRecommender
         private set
@@ -316,6 +325,7 @@ object AppGraph {
             blocked = playback.blacklist::isBlocked,
             artwork = statsArtwork,
         )
+        customLists = CustomListsService(stats.store, smartLists::likedSongs, blocked = playback.blacklist::isBlocked)
 
         // Download sync, playlist import / export.
         sync = DownloadSync(
@@ -377,7 +387,14 @@ object AppGraph {
             }
         }
         // Blocklist edits: smart lists re-filter (the player / radio follow it inside PlaybackModule).
-        playback.blacklist.onChanged { smartLists.onBlocklistChanged() }
+        playback.blacklist.onChanged {
+            smartLists.onBlocklistChanged()
+            customLists.refresh()
+        }
+        // Liked songs changed (local hearts, Spotify's library, or the smart lists fetched them): custom lists follow.
+        mainScope.launch { library.revision.drop(1).collect { customLists.refresh() } }
+        mainScope.launch { session.library.map { it.likedIds }.distinctUntilChanged().drop(1).collect { customLists.refresh() } }
+        mainScope.launch { smartLists.lists.drop(1).collect { customLists.refresh() } }
         // Hearts changed in the app: refresh the notification's like button.
         mainScope.launch { library.revision.drop(1).collect { playback.invalidateMediaButtons() } }
         mainScope.launch { session.library.map { it.likedIds }.distinctUntilChanged().drop(1).collect { playback.invalidateMediaButtons() } }
@@ -394,6 +411,20 @@ object AppGraph {
     private fun startBackground(ctx: Context) {
         network.start()
         localLibrary.start()
+        localAutoSync = LocalAutoSync(
+            mainScope,
+            rescan = { localLibrary.requestRescan() },
+            active = { SettingsStore.current.localAutoSync && SettingsStore.current.localFolders.isNotEmpty() },
+        )
+        val watcher = LocalAutoSyncWatcher(ctx, localAutoSync)
+        // Already in the foreground (the lifecycle hook ran before this existed): start the periodic rescans.
+        mainScope.launch {
+            if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) localAutoSync.onForeground()
+        }
+        mainScope.launch {
+            SettingsStore.flow.map { it.localFolders to it.localAutoSync }.distinctUntilChanged()
+                .collect { (folders, on) -> watcher.watch(folders, on) }
+        }
         appScope.launch(AppDispatchers.io) {
             step("interrupted tag edits") { tagEdits.recover() }
             step("scrobbler") { scrobbler.load() }
@@ -440,7 +471,16 @@ object AppGraph {
 
     private fun installLifecycleHooks() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(
-            LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) flush("background") },
+            LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> if (::localAutoSync.isInitialized) localAutoSync.onForeground()
+                    Lifecycle.Event.ON_STOP -> {
+                        if (::localAutoSync.isInitialized) localAutoSync.onBackground()
+                        flush("background")
+                    }
+                    else -> Unit
+                }
+            },
         )
     }
 

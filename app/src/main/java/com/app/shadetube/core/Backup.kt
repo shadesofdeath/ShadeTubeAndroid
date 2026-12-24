@@ -61,6 +61,7 @@ object Backup {
         "lyrics-offsets.json",
         "podcasts.json",
         "radio.json",
+        "custom-lists.json", // smart playlists made by the user
         "cache/matches.json", // the YouTube match of each song, including the ones picked by hand
     )
 

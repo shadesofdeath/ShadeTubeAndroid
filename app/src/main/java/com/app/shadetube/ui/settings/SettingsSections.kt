@@ -470,6 +470,12 @@ internal fun LocalMusicSection(vm: SettingsViewModel, contentPadding: PaddingVal
                 )
             }
         }
+        item(key = "autosync") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_local_autosync), settings.localAutoSync, { v -> vm.change { it.copy(localAutoSync = v) } },
+                icon = R.drawable.ic_refresh, subtitle = stringResource(R.string.settings_local_autosync_sub),
+            )
+        }
         item(key = "albumSort") {
             SettingsRow(
                 stringResource(R.string.localfiles_album_sort), icon = R.drawable.ic_sort,
