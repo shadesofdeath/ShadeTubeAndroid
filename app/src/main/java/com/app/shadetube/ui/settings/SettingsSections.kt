@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.shadetube.R
 import com.app.shadetube.core.AudioQuality
+import com.app.shadetube.core.Backup
 import com.app.shadetube.core.Paths
 import com.app.shadetube.localfiles.AlbumOrder
 import com.app.shadetube.ui.components.ShadeDialog
@@ -475,6 +476,14 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
     val caches by vm.caches.collectAsStateWithLifecycle()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<CacheKind?>(null) }
+    val backupBusy by vm.backupBusy.collectAsStateWithLifecycle()
+    val restore by vm.restore.collectAsStateWithLifecycle()
+    val backupSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Backup.MIME_TYPE)) { uri ->
+        if (uri != null) vm.exportBackup(uri)
+    }
+    val backupOpener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.openBackup(uri)
+    }
     LaunchedEffect(Unit) { vm.refreshCaches() }
     fun size(b: Long) = if (b < 0) "…" else formatBytes(context, b)
     SettingsScaffold(stringResource(R.string.settings_storage), contentPadding) {
@@ -507,6 +516,33 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
             }
         }
         item(key = "note") { SettingsNote(stringResource(R.string.settings_cache_note)) }
+        item(key = "g_backup") { SettingsGroupHeader(stringResource(R.string.settings_backup)) }
+        item(key = "backup_export") {
+            SettingsRow(
+                stringResource(R.string.settings_backup_export), icon = R.drawable.ic_export,
+                subtitle = stringResource(R.string.settings_backup_export_sub), enabled = !backupBusy,
+                onClick = { runCatching { backupSaver.launch(vm.backupFileName()) } },
+            )
+        }
+        item(key = "backup_restore") {
+            SettingsRow(
+                stringResource(R.string.settings_backup_restore), icon = R.drawable.ic_import,
+                subtitle = stringResource(R.string.settings_backup_restore_sub), enabled = !backupBusy,
+                onClick = { runCatching { backupOpener.launch(arrayOf(Backup.MIME_TYPE, "application/octet-stream")) } },
+            )
+        }
+        item(key = "backup_note") { SettingsNote(stringResource(R.string.settings_backup_note)) }
+    }
+    restore?.let { contents ->
+        val date = DateUtils.formatDateTime(context, contents.info.createdAt * 1000, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
+        ShadeDialog(
+            onDismissRequest = vm::cancelRestore,
+            title = stringResource(R.string.settings_restore_title),
+            text = stringResource(R.string.settings_restore_body, date, contents.info.version.ifEmpty { "?" }),
+            confirmLabel = stringResource(R.string.settings_restore_confirm),
+            onConfirm = vm::confirmRestore,
+            destructive = true,
+        )
     }
     confirm?.let { kind ->
         ShadeDialog(

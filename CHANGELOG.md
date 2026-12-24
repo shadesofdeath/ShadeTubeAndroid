@@ -42,6 +42,9 @@
 
 ### Settings
 
+- **Back up to a file** and **Restore from a file** in Settings → Storage save your settings, playlists, liked songs,
+  listening history, podcasts, radio stations and blocked songs, and bring them to another device. Sign-ins and
+  downloaded songs are not in a backup, and the device keeps its own download and music folders.
 - **Downloads** and **Local files** in Settings now hold only options. Open the songs from More.
 - Add, remove and rescan music folders, and allow access to music files, in Settings → Local files.
 
@@ -52,6 +55,10 @@
 
 ### Developer tools
 
+- Added a [Baseline Profile module](baselineprofile) for faster startup and smoother first scrolls, with
+  `dev.ps1 profile` to generate the profile and `dev.ps1 benchmark` to measure startup.
+- In-app updates, the About link and the User-Agent now use this fork's repository (the `shadetube.githubRepo`
+  Gradle property).
 - Added [PowerShell commands](dev.ps1) for downloading dependencies, building APKs,
   running tests and deploying to connected Android devices.
 - Added [automated unit tests](.github/workflows/checks.yml) for pull requests and

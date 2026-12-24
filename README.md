@@ -56,6 +56,8 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - Listening stats with a shareable "Year in review" story card
 - Scrobbling to Last.fm and ListenBrainz
 - Import and export playlists and the queue as M3U, CSV, XSPF and JSON
+- Back up settings, playlists, liked songs, listening history, podcasts, radio and blocked songs to a file, and
+  restore them on another device (*Settings › Storage*)
 - Accent color from the artwork, a fixed color (12 presets + custom) or Material You; dark and light themes
 - Interface in **English, Español, Français and Türkçe** — follows the system language on first run, changeable in
   *Settings › Appearance* (and in Android 13+ per-app language settings)
@@ -161,6 +163,10 @@ Open the project folder in a current Android Studio (it bundles the JDK). From t
 - Architecture and porting notes: [`docs/`](docs). Design handoff (tokens, components, screens, brand):
   [`design/phase1/handoff`](design/phase1/handoff).
 - See the [translation guide](docs/TRANSLATING.md) for supported languages and resource folders.
+- **Baseline Profile:** the [`baselineprofile`](baselineprofile) module records the code that startup and the main
+  screens use, so Android compiles it ahead of time. With a device or emulator connected (in English), run
+  `.\dev.ps1 profile` and commit the files it writes to `app/src/main/generated/baselineProfiles/`. Run it again
+  after big UI changes. `.\dev.ps1 benchmark` measures startup with and without the profile.
 
 
 ## Disclaimer

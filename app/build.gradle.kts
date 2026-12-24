@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -80,6 +81,17 @@ android {
     }
 }
 
+// The Baseline Profile plugin adds nonMinified* and benchmark* copies of the release build types. They only run on
+// test devices, so without a release key they get the debug key and can be installed.
+androidComponents {
+    onVariants { variant ->
+        val type = variant.buildType ?: return@onVariants
+        if ((type.startsWith("nonMinified") || type.startsWith("benchmark")) && !rootProject.file("keystore.properties").exists()) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -111,6 +123,9 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.jump3r) // pure-Java LAME port (LGPL): MP3 downloads without the NDK
+    // Installs the Baseline Profile (src/main/generated/baselineProfiles) on devices that don't get it from Play.
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)

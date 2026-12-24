@@ -2,6 +2,8 @@ package com.app.shadetube.ui.settings
 
 import android.app.LocaleManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
 import androidx.lifecycle.ViewModel
@@ -10,10 +12,14 @@ import coil3.SingletonImageLoader
 import com.app.shadetube.AppGraph
 import com.app.shadetube.core.AppDispatchers
 import com.app.shadetube.core.AppLocale
+import com.app.shadetube.core.Backup
+import com.app.shadetube.core.BackupError
 import com.app.shadetube.core.Files
+import com.app.shadetube.core.Log
 import com.app.shadetube.core.Paths
 import com.app.shadetube.core.Settings
 import com.app.shadetube.core.SettingsStore
+import com.app.shadetube.core.Time
 import com.app.shadetube.localfiles.AlbumOrder
 import com.app.shadetube.localfiles.ArtistNames
 import com.app.shadetube.musicbrainz.MbNet
@@ -49,6 +55,9 @@ data class CacheSizes(
 
 enum class CacheKind { Images, Matches, Lyrics, MusicBrainz, CrashLogs }
 
+/** Why a backup file can't be restored (worded by the screen). */
+enum class RestoreProblem { NotABackup, NewerVersion, Failed }
+
 /** One-shot texts of the settings screens (the screen words them). */
 sealed interface SettingsMessage {
     data class CacheCleared(val kind: CacheKind) : SettingsMessage
@@ -61,6 +70,9 @@ sealed interface SettingsMessage {
     data class DownloadFolderChanged(val path: String) : SettingsMessage
     /** The picked folder can't hold downloads; the setting was left as it was. */
     data object DownloadFolderRejected : SettingsMessage
+    data object BackupSaved : SettingsMessage
+    data object BackupFailed : SettingsMessage
+    data class RestoreFailed(val why: RestoreProblem) : SettingsMessage
 }
 
 /**
@@ -249,6 +261,88 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
+    // ---- backup ---------------------------------------------------------------------------------------------------
+
+    /** A backup is being written or read. */
+    private val _backupBusy = MutableStateFlow(false)
+    val backupBusy: StateFlow<Boolean> = _backupBusy.asStateFlow()
+
+    /** A backup that was read and checked, waiting for the user to confirm the restore. */
+    private val _restore = MutableStateFlow<Backup.Contents?>(null)
+    val restore: StateFlow<Backup.Contents?> = _restore.asStateFlow()
+
+    fun backupFileName(): String = Backup.fileName(Time.nowUnix())
+
+    /** Writes everything unsaved, then the backup, to [uri] (from the system "create document" picker). */
+    fun exportBackup(uri: Uri) {
+        if (_backupBusy.value) return
+        _backupBusy.value = true
+        viewModelScope.launch {
+            val ok = runCatching {
+                AppGraph.flushNow()
+                withContext(AppDispatchers.io) {
+                    val out = checkNotNull(context.contentResolver.openOutputStream(uri, "wt")) { "no output stream" }
+                    Backup.write(Paths.appData, out, currentVersion, Time.nowUnix())
+                }
+            }.onFailure { Log.w(TAG, "backup failed", it) }.isSuccess
+            _backupBusy.value = false
+            _messages.tryEmit(if (ok) SettingsMessage.BackupSaved else SettingsMessage.BackupFailed)
+        }
+    }
+
+    /** Reads and checks the backup at [uri]; a good one waits in [restore] for [confirmRestore]. */
+    fun openBackup(uri: Uri) {
+        if (_backupBusy.value) return
+        _backupBusy.value = true
+        viewModelScope.launch {
+            val r = withContext(AppDispatchers.io) {
+                runCatching { checkNotNull(context.contentResolver.openInputStream(uri)) { "no input stream" }.use { Backup.read(it, Paths.appData) } }
+            }
+            _backupBusy.value = false
+            r.onSuccess { _restore.value = it }.onFailure { e ->
+                Log.w(TAG, "backup not restorable", e)
+                val why = when (e) {
+                    is BackupError.NewerFormat -> RestoreProblem.NewerVersion
+                    is BackupError -> RestoreProblem.NotABackup
+                    else -> RestoreProblem.Failed
+                }
+                _messages.tryEmit(SettingsMessage.RestoreFailed(why))
+            }
+        }
+    }
+
+    fun cancelRestore() {
+        val contents = _restore.value ?: return
+        _restore.value = null
+        viewModelScope.launch(AppDispatchers.io) { Backup.discard(contents) }
+    }
+
+    /** Stages the confirmed backup and restarts the app, which puts it in place before anything loads. */
+    fun confirmRestore() {
+        val contents = _restore.value ?: return
+        _restore.value = null
+        _backupBusy.value = true
+        viewModelScope.launch {
+            val ok = withContext(AppDispatchers.io) {
+                runCatching { Backup.stage(Paths.appData, contents) }.onFailure { Log.w(TAG, "staging the restore failed", it) }.isSuccess
+            }
+            if (ok) restartApp() else {
+                _backupBusy.value = false
+                _messages.tryEmit(SettingsMessage.RestoreFailed(RestoreProblem.Failed))
+            }
+        }
+    }
+
+    /**
+     * Ends this process and opens the app again. Nothing is flushed first: the restored files go in at the next start
+     * and anything saved now would be replaced anyway.
+     */
+    private fun restartApp() {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        launch?.component?.let { context.startActivity(Intent.makeRestartActivityTask(it)) }
+        Runtime.getRuntime().exit(0)
+    }
+
     // ---- updates --------------------------------------------------------------------------------------------------
 
     fun checkUpdate() = AppGraph.updater.check(manual = true)
@@ -280,5 +374,6 @@ class SettingsViewModel : ViewModel() {
     companion object {
         const val BUSY_LASTFM = "lastfm"
         const val BUSY_LISTENBRAINZ = "listenbrainz"
+        private const val TAG = "settings"
     }
 }

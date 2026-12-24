@@ -453,15 +453,25 @@ object AppGraph {
         Log.i(TAG, "flush ($reason)")
         runCatching { stats.persist() }.onFailure { Log.w(TAG, "stats persist failed: ${it.message}") }
         runCatching { playback.player.saveSession() }
-        appScope.launch(AppDispatchers.io) {
-            step("settings") { SettingsStore.flush() }
-            step("library") { library.flush() }
-            step("downloads") { downloads.flush() }
-            step("sync") { sync.flush() }
-            step("podcasts") { Podcasts.flush() }
-            step("radio") { InternetRadio.flush() }
-            step("matches") { matchService.flush() }
-        }
+        appScope.launch(AppDispatchers.io) { flushStores() }
+    }
+
+    /** [flush] that returns when everything is written (a backup reads the files next). */
+    suspend fun flushNow() {
+        if (!initialized) return
+        runCatching { stats.persist() }.onFailure { Log.w(TAG, "stats persist failed: ${it.message}") }
+        withContext(AppDispatchers.main) { runCatching { playback.player.saveSession() } }
+        withContext(AppDispatchers.io) { flushStores() }
+    }
+
+    private suspend fun flushStores() {
+        step("settings") { SettingsStore.flush() }
+        step("library") { library.flush() }
+        step("downloads") { downloads.flush() }
+        step("sync") { sync.flush() }
+        step("podcasts") { Podcasts.flush() }
+        step("radio") { InternetRadio.flush() }
+        step("matches") { matchService.flush() }
     }
 
     // ---- Localized labels -----------------------------------------------------------------------------------------------

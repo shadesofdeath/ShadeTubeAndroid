@@ -87,6 +87,15 @@ private fun messageText(context: Context, m: SettingsMessage): String = when (m)
     SettingsMessage.LanguageChanged -> ""
     is SettingsMessage.DownloadFolderChanged -> context.getString(R.string.settings_download_folder_changed, m.path)
     SettingsMessage.DownloadFolderRejected -> context.getString(R.string.settings_download_folder_rejected)
+    SettingsMessage.BackupSaved -> context.getString(R.string.settings_backup_saved)
+    SettingsMessage.BackupFailed -> context.getString(R.string.settings_backup_failed)
+    is SettingsMessage.RestoreFailed -> context.getString(
+        when (m.why) {
+            RestoreProblem.NotABackup -> R.string.settings_restore_not_backup
+            RestoreProblem.NewerVersion -> R.string.settings_restore_newer
+            RestoreProblem.Failed -> R.string.settings_restore_failed
+        },
+    )
 }
 
 private tailrec fun Context.findActivity(): android.app.Activity? = when (this) {
