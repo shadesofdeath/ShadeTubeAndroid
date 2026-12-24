@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lyrics romanization toggle: a script glyph next to a Latin A. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3 5.5h9M7.5 3v2.5M10.5 5.5c-0.8 3.8-3 6.8-6.5 8.5M5.8 8.5c1.2 2.7 3.2 4.6 5.7 5.5M13 21l4-10 4 10M14.4 17.5h5.2"
+        android:strokeColor="@android:color/black"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

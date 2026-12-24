@@ -635,6 +635,11 @@
     <string name="np_lyrics_earlier_cd">Adiantar a letra (−0,25 s)</string>
     <string name="np_lyrics_later_cd">Atrasar a letra (+0,25 s)</string>
     <string name="np_lyrics_reset_cd">Redefinir sincronização</string>
+    <string name="np_lyrics_romanize_cd">Mostrar romanização</string>
+    <string name="np_lyrics_share_cd">Compartilhar letra</string>
+    <string name="np_lyrics_share_pick">Toque nas linhas para adicioná-las</string>
+    <string name="np_lyrics_share_count">Selecionadas: %1$d/%2$d</string>
+    <string name="np_lyrics_share_limit">Cabem até %1$d linhas em um cartão</string>
     <string name="np_karaoke_close_cd">Fechar karaokê</string>
     <string name="np_related_empty_title">Nada relacionado</string>
     <string name="np_related_empty_body">Nenhuma sugestão encontrada para esta música.</string>

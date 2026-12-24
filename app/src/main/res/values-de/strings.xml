@@ -635,6 +635,11 @@
     <string name="np_lyrics_earlier_cd">Songtext früher (−0,25 s)</string>
     <string name="np_lyrics_later_cd">Songtext später (+0,25 s)</string>
     <string name="np_lyrics_reset_cd">Zeitabgleich zurücksetzen</string>
+    <string name="np_lyrics_romanize_cd">Umschrift anzeigen</string>
+    <string name="np_lyrics_share_cd">Songtext teilen</string>
+    <string name="np_lyrics_share_pick">Tippen Sie auf Zeilen, um sie hinzuzufügen</string>
+    <string name="np_lyrics_share_count">Ausgewählt: %1$d/%2$d</string>
+    <string name="np_lyrics_share_limit">Auf eine Karte passen bis zu %1$d Zeilen</string>
     <string name="np_karaoke_close_cd">Karaoke schließen</string>
     <string name="np_related_empty_title">Nichts Ähnliches</string>
     <string name="np_related_empty_body">Keine Vorschläge für diesen Titel gefunden.</string>

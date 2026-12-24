@@ -73,6 +73,7 @@ internal fun KaraokeScreen(vm: LyricsViewModel, track: Track, artworkUrl: String
     BackHandler(onBack = onClose)
     val state by vm.state.collectAsStateWithLifecycle()
     val offset by vm.offsetMs.collectAsStateWithLifecycle()
+    val romanize by vm.romanize.collectAsStateWithLifecycle()
     val x = ShadeTheme.extras
     var controls by remember { mutableStateOf(true) }
     var touches by remember { mutableIntStateOf(0) }
@@ -90,7 +91,7 @@ internal fun KaraokeScreen(vm: LyricsViewModel, track: Track, artworkUrl: String
         val s = state
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
             when {
-                s is LyricsUi.Loaded && s.lyrics.synced -> KaraokeLines(s.lyrics, offset)
+                s is LyricsUi.Loaded && s.lyrics.synced -> KaraokeLines(s.lyrics, offset, s.romanized?.takeIf { romanize })
                 s is LyricsUi.Loaded -> Text(
                     s.lyrics.lines.joinToString("\n") { it.text },
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 96.dp),
@@ -110,7 +111,7 @@ internal fun KaraokeScreen(vm: LyricsViewModel, track: Track, artworkUrl: String
 }
 
 @Composable
-private fun KaraokeLines(lyrics: Lyrics, offset: Int) {
+private fun KaraokeLines(lyrics: Lyrics, offset: Int, roman: List<String?>?) {
     val x = ShadeTheme.extras
     val extra by AppGraph.sponsorBlock.extra.collectAsStateWithLifecycle()
     val smooth = rememberSmoothPositionMs()
@@ -132,7 +133,12 @@ private fun KaraokeLines(lyrics: Lyrics, offset: Int) {
             if (line == null) {
                 Text("♪", style = KARAOKE_STYLE, color = x.text3, textAlign = TextAlign.Center)
             } else {
-                KaraokeLine(line, endMs = lineEndMs(lines, i), clock = { clock })
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    KaraokeLine(line, endMs = lineEndMs(lines, i), clock = { clock })
+                    roman?.getOrNull(i)?.let {
+                        Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium, color = x.text2, textAlign = TextAlign.Center)
+                    }
+                }
             }
         }
         for (k in 1..2) {

@@ -43,14 +43,14 @@ object StoryCard {
     const val WIDTH = 1080
     const val HEIGHT = 1920
 
-    private const val SURFACE0 = 0xFF0B0C10.toInt()
-    private const val TEXT1 = 0xFFF3F1EA.toInt()
-    private const val TEXT2 = 0xFFA6AAB6.toInt()
-    private const val TEXT3 = 0xFF6E7382.toInt()
+    internal const val SURFACE0 = 0xFF0B0C10.toInt()
+    internal const val TEXT1 = 0xFFF3F1EA.toInt()
+    internal const val TEXT2 = 0xFFA6AAB6.toInt()
+    internal const val TEXT3 = 0xFF6E7382.toInt()
 
-    private fun font(context: Context, res: Int): Typeface = runCatching { ResourcesCompat.getFont(context, res) }.getOrNull() ?: Typeface.DEFAULT
+    internal fun font(context: Context, res: Int): Typeface = runCatching { ResourcesCompat.getFont(context, res) }.getOrNull() ?: Typeface.DEFAULT
 
-    private fun paint(tf: Typeface, sizePx: Float, color: Int, weight: Int, extra: String = ""): TextPaint =
+    internal fun paint(tf: Typeface, sizePx: Float, color: Int, weight: Int, extra: String = ""): TextPaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = tf
             textSize = sizePx
@@ -74,25 +74,7 @@ object StoryCard {
 
         val left = 96f
         val right = WIDTH - 96f
-        // Brand mark (ui/components drawLogoMark: disc − ring hole, center dot, right half shaded) in a 96px box.
-        val k = 96f / 64f
-        val ox = left
-        val oy = 120f
-        val mx = ox + 32 * k
-        val my = oy + 32 * k
-        val mr = 30 * k
-        val mark = Path().apply { addCircle(mx, my, mr, Path.Direction.CW) }
-        mark.op(Path().apply { addCircle(mx, my, mr * LOGO_RING_RATIO, Path.Direction.CW) }, Path.Op.DIFFERENCE)
-        val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
-        c.save(); c.clipRect(0f, 0f, mx, HEIGHT.toFloat()); c.drawPath(mark, markPaint); c.restore()
-        c.save(); c.clipRect(mx, 0f, WIDTH.toFloat(), HEIGHT.toFloat())
-        c.drawPath(mark, Paint(markPaint).apply { alpha = (255 * LOGO_SHADE_ALPHA).toInt() }); c.restore()
-        c.drawCircle(mx, my, mr * LOGO_DOT_RATIO, markPaint)
-        val shade = paint(brico, 64f, TEXT1, 800, "'opsz' 64")
-        val tube = paint(brico, 64f, TEXT2, 400, "'opsz' 64")
-        val wordY = oy + 48 * k + 22f
-        c.drawText("Shade", left + 120f, wordY, shade)
-        c.drawText("Tube", left + 120f + shade.measureText("Shade"), wordY, tube)
+        drawBrand(c, brico, left, 120f, 96f, accent)
 
         // Overline + year.
         var y = 470f
@@ -139,14 +121,40 @@ object StoryCard {
     }
 
     /**
-     * Writes [bmp] as a PNG into `cacheDir/shared` (older story images there are removed) and returns its FileProvider
-     * content Uri (`${applicationId}.fileprovider`, res/xml/file_paths.xml); null on failure. Nothing is written to
-     * the gallery. Call off the main thread.
+     * Brand mark (ui/components drawLogoMark: disc − ring hole, center dot, right half shaded) in a [box] px square at
+     * ([left], [top]), with the "ShadeTube" wordmark to its right.
      */
-    fun saveForSharing(context: Context, bmp: Bitmap, year: Int): Uri? = runCatching {
+    internal fun drawBrand(c: Canvas, brico: Typeface, left: Float, top: Float, box: Float, accent: Int) {
+        val k = box / 64f
+        val mx = left + 32 * k
+        val my = top + 32 * k
+        val mr = 30 * k
+        val mark = Path().apply { addCircle(mx, my, mr, Path.Direction.CW) }
+        mark.op(Path().apply { addCircle(mx, my, mr * LOGO_RING_RATIO, Path.Direction.CW) }, Path.Op.DIFFERENCE)
+        val markPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+        val h = c.height.toFloat()
+        c.save(); c.clipRect(0f, 0f, mx, h); c.drawPath(mark, markPaint); c.restore()
+        c.save(); c.clipRect(mx, 0f, c.width.toFloat(), h)
+        c.drawPath(mark, Paint(markPaint).apply { alpha = (255 * LOGO_SHADE_ALPHA).toInt() }); c.restore()
+        c.drawCircle(mx, my, mr * LOGO_DOT_RATIO, markPaint)
+        val size = box * 2f / 3f
+        val shade = paint(brico, size, TEXT1, 800, "'opsz' 64")
+        val tube = paint(brico, size, TEXT2, 400, "'opsz' 64")
+        val wordY = top + 48 * k + 22f * box / 96f
+        val wordX = left + box * 1.25f
+        c.drawText("Shade", wordX, wordY, shade)
+        c.drawText("Tube", wordX + shade.measureText("Shade"), wordY, tube)
+    }
+
+    /**
+     * Writes [bmp] as a PNG named `ShadeTube-[name].png` into `cacheDir/shared` (older shared images there are removed)
+     * and returns its FileProvider content Uri (`${applicationId}.fileprovider`, res/xml/file_paths.xml); null on
+     * failure. Nothing is written to the gallery. Call off the main thread.
+     */
+    fun saveForSharing(context: Context, bmp: Bitmap, name: String): Uri? = runCatching {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         dir.listFiles { f -> f.name.startsWith("ShadeTube-") && f.name.endsWith(".png") }?.forEach { it.delete() }
-        val file = File(dir, "ShadeTube-$year.png")
+        val file = File(dir, "ShadeTube-$name.png")
         file.outputStream().use { if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, it)) error("compress failed") }
         FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
     }.getOrNull()

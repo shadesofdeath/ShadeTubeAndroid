@@ -46,6 +46,15 @@
   loaded it resumes the last session or starts Liked Songs. Add it from the Quick Settings edit screen.
 - Long press the app icon for shortcuts to **Search**, **Liked Songs**, **Downloads** and **Radio**.
 
+### Lyrics
+
+- **Romanization**: the new button in the lyrics footer shows how Russian and other Cyrillic, Greek, Korean and
+  Japanese kana lines read in Latin letters, under each line and in the karaoke view. It works offline. Kanji and
+  Chinese characters are left as they are, since reading them needs a dictionary.
+- **Share lyrics**: long press a line, or tap the share button in the lyrics footer, then pick up to six lines. They
+  are shared as an image with the cover, the song and artist, and the cover's colour. Romanized lines are included
+  when romanization is on.
+
 ### Sleep timer
 
 - The volume fades out over 30 seconds before the timer stops playback; choose 5 seconds to 5 minutes in Settings →

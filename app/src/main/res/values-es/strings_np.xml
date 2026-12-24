@@ -57,6 +57,11 @@
     <string name="np_lyrics_earlier_cd">Letra antes (−0,25 s)</string>
     <string name="np_lyrics_later_cd">Letra después (+0,25 s)</string>
     <string name="np_lyrics_reset_cd">Restablecer sincronización</string>
+    <string name="np_lyrics_romanize_cd">Mostrar romanización</string>
+    <string name="np_lyrics_share_cd">Compartir letra</string>
+    <string name="np_lyrics_share_pick">Toca líneas para añadirlas</string>
+    <string name="np_lyrics_share_count">Seleccionadas: %1$d/%2$d</string>
+    <string name="np_lyrics_share_limit">Caben hasta %1$d líneas en una tarjeta</string>
     <string name="np_karaoke_close_cd">Cerrar karaoke</string>
     <string name="np_related_empty_title">Nada relacionado</string>
     <string name="np_related_empty_body">No se encontraron sugerencias para esta canción.</string>

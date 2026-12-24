@@ -12,11 +12,15 @@ import com.app.shadetube.lyrics.FileAudio
 import com.app.shadetube.lyrics.LocalAudioFile
 import com.app.shadetube.lyrics.Lyrics
 import com.app.shadetube.lyrics.LyricsService
+import com.app.shadetube.lyrics.Romanizer
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -28,7 +32,8 @@ sealed interface LyricsUi {
     data object Station : LyricsUi
     data object NotFound : LyricsUi
     data object Instrumental : LyricsUi
-    data class Loaded(val trackId: String, val lyrics: Lyrics) : LyricsUi
+    /** [romanized]: per line, its romanized reading ([Romanizer]); null when no line has a script it handles. */
+    data class Loaded(val trackId: String, val lyrics: Lyrics, val romanized: List<String?>? = null) : LyricsUi
 }
 
 /**
@@ -44,6 +49,10 @@ class LyricsViewModel : ViewModel() {
     private var trackId = ""
     private var attempt = 0
     private val retry = MutableStateFlow(0)
+
+    /** Settings › lyricsRomanize: show the romanized reading under lines that have one. */
+    val romanize: StateFlow<Boolean> = SettingsStore.flow.map { it.lyricsRomanize }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsStore.current.lyricsRomanize)
 
     init {
         viewModelScope.launch {
@@ -84,7 +93,7 @@ class LyricsViewModel : ViewModel() {
             l == null -> LyricsUi.NotFound
             l.instrumental -> LyricsUi.Instrumental
             l.lines.none { it.text.isNotBlank() } -> LyricsUi.NotFound
-            else -> LyricsUi.Loaded(t.id, l)
+            else -> LyricsUi.Loaded(t.id, l, withContext(AppDispatchers.cpu) { romanized(l) })
         }
     }
 
@@ -97,6 +106,13 @@ class LyricsViewModel : ViewModel() {
             AppGraph.downloads.localFileFor(t.id)?.takeIf { it.exists() }?.let { FileAudio(it) }
         }
     }.getOrNull()
+
+    private fun romanized(l: Lyrics): List<String?>? =
+        if (!Romanizer.applies(l)) null else l.lines.map { Romanizer.line(it.text) }
+
+    fun toggleRomanize() {
+        SettingsStore.update { it.copy(lyricsRomanize = !it.lyricsRomanize) }
+    }
 
     fun shift(steps: Int) {
         val id = trackId.ifEmpty { return }

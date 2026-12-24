@@ -57,6 +57,11 @@
     <string name="np_lyrics_earlier_cd">Sözleri öne al (−0,25 sn)</string>
     <string name="np_lyrics_later_cd">Sözleri geciktir (+0,25 sn)</string>
     <string name="np_lyrics_reset_cd">Zamanlamayı sıfırla</string>
+    <string name="np_lyrics_romanize_cd">Latin harfleriyle göster</string>
+    <string name="np_lyrics_share_cd">Şarkı sözlerini paylaş</string>
+    <string name="np_lyrics_share_pick">Eklemek için satırlara dokunun</string>
+    <string name="np_lyrics_share_count">Seçilen: %1$d/%2$d</string>
+    <string name="np_lyrics_share_limit">Bir karta en fazla %1$d satır sığar</string>
     <string name="np_karaoke_close_cd">Karaokeyi kapat</string>
     <string name="np_related_empty_title">İlgili içerik yok</string>
     <string name="np_related_empty_body">Bu şarkı için öneri bulunamadı.</string>

@@ -56,6 +56,11 @@
     <string name="np_lyrics_earlier_cd">Lyrics earlier (−0.25 s)</string>
     <string name="np_lyrics_later_cd">Lyrics later (+0.25 s)</string>
     <string name="np_lyrics_reset_cd">Reset timing</string>
+    <string name="np_lyrics_romanize_cd">Show romanization</string>
+    <string name="np_lyrics_share_cd">Share lyrics</string>
+    <string name="np_lyrics_share_pick">Tap lines to add them</string>
+    <string name="np_lyrics_share_count">Selected: %1$d/%2$d</string>
+    <string name="np_lyrics_share_limit">Max lines per card: %1$d</string>
     <string name="np_karaoke_close_cd">Close karaoke</string>
     <string name="np_related_empty_title">Nothing related</string>
     <string name="np_related_empty_body">No suggestions found for this song.</string>

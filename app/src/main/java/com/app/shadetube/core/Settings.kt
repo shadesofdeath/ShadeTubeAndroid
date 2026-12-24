@@ -78,6 +78,8 @@ data class Settings(
     val syncCapGb: Int = 0,
     val lyricsEnabled: Boolean = true,
     val lyricsInDownloads: Boolean = true,
+    /** Lyrics panel: romanized reading under Cyrillic, Greek, Hangul and kana lines. */
+    val lyricsRomanize: Boolean = false,
 
     // Integrations
     val scrobbleEnabled: Boolean = true,
@@ -142,6 +144,7 @@ data class Settings(
         "syncCapGb" to syncCapGb,
         "lyricsEnabled" to lyricsEnabled,
         "lyricsInDownloads" to lyricsInDownloads,
+        "lyricsRomanize" to lyricsRomanize,
         "scrobbleEnabled" to scrobbleEnabled,
         "sponsorBlockEnabled" to sponsorBlockEnabled,
         "endlessPlayback" to endlessPlayback,
@@ -214,6 +217,7 @@ data class Settings(
                 syncCapGb = j.int("syncCapGb", d.syncCapGb).coerceIn(0, 1024),
                 lyricsEnabled = j.bool("lyricsEnabled", d.lyricsEnabled),
                 lyricsInDownloads = j.bool("lyricsInDownloads", d.lyricsInDownloads),
+                lyricsRomanize = j.bool("lyricsRomanize", d.lyricsRomanize),
                 scrobbleEnabled = j.bool("scrobbleEnabled", d.scrobbleEnabled),
                 sponsorBlockEnabled = j.bool("sponsorBlockEnabled", d.sponsorBlockEnabled),
                 endlessPlayback = j.bool("endlessPlayback", d.endlessPlayback),

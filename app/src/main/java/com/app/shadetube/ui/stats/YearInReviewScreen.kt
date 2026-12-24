@@ -187,7 +187,7 @@ fun YearInReviewScreen(contentPadding: PaddingValues, year: Int) {
     fun share() {
         val b = bitmap ?: return
         scope.launch {
-            val uri = withContext(AppDispatchers.io) { StoryCard.saveForSharing(context, b, year) }
+            val uri = withContext(AppDispatchers.io) { StoryCard.saveForSharing(context, b, year.toString()) }
             if (uri == null || !StoryCard.share(context, uri, shareTitle)) nav.message(shareFailed)
         }
     }

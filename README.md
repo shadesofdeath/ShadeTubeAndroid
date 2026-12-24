@@ -46,6 +46,8 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 
 **Lyrics**
 - Synced lyrics from LRCLIB and Spotify, or your own `.lrc` files, with per-song timing offsets
+- Romanized lyrics for Cyrillic, Greek, Korean and Japanese kana, worked out on the device (kanji are left as they are)
+- Share up to six lines as an image with the cover and the song's colours
 
 **Downloads and offline**
 - Download songs as MP3 or keep YouTube's original stream; make whole collections available offline
