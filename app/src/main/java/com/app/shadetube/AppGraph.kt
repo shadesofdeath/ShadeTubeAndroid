@@ -295,6 +295,7 @@ object AppGraph {
                 collectionWriter = AppCollectionWriter(session, library, playlistActions),
                 browse = AppBrowseSource(session, library) { collections.labels.likedSongs },
                 likes = AppLikeHandler(library),
+                network = network,
             ),
         )
         playerControls = AppPlayerControls { playback.player }
@@ -472,6 +473,7 @@ object AppGraph {
         step("podcasts") { Podcasts.flush() }
         step("radio") { InternetRadio.flush() }
         step("matches") { matchService.flush() }
+        step("song cache") { playback.songCache.index.flush() }
     }
 
     // ---- Localized labels -----------------------------------------------------------------------------------------------

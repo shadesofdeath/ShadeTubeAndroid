@@ -49,11 +49,13 @@ data class CacheSizes(
     val matches: Long = -1,
     val lyrics: Long = -1,
     val musicBrainz: Long = -1,
+    /** Songs kept from streaming (Settings › Storage › Songs kept for offline). */
+    val songs: Long = -1,
     val crashLogs: Int = 0,
     val downloadsDir: String = "",
 )
 
-enum class CacheKind { Images, Matches, Lyrics, MusicBrainz, CrashLogs }
+enum class CacheKind { Images, Matches, Lyrics, MusicBrainz, Songs, CrashLogs }
 
 /** Why a backup file can't be restored (worded by the screen). */
 enum class RestoreProblem { NotABackup, NewerVersion, Failed }
@@ -208,6 +210,7 @@ class SettingsViewModel : ViewModel() {
                     matches = Paths.cache("matches.json").let { if (it.exists()) it.length() else 0L },
                     lyrics = File(Paths.cacheDir, "lyrics").let { if (it.exists()) Files.sizeOf(it) else 0L },
                     musicBrainz = File(Paths.cacheDir, "mb").let { if (it.exists()) Files.sizeOf(it) else 0L },
+                    songs = runCatching { AppGraph.playback.songCache.sizeBytes() }.getOrDefault(0L),
                     crashLogs = crashDir().listFiles()?.count { it.isFile } ?: 0,
                     downloadsDir = runCatching { Paths.downloadsDir.absolutePath }.getOrDefault(""),
                 )
@@ -253,6 +256,7 @@ class SettingsViewModel : ViewModel() {
                         MbNet.clearMemoryCache()
                         File(Paths.cacheDir, "mb").listFiles()?.forEach { it.deleteRecursively() }
                     }
+                    CacheKind.Songs -> AppGraph.playback.songCache.clear()
                     CacheKind.CrashLogs -> crashDir().listFiles()?.forEach { it.delete() }
                 }
             }

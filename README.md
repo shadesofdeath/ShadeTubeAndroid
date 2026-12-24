@@ -50,6 +50,9 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - Choose where downloads are saved: the app's own folder, `Download/ShadeTube` (visible to other music apps and kept
   after uninstalling) or any folder you pick
 - Local audio files play offline and are never searched on YouTube
+- Songs you stream are kept on the device (500 MB by default, up to 8 GB, in *Settings › Storage*) and play again
+  without a connection
+- **Offline mode** plays only downloads, local files and kept songs; without a connection this happens by itself
 
 **More**
 - Podcasts (search, subscribe, episodes) and internet radio by genre, country and popularity (Radio Browser)

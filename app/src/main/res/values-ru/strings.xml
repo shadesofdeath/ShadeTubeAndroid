@@ -840,6 +840,14 @@
     <string name="settings_clear_confirm_title">Очистить?</string>
     <string name="settings_clear_confirm_body">Кеш удаляется; данные загрузятся снова, когда понадобятся.</string>
     <string name="settings_clear_matches_body">Автоматически найденные совпадения YouTube удаляются и ищутся заново при следующем воспроизведении трека. Источники, выбранные вами, сохраняются.</string>
+    <string name="settings_song_cache">Треки, сохранённые для офлайна</string>
+    <string name="settings_song_cache_size">Место для сохранённых треков</string>
+    <string name="settings_song_cache_size_sub">Треки, которые вы слушаете онлайн, остаются на устройстве и снова играют без подключения. Первыми удаляются те, что давно не звучали.</string>
+    <string name="settings_song_cache_off">Выкл.</string>
+    <string name="settings_cache_songs">Сохранённые треки</string>
+    <string name="settings_clear_songs_body">Сохранённые треки будут удалены. При следующем прослушивании им снова понадобится подключение.</string>
+    <string name="settings_offline_mode">Офлайн-режим</string>
+    <string name="settings_offline_mode_sub">Играть только загрузки, локальные файлы и полностью сохранённые треки. Без подключения это происходит автоматически.</string>
     <string name="settings_clear_crashes_body">Сохранённые отчёты о сбоях удаляются.</string>
     <string name="settings_updates">Обновления</string>
     <string name="settings_update_idle">Установленная версия: %1$s</string>

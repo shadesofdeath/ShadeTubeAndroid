@@ -133,6 +133,8 @@ class Player(
     val localSources: MutableList<LocalSourceResolver> = ArrayList()
     var directStreams: DirectStreamProvider? = null
     var liveStreams: LiveStreamProvider? = null
+    /** Songs kept from earlier plays: a complete one plays without resolving (and without the network). */
+    var songCache: SongCacheLookup? = null
     var startPositions: StartPositionProvider? = null
     var qualityProvider: QualityProvider = QualityProvider { settings().quality }
     var serviceLink: ServiceLink? = null
@@ -160,9 +162,11 @@ class Player(
         var orderIndex: Int,
         /** The item prepared (the gapless handoff re-checks its slot). */
         val trackId: String,
-        /** null for a local file. */
+        /** null for a local file or a song cache copy. */
         val resolved: Resolved?,
         val source: EngineSource,
+        val local: Boolean = resolved == null,
+        val match: Match? = resolved?.match,
     )
 
     private var prepared: Prepared? = null
@@ -828,6 +832,7 @@ class Player(
         val at = positionMs()
         val autoplay = statusValue != Status.Paused
         val tag = currentTag
+        songCache?.forget(t.id)
         scope.launch {
             resolver.pin(t.id, m)
             if (currentTag == tag && q.current?.id == t.id) loadCurrent(at, autoplay)
@@ -848,7 +853,29 @@ class Player(
         gainDb = Loudness.youtubeGainDb(settings(), r.stream.loudnessDb),
         speed = speedFor(track),
         track = track,
+        cacheKey = songCache?.keyFor(track.id, r).orEmpty(),
     )
+
+    /** A song kept whole in the song cache: played from it alone, no stream URL. */
+    private fun cachedSource(c: CachedCopy, tag: Long, track: Track): EngineSource = EngineSource(
+        tag = tag,
+        kind = EngineSource.Kind.Youtube,
+        url = "cache://song/" + c.key,
+        mimeType = c.mimeType,
+        contentLength = c.contentLength,
+        durationMsHint = track.durationMs.toLong(),
+        gainDb = Loudness.youtubeGainDb(settings(), c.loudnessDb),
+        speed = speedFor(track),
+        track = track,
+        cacheKey = c.key,
+        cacheOnly = true,
+    )
+
+    /** True when [track] plays without a connection: a download, a local file or a complete song cache copy. */
+    fun playableOffline(track: Track): Boolean = localSourceFor(track.id) != null || cachedCopyFor(track) != null
+
+    /** The song cache's complete copy of [track], unless the stream must be fetched again. */
+    private fun cachedCopyFor(track: Track): CachedCopy? = runCatching { songCache?.completeCopy(track.id) }.getOrNull()
 
     private fun localSourceOf(local: LocalSource, tag: Long, track: Track): EngineSource {
         val base = Loudness.localBase(settings())
@@ -903,10 +930,10 @@ class Player(
         val p = prepared
         if (p != null && p.orderIndex == q.pos && startMs == 0L) {
             currentTag = p.tag
-            currentLocal = p.resolved == null
+            currentLocal = p.local
             live = false
             direct = false
-            match = p.resolved?.match
+            match = p.match
             stream = p.resolved?.stream
             engine.open(p.source, 0, autoplay)
             prepared = null
@@ -1021,6 +1048,18 @@ class Player(
             return
         }
 
+        // Kept whole from an earlier play: no match or stream to fetch, plays without the network. A retry after an
+        // error (bypassStreamCache) goes to YouTube instead.
+        val copy = if (bypassStreamCache) null else cachedCopyFor(track)
+        if (copy != null) {
+            match = copy.match
+            stream = null
+            setStatus(Status.Buffering)
+            engine.open(cachedSource(copy, tag, track), startMs, resolveAutoplay)
+            notifyChanged()
+            return
+        }
+
         val quality = qualityProvider.quality()
         val webm = allowWebm && quality == AudioQuality.High
         val low = quality == AudioQuality.Normal
@@ -1102,6 +1141,14 @@ class Player(
             val tag = ++tagCounter
             val src = localSourceOf(local, tag, track).copy(crossfadeMs = crossfadeInto(nextPos))
             prepared = Prepared(tag, nextPos, track.id, null, src)
+            engine.preload(src)
+            return
+        }
+        val copy = cachedCopyFor(track)
+        if (copy != null) {
+            val tag = ++tagCounter
+            val src = cachedSource(copy, tag, track).copy(crossfadeMs = crossfadeInto(nextPos))
+            prepared = Prepared(tag, nextPos, track.id, null, src, local = false, match = copy.match)
             engine.preload(src)
             return
         }
@@ -1197,8 +1244,8 @@ class Player(
             }
             q.pos = slot
             currentTag = next
-            currentLocal = p.resolved == null
-            match = p.resolved?.match
+            currentLocal = p.local
+            match = p.match
             stream = p.resolved?.stream
             prepared = null
             setStatus(Status.Playing)

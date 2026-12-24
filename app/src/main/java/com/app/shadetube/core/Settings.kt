@@ -59,6 +59,10 @@ data class Settings(
     // Downloads
     /** Empty = default ([Paths.defaultDownloadsDir]). */
     val downloadsDir: String = "",
+    /** Space for songs kept from streaming ([com.app.shadetube.playback.engine.SongCache]), in MB of 1 000 000 bytes; 0 = keep none. */
+    val songCacheMb: Int = 500,
+    /** Play only songs that need no connection (downloads, local files, songs kept whole); others are skipped. */
+    val offlineMode: Boolean = false,
     /** MP3 transcode bitrate (320 / 256 / 192, like the desktop); 0 = keep the original stream (m4a / webm). */
     val downloadMp3Kbps: Int = 320,
     /** Android: downloads (manual and sync) only on Wi-Fi / unmetered networks. */
@@ -122,6 +126,8 @@ data class Settings(
         "reduceMotion" to reduceMotion,
         "libraryGrid" to libraryGrid,
         "downloadsDir" to downloadsDir,
+        "songCacheMb" to songCacheMb,
+        "offlineMode" to offlineMode,
         "downloadMp3Kbps" to downloadMp3Kbps,
         "downloadWifiOnly" to downloadWifiOnly,
         "syncPaused" to syncPaused,
@@ -189,6 +195,8 @@ data class Settings(
                 reduceMotion = j.bool("reduceMotion", d.reduceMotion),
                 libraryGrid = j.bool("libraryGrid", d.libraryGrid),
                 downloadsDir = j.str("downloadsDir", d.downloadsDir),
+                songCacheMb = j.int("songCacheMb", d.songCacheMb).coerceIn(0, 32 * 1024),
+                offlineMode = j.bool("offlineMode", d.offlineMode),
                 downloadMp3Kbps = j.int("downloadMp3Kbps", d.downloadMp3Kbps)
                     .let { if (version < 2 && it == 0) d.downloadMp3Kbps else it },
                 downloadWifiOnly = j.bool("downloadWifiOnly", d.downloadWifiOnly),

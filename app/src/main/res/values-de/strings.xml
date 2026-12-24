@@ -840,6 +840,14 @@
     <string name="settings_clear_confirm_title">Cache leeren?</string>
     <string name="settings_clear_confirm_body">Der Cache wird gelöscht; Inhalte werden bei Bedarf erneut abgerufen.</string>
     <string name="settings_clear_matches_body">Automatisch gefundene YouTube-Übereinstimmungen werden gelöscht und beim nächsten Abspielen des Titels neu gesucht. Von Ihnen gewählte Quellen bleiben erhalten.</string>
+    <string name="settings_song_cache">Offline gespeicherte Titel</string>
+    <string name="settings_song_cache_size">Speicherplatz für gespeicherte Titel</string>
+    <string name="settings_song_cache_size_sub">Gestreamte Titel bleiben auf diesem Gerät und spielen ohne Verbindung erneut. Die am längsten nicht gespielten werden zuerst gelöscht.</string>
+    <string name="settings_song_cache_off">Aus</string>
+    <string name="settings_cache_songs">Gespeicherte Titel</string>
+    <string name="settings_clear_songs_body">Gespeicherte Titel werden gelöscht. Beim nächsten Abspielen brauchen sie wieder eine Verbindung.</string>
+    <string name="settings_offline_mode">Offlinemodus</string>
+    <string name="settings_offline_mode_sub">Nur Downloads, lokale Dateien und vollständig gespeicherte Titel abspielen. Ohne Verbindung geschieht das automatisch.</string>
     <string name="settings_clear_crashes_body">Die gespeicherten Absturzberichte werden gelöscht.</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_update_idle">Installierte Version: %1$s</string>

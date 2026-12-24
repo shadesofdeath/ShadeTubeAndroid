@@ -152,6 +152,14 @@
     <string name="settings_clear_confirm_title">¿Borrarla?</string>
     <string name="settings_clear_confirm_body">Se elimina la caché; el contenido se vuelve a obtener cuando sea necesario.</string>
     <string name="settings_clear_matches_body">Las coincidencias de YouTube encontradas automáticamente se eliminan y se vuelven a buscar la próxima vez que suene la canción. Las fuentes que elegiste tú se conservan.</string>
+    <string name="settings_song_cache">Canciones guardadas sin conexión</string>
+    <string name="settings_song_cache_size">Espacio para canciones guardadas</string>
+    <string name="settings_song_cache_size_sub">Las canciones que escuchas en streaming se quedan en este dispositivo y vuelven a sonar sin conexión. Las menos escuchadas últimamente se borran primero.</string>
+    <string name="settings_song_cache_off">Desactivado</string>
+    <string name="settings_cache_songs">Canciones guardadas</string>
+    <string name="settings_clear_songs_body">Se borran las canciones guardadas. La próxima vez necesitarán conexión para sonar.</string>
+    <string name="settings_offline_mode">Modo sin conexión</string>
+    <string name="settings_offline_mode_sub">Reproduce solo descargas, archivos locales y canciones guardadas completas. Sin conexión ocurre automáticamente.</string>
     <string name="settings_clear_crashes_body">Se eliminan los informes de errores guardados.</string>
     <string name="settings_updates">Actualizaciones</string>
     <string name="settings_update_idle">Versión instalada: %1$s</string>

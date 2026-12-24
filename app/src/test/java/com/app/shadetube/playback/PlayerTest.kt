@@ -311,6 +311,50 @@ class PlayerTest {
     }
 
     @Test
+    fun songCacheCopiesPlayWithoutResolving() {
+        val cache = FakeSongCache()
+        player.songCache = cache
+        player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
+        run()
+        // Streamed and kept.
+        var src = engine.opened.last()
+        assertEquals("k-yt1", src.cacheKey)
+        assertFalse(src.cacheOnly)
+        assertEquals(1, resolver.resolveCalls)
+        assertFalse(player.playableOffline(T("yt1")))
+
+        // Kept whole: the next play needs no resolve and no network.
+        cache.complete.add("yt1")
+        assertTrue(player.playableOffline(T("yt1")))
+        assertTrue(player.playableOffline(T("a"))) // a local file
+        assertFalse(player.playableOffline(T("yt2")))
+        player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
+        run()
+        src = engine.opened.last()
+        assertTrue(src.cacheOnly)
+        assertEquals("k-yt1", src.cacheKey)
+        assertEquals(1000L, src.contentLength)
+        assertEquals(1, resolver.resolveCalls)
+        assertEquals("v-yt1", player.currentMatch!!.videoId)
+
+        // The copy turns out incomplete: the stream is fetched from YouTube, at the same position.
+        engine.statePlaying = false
+        engine.pos = 30_000
+        engine.fail(EngineErrorKind.Network)
+        run()
+        src = engine.opened.last()
+        assertFalse(src.cacheOnly)
+        assertEquals(1, resolver.bypassCalls)
+        assertEquals(30_000L, engine.lastStartMs)
+
+        // Another video picked by hand: the old copy is forgotten and the new video's stream is kept instead.
+        player.useMatch(Match("other", "Other"))
+        run()
+        assertEquals("other", cache.kept["yt1"]?.match?.videoId)
+        assertFalse(engine.opened.last().cacheOnly)
+    }
+
+    @Test
     fun useMatchPinsAndContinues() {
         player.playContext(listOf(T("yt1", 200_000)), 0, PlayContext("t", "T"))
         run()
@@ -609,6 +653,7 @@ class PlayerTest {
         var loudnessDb: Double? = null
         var mime = "audio/mp4"
         var bypassCalls = 0
+        var resolveCalls = 0
         var lastAllowWebm = false
         val failing = HashSet<String>()
         val pinned = HashMap<String, Match>()
@@ -621,6 +666,7 @@ class PlayerTest {
         )
 
         override suspend fun resolve(track: Track, allowWebm: Boolean, lowQuality: Boolean): Result<Resolved> {
+            resolveCalls++
             lastAllowWebm = allowWebm
             if (track.id in failing) return Result.failure(IOException("no match"))
             val m = pinned[track.id] ?: Match("v-${track.id}", track.name)
@@ -639,6 +685,26 @@ class PlayerTest {
         }
 
         override fun failureOf(t: Throwable) = MatchFailure.NoMatch
+    }
+
+    /** Every stream is kept under "k-<track id>"; the ids in [complete] are kept whole. */
+    private class FakeSongCache : SongCacheLookup {
+        val complete = HashSet<String>()
+        val kept = LinkedHashMap<String, Resolved>()
+
+        override fun keyFor(trackId: String, resolved: Resolved): String {
+            kept[trackId] = resolved
+            return "k-$trackId"
+        }
+
+        override fun completeCopy(trackId: String): CachedCopy? {
+            val r = kept[trackId]?.takeIf { trackId in complete } ?: return null
+            return CachedCopy("k-$trackId", r.match, r.stream.mimeType, r.stream.contentLength, r.stream.loudnessDb)
+        }
+
+        override fun forget(trackId: String) {
+            kept.remove(trackId)
+        }
     }
 
     private class FakeLive : LiveStreamProvider {

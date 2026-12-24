@@ -152,6 +152,14 @@
     <string name="settings_clear_confirm_title">Clear it?</string>
     <string name="settings_clear_confirm_body">The cache is deleted; content is fetched again when needed.</string>
     <string name="settings_clear_matches_body">Automatically found YouTube matches are deleted and searched again the next time a song plays. Sources you picked yourself are kept.</string>
+    <string name="settings_song_cache">Songs kept for offline</string>
+    <string name="settings_song_cache_size">Space for kept songs</string>
+    <string name="settings_song_cache_size_sub">Songs you stream stay on this device and play again without a connection. The least recently played go first.</string>
+    <string name="settings_song_cache_off">Off</string>
+    <string name="settings_cache_songs">Kept songs</string>
+    <string name="settings_clear_songs_body">Kept songs are deleted. They need a connection again the next time they play.</string>
+    <string name="settings_offline_mode">Offline mode</string>
+    <string name="settings_offline_mode_sub">Play only downloads, local files and songs kept whole. Without a connection this happens by itself.</string>
     <string name="settings_clear_crashes_body">The saved crash reports are deleted.</string>
     <string name="settings_updates">Updates</string>
     <string name="settings_update_idle">Installed version: %1$s</string>

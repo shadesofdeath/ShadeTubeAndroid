@@ -840,6 +840,14 @@
     <string name="settings_clear_confirm_title">Svuotare?</string>
     <string name="settings_clear_confirm_body">La cache viene eliminata; i contenuti vengono scaricati di nuovo quando servono.</string>
     <string name="settings_clear_matches_body">Le corrispondenze YouTube trovate automaticamente vengono eliminate e cercate di nuovo alla prossima riproduzione del brano. Le fonti che hai scelto tu restano.</string>
+    <string name="settings_song_cache">Brani conservati offline</string>
+    <string name="settings_song_cache_size">Spazio per i brani conservati</string>
+    <string name="settings_song_cache_size_sub">I brani ascoltati in streaming restano su questo dispositivo e si riascoltano senza connessione. Quelli ascoltati meno di recente vengono eliminati per primi.</string>
+    <string name="settings_song_cache_off">Disattivato</string>
+    <string name="settings_cache_songs">Brani conservati</string>
+    <string name="settings_clear_songs_body">I brani conservati vengono eliminati. Al prossimo ascolto servirà di nuovo una connessione.</string>
+    <string name="settings_offline_mode">Modalità offline</string>
+    <string name="settings_offline_mode_sub">Riproduce solo download, file locali e brani conservati per intero. Senza connessione succede da solo.</string>
     <string name="settings_clear_crashes_body">I rapporti di arresto anomalo salvati vengono eliminati.</string>
     <string name="settings_updates">Aggiornamenti</string>
     <string name="settings_update_idle">Versione installata: %1$s</string>

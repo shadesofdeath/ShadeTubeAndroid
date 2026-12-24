@@ -82,6 +82,12 @@ internal fun PlaybackSection(vm: SettingsViewModel, contentPadding: PaddingValue
                 icon = R.drawable.ic_next, subtitle = stringResource(R.string.settings_preload_next_sub),
             )
         }
+        item(key = "offline") {
+            SettingsSwitchRow(
+                stringResource(R.string.settings_offline_mode), s.offlineMode, { v -> vm.change { it.copy(offlineMode = v) } },
+                icon = R.drawable.ic_offline, subtitle = stringResource(R.string.settings_offline_mode_sub),
+            )
+        }
         item(key = "sponsor") {
             SettingsSwitchRow(
                 stringResource(R.string.settings_skip_sponsor), s.sponsorBlockEnabled, { v -> vm.change { it.copy(sponsorBlockEnabled = v) } },
@@ -245,6 +251,12 @@ private val CAPS_GB = listOf(0, 1, 2, 5, 10, 20, 50, 100)
 
 /** Download formats: MP3 bitrates (like the desktop) and 0 = the original stream. */
 private val MP3_KBPS = listOf(320, 256, 192, 0)
+
+/** Choices for the song cache size, in MB of 1 000 000 bytes, as Android shows sizes (0 = keep none). */
+private val SONG_CACHE_MB = listOf(0, 250, 500, 1000, 2000, 4000, 8000)
+
+private fun songCacheLabel(context: android.content.Context, mb: Int): String =
+    if (mb <= 0) context.getString(R.string.settings_song_cache_off) else formatBytes(context, mb * 1_000_000L)
 
 @Composable
 internal fun mp3KbpsLabel(kbps: Int): String =
@@ -476,6 +488,8 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
     val caches by vm.caches.collectAsStateWithLifecycle()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<CacheKind?>(null) }
+    var songSizeDialog by remember { mutableStateOf(false) }
+    val s by vm.settings.collectAsStateWithLifecycle()
     val backupBusy by vm.backupBusy.collectAsStateWithLifecycle()
     val restore by vm.restore.collectAsStateWithLifecycle()
     val backupSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(Backup.MIME_TYPE)) { uri ->
@@ -491,6 +505,20 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
             SettingsRow(
                 stringResource(R.string.downloads_title), icon = R.drawable.ic_downloaded,
                 value = formatBytes(context, downloads.totalBytes), valueMono = true,
+            )
+        }
+        item(key = "g_songs") { SettingsGroupHeader(stringResource(R.string.settings_song_cache)) }
+        item(key = "song_size") {
+            SettingsRow(
+                stringResource(R.string.settings_song_cache_size), icon = R.drawable.ic_offline,
+                value = songCacheLabel(context, s.songCacheMb), subtitle = stringResource(R.string.settings_song_cache_size_sub),
+                onClick = { songSizeDialog = true },
+            )
+        }
+        item(key = CacheKind.Songs.name) {
+            SettingsRow(
+                stringResource(R.string.settings_cache_songs), icon = R.drawable.ic_music_note, subtitle = size(caches.songs),
+                trailing = { ShadeTextButton(stringResource(R.string.settings_clear), { confirm = CacheKind.Songs }, enabled = caches.songs > 0) },
             )
         }
         item(key = "g_cache") { SettingsGroupHeader(stringResource(R.string.settings_clear_cache)) }
@@ -533,6 +561,15 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
         }
         item(key = "backup_note") { SettingsNote(stringResource(R.string.settings_backup_note)) }
     }
+    if (songSizeDialog) {
+        SettingsChoiceDialog(
+            title = stringResource(R.string.settings_song_cache_size),
+            options = SONG_CACHE_MB.map { songCacheLabel(context, it) },
+            selectedIndex = SONG_CACHE_MB.indexOf(s.songCacheMb),
+            onSelect = { i -> vm.change { it.copy(songCacheMb = SONG_CACHE_MB[i]) }; vm.refreshCaches() },
+            onDismiss = { songSizeDialog = false },
+        )
+    }
     restore?.let { contents ->
         val date = DateUtils.formatDateTime(context, contents.info.createdAt * 1000, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
         ShadeDialog(
@@ -551,6 +588,7 @@ internal fun StorageSection(vm: SettingsViewModel, contentPadding: PaddingValues
             text = stringResource(
                 when (kind) {
                     CacheKind.Matches -> R.string.settings_clear_matches_body
+                    CacheKind.Songs -> R.string.settings_clear_songs_body
                     CacheKind.CrashLogs -> R.string.settings_clear_crashes_body
                     else -> R.string.settings_clear_confirm_body
                 },

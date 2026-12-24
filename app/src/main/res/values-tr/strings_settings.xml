@@ -152,6 +152,14 @@
     <string name="settings_clear_confirm_title">Temizlensin mi?</string>
     <string name="settings_clear_confirm_body">Önbellek silinir; içerik gerektiğinde yeniden indirilir.</string>
     <string name="settings_clear_matches_body">Otomatik bulunan YouTube eşleşmeleri silinir; şarkılar bir sonraki çalınışta yeniden aranır. Elle seçtiğin kaynaklar korunur.</string>
+    <string name="settings_song_cache">Çevrimdışı için saklanan şarkılar</string>
+    <string name="settings_song_cache_size">Saklanan şarkılar için alan</string>
+    <string name="settings_song_cache_size_sub">Akışla dinlediğiniz şarkılar bu cihazda kalır ve bağlantı olmadan yeniden çalar. En uzun süredir çalınmayanlar önce silinir.</string>
+    <string name="settings_song_cache_off">Kapalı</string>
+    <string name="settings_cache_songs">Saklanan şarkılar</string>
+    <string name="settings_clear_songs_body">Saklanan şarkılar silinir. Bir sonraki çalışta yeniden bağlantı gerekir.</string>
+    <string name="settings_offline_mode">Çevrimdışı mod</string>
+    <string name="settings_offline_mode_sub">Yalnızca indirilenleri, yerel dosyaları ve tamamı saklanan şarkıları çalar. Bağlantı yokken bu kendiliğinden olur.</string>
     <string name="settings_clear_crashes_body">Kaydedilen çökme raporları silinir.</string>
     <string name="settings_updates">Güncellemeler</string>
     <string name="settings_update_idle">Yüklü sürüm: %1$s</string>

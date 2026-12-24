@@ -36,6 +36,31 @@ fun interface LocalSourceResolver {
     fun localSourceFor(trackId: String): LocalSource?
 }
 
+/** A song kept whole from an earlier play ([SongCacheLookup]): it plays from disk, without a stream URL. */
+data class CachedCopy(
+    /** The engine's cache key ([EngineSource.cacheKey]). */
+    val key: String,
+    val match: Match?,
+    val mimeType: String,
+    val contentLength: Long,
+    val loudnessDb: Double?,
+)
+
+/**
+ * Songs streamed from YouTube are kept on disk (playback.engine.SongCache). Asked on the main thread; every call is
+ * quick (memory only).
+ */
+interface SongCacheLookup {
+    /** The key to keep the stream of [resolved] under, or "" to not keep it. Remembers it as [trackId]'s copy. */
+    fun keyFor(trackId: String, resolved: Resolved): String
+
+    /** [trackId]'s copy when it is complete, else null. */
+    fun completeCopy(trackId: String): CachedCopy?
+
+    /** The user picked another video for [trackId]: its copy is no longer the right one. */
+    fun forget(trackId: String)
+}
+
 /** YouTube matching + streams (youtube.MatchService; see [MatchServiceResolver]). Main-safe suspend functions. */
 interface TrackStreamResolver {
     suspend fun resolve(track: Track, allowWebm: Boolean, lowQuality: Boolean): Result<Resolved>

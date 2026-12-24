@@ -152,6 +152,14 @@
     <string name="settings_clear_confirm_title">Le vider ?</string>
     <string name="settings_clear_confirm_body">Le cache est supprimé ; le contenu sera récupéré à nouveau si nécessaire.</string>
     <string name="settings_clear_matches_body">Les correspondances YouTube trouvées automatiquement sont supprimées et recherchées à nouveau à la prochaine lecture du titre. Les sources que vous avez choisies vous-même sont conservées.</string>
+    <string name="settings_song_cache">Titres conservés hors ligne</string>
+    <string name="settings_song_cache_size">Espace pour les titres conservés</string>
+    <string name="settings_song_cache_size_sub">Les titres écoutés en streaming restent sur cet appareil et se rejouent sans connexion. Les moins récemment écoutés partent en premier.</string>
+    <string name="settings_song_cache_off">Désactivé</string>
+    <string name="settings_cache_songs">Titres conservés</string>
+    <string name="settings_clear_songs_body">Les titres conservés sont supprimés. Ils auront de nouveau besoin d\'une connexion à la prochaine écoute.</string>
+    <string name="settings_offline_mode">Mode hors ligne</string>
+    <string name="settings_offline_mode_sub">Lit uniquement les téléchargements, les fichiers locaux et les titres conservés en entier. Sans connexion, c\'est automatique.</string>
     <string name="settings_clear_crashes_body">Les rapports de plantage enregistrés sont supprimés.</string>
     <string name="settings_updates">Mises à jour</string>
     <string name="settings_update_idle">Version installée : %1$s</string>

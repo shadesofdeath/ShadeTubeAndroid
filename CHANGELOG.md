@@ -40,6 +40,13 @@
   as AC/DC stay whole, and you can add your own in Settings → Local files.
 - Settings → Local files can sort the Albums tab by album artist or by artist.
 
+### Offline
+
+- Songs you stream are kept on this device and play again without a connection or a new search. Set the space for
+  them, from 250 MB to 8 GB (500 MB by default), or turn it off, in Settings → Storage → Songs kept for offline.
+- **Offline mode** in Settings → Playback plays only downloads, local files and songs kept whole, and skips the rest.
+  Without a connection the player does this by itself.
+
 ### Settings
 
 - **Back up to a file** and **Restore from a file** in Settings → Storage save your settings, playlists, liked songs,

@@ -110,6 +110,10 @@ data class EngineSource(
     val crossfadeMs: Int = 0,
     /** For the notification / lock screen. */
     val track: Track = Track(),
+    /** YouTube: kept in the song cache under this key ("" = not kept). */
+    val cacheKey: String = "",
+    /** YouTube: play only what the song cache holds under [cacheKey] (no network; [url] is not fetched). */
+    val cacheOnly: Boolean = false,
 ) {
     enum class Kind { Youtube, Local, Direct, Live }
 
