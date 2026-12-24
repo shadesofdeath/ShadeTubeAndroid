@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-## [0.8.0](https://github.com/feguino/ShadeTubeAndroid/tree/0.8.0)
+## [v0.8.0](https://github.com/feguino/ShadeTubeAndroid/tree/v0.8.0)
+
+Released December 24, 2026
 
 ### Navigation
 
