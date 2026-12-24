@@ -24,7 +24,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
       - name: Build release APK and check version
         run: |
           bash gradlew :app:assembleRelease
@@ -54,7 +55,8 @@ jobs:
         with:
           name: unsigned-apk
       - name: Install Android build tools
-        run: sdkmanager "build-tools;36.0.0"
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
       - name: Sign and verify APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

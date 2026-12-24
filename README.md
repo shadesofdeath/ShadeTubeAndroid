@@ -148,10 +148,10 @@ Paste it into the secret and clear the clipboard. Keep the keystore and password
 
 1. Increase `versionCode` and set `versionName` in `app/build.gradle.kts`. Commit and push the changes.
 2. Tag that commit with the exact numeric version, without a leading `v`. For example,
-   for `versionName = "0.7.1"`, run `git tag 0.7.1` followed by `git push origin 0.7.1`.
+   for `versionName = "0.8.0"`, run `git tag 0.8.0` followed by `git push origin 0.8.0`.
 3. Approve the release environment if prompted. After tests pass and the APK version
    matches the tag, the workflow signs and verifies the APK, then publishes
-   `ShadeTube-0.7.1-android.apk` and its SHA-256 checksum to GitHub Releases.
+   `ShadeTube-0.8.0-android.apk` and its SHA-256 checksum to GitHub Releases.
 
 The workflow publishes to the repository receiving the tag. The in-app updater, the About link and the
 User-Agent sent to other services use the `shadetube.githubRepo` Gradle property, which defaults to

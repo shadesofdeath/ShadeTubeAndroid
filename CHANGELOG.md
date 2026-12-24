@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.8.0](https://github.com/feguino/ShadeTubeAndroid/tree/0.8.0)
+
 ### Navigation
 
 - The bottom bar now ends with **More**, a menu with Local files, Downloads, Radio, Podcasts and Settings.
@@ -39,18 +41,15 @@
 - Several artists in a song's tag, separated by `;`, `,` or `/`, each get their own entry in the Artists tab. Names such
   as AC/DC stay whole, and you can add your own in Settings → Local files.
 - Settings → Local files can sort the Albums tab by album artist or by artist.
+- **Sync folders automatically** (Settings → Local files, on by default): the app now notices new, changed and deleted
+  songs in your folders. It rescans a few seconds after files change, when you come back to the app, and every 15
+  minutes while it's open. Before, new songs only appeared at the next app start or after **Rescan**.
 
 ### Quick access
 
 - A **Quick Settings tile** plays and pauses without opening the app and shows the current song. With nothing
   loaded it resumes the last session or starts Liked Songs. Add it from the Quick Settings edit screen.
 - Long press the app icon for shortcuts to **Search**, **Liked Songs**, **Downloads** and **Radio**.
-
-### Local files
-
-- **Sync folders automatically** (Settings › Local music, on by default): the app now notices new, changed and deleted
-  songs in your folders. It rescans a few seconds after files change, when you come back to the app, and every 15
-  minutes while it's open. Before, new songs only appeared at the next app start or after **Rescan**.
 
 ### Smart playlists
 

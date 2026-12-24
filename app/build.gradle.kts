@@ -25,8 +25,8 @@ android {
         minSdk = 28
         targetSdk = 37
         // versionName must equal the GitHub release tag the APK is attached to (update/Updater verifies it).
-        versionCode = 70
-        versionName = "0.7.0"
+        versionCode = 80
+        versionName = "0.8.0"
 
         // GitHub repository for in-app updates, the About link and User-Agents. Override with
         // -Pshadetube.githubRepo=owner/name or in gradle.properties.
