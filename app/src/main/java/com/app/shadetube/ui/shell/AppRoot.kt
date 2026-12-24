@@ -86,6 +86,8 @@ import com.app.shadetube.ui.components.WindowLayout
 import com.app.shadetube.ui.components.ShadeSnackbarHost
 import com.app.shadetube.ui.components.ShadeTab
 import com.app.shadetube.ui.debug.DebugScreen
+import com.app.shadetube.library.Destination
+import com.app.shadetube.ui.nav.BroadcastTab
 import com.app.shadetube.ui.nav.LocalNavigator
 import com.app.shadetube.ui.nav.Screen
 import com.app.shadetube.ui.nav.Tab
@@ -288,6 +290,18 @@ private fun ShellEffects(shell: ShellState) {
     }
     LaunchedEffect(Unit) {
         ShellRequests.openDebug.collect { if (it) { ShellRequests.openDebug.value = false; shell.debug = true } }
+    }
+    LaunchedEffect(Unit) {
+        ShellRequests.openShortcut.collect { id ->
+            if (id == null) return@collect
+            ShellRequests.openShortcut.value = null
+            when (id) {
+                AppShortcuts.SEARCH -> shell.switchTab(Tab.Search)
+                AppShortcuts.LIKED -> shell.open(Destination.Liked, autoplay = false)
+                AppShortcuts.DOWNLOADS -> shell.navigate(Screen.Downloads)
+                AppShortcuts.RADIO -> shell.navigate(Screen.Broadcast(BroadcastTab.Radio))
+            }
+        }
     }
     val pending by AppGraph.pendingOpen.collectAsStateWithLifecycle()
     // Loading / a playlist file: the import screen (it consumes pendingOpen); audio files play directly (the import

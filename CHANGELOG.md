@@ -40,6 +40,12 @@
   as AC/DC stay whole, and you can add your own in Settings → Local files.
 - Settings → Local files can sort the Albums tab by album artist or by artist.
 
+### Quick access
+
+- A **Quick Settings tile** plays and pauses without opening the app and shows the current song. With nothing
+  loaded it resumes the last session or starts Liked Songs. Add it from the Quick Settings edit screen.
+- Long press the app icon for shortcuts to **Search**, **Liked Songs**, **Downloads** and **Radio**.
+
 ### Sleep timer
 
 - The volume fades out over 30 seconds before the timer stops playback; choose 5 seconds to 5 minutes in Settings →

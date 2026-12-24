@@ -41,7 +41,8 @@ files. The interface is a neutral dark (or light) stage whose only color comes f
 - 10-band equalizer (31 Hz – 16 kHz) with a limiter, loudness normalization, crossfade (0 = gapless)
 - Separate speed for music and podcasts, sleep timer (minutes or end of track) that fades out gently; shake the phone
   in the last minute for 5 more minutes
-- Media notification, lock-screen controls, Android Auto and two home-screen widgets
+- Media notification, lock-screen controls, Android Auto, two home-screen widgets, a Quick Settings tile (play /
+  pause) and app shortcuts (long press the icon: Search, Liked Songs, Downloads, Radio)
 
 **Lyrics**
 - Synced lyrics from LRCLIB and Spotify, or your own `.lrc` files, with per-song timing offsets

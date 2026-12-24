@@ -21,6 +21,7 @@ import com.app.shadetube.core.SettingsStore
 import com.app.shadetube.localfiles.LocalPlatform
 import com.app.shadetube.spotify.SpotifyLoginContract
 import com.app.shadetube.ui.shell.AppRoot
+import com.app.shadetube.ui.shell.AppShortcuts
 import com.app.shadetube.ui.shell.ShellRequests
 import com.app.shadetube.ui.theme.ShadeTubeTheme
 import com.app.shadetube.ui.theme.rememberArtworkAccent
@@ -51,6 +52,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         syncLanguageFromSystem()
         AppGraph.applyLabels(this) // the activity's (per-app) locale
+        AppShortcuts.publish(this) // labels in the activity's language
         if (savedInstanceState == null) handleIntent(intent)
         requestNotificationPermission()
         setContent {
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
         ShellRequests.handle(intent)
+        AppShortcuts.reportUsed(this, intent)
         when (intent.action) {
             Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> {
                 val uris = LocalPlatform.urisOf(intent)
